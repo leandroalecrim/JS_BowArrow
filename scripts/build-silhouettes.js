@@ -11,7 +11,7 @@ const ROOT = path.join(__dirname, '..');
 // filled also counts the transparent inside, such as the air in a bubble.
 const SHAPES = {
   arrow: { sprite: 'arrow' },
-  balloon: { sprite: 'balloon_red', rows: 25, frames: 1 },
+  balloon: { sprite: 'balloon_red', rows: 26, frames: 1 },
   bubble: { sprite: 'bubble', filled: true },
   slime: { sprite: 'slime' },
   fireball: { sprite: 'fireball' },
@@ -21,19 +21,13 @@ const SHAPES = {
 
 function readConfig() {
   const code = fs.readFileSync(path.join(ROOT, 'js/config.js'), 'utf8');
-  return vm.runInNewContext(code + '\n({ SPRITES, SPRITE_SCALE })');
+  return vm.runInNewContext(code + '\n({ SPRITES })');
 }
-// A canvas pixel is solid when the drawing covers at least half of it.
-function isSolid({ data, width }, left, top, scale) {
-  let alpha = 0;
-  for (let y = 0; y < scale; y++) for (let x = 0; x < scale; x++) alpha += data[((top + y) * width + left + x) * 4 + 3];
-  return alpha >= 128 * scale * scale;
-}
-function silhouette({ SPRITES, SPRITE_SCALE: scale }, { sprite, rows, filled, frames }) {
+function silhouette({ SPRITES }, { sprite, rows, filled, frames }) {
   const { w, h, frames: count } = SPRITES[sprite];
   const image = readPng(path.join(ROOT, 'images', sprite + '.png'));
   return Array.from({ length: frames ?? count }, (_, frame) => Array.from({ length: rows ?? h }, (_, y) => {
-    const row = Array.from({ length: w }, (_, x) => (isSolid(image, (frame * w + x) * scale, y * scale, scale) ? '#' : '.')).join('');
+    const row = Array.from({ length: w }, (_, x) => (image.data[(y * image.width + frame * w + x) * 4 + 3] ? '#' : '.')).join('');
     return filled ? row.replace(/#.*#/, solid => '#'.repeat(solid.length)) : row;
   }));
 }

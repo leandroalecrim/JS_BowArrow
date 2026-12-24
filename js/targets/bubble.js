@@ -15,10 +15,10 @@ TARGET_TYPES.bubble = {
   },
   move: moveBetweenEdges,
   draw(target) {
+    drawTarget(target, 0.35);
     drawSprite('butterfly', {
       x: target.x + (target.w - BUTTERFLY_SIZE) / 2,
       y: target.y + (target.h - BUTTERFLY_SIZE) / 2 - (target.hit ? target.popTime * 80 : 0),
     }, loopFrame('butterfly', target.motionTime + target.popTime + target.phase), hitFade(target, this.popDuration));
-    drawTarget(target, 0.35);
   },
 };

@@ -43,9 +43,8 @@ const LEVELS = [
   },
 ];
 
-// images/<name>.png holds the frames side by side. w and h are canvas pixels; the file is SPRITE_SCALE
-// times larger, so the art stays sharp on dense screens. fps loops; sprites without it play once.
-const SPRITE_SCALE = 4;
+// images/<name>.png holds the frames side by side. w and h are the size of a frame.
+// fps loops; sprites without it play once.
 const SPRITES = {
   arrow: { w: 32, h: 5, frames: 1 },
   archer_draw: { w: 64, h: 64, frames: 8 },
@@ -58,8 +57,8 @@ const SPRITES = {
   bubble: { w: 32, h: 32, frames: 8, fps: 8 },
   bubble_pop: { w: 32, h: 32, frames: 8 },
   butterfly: { w: 18, h: 18, frames: 8, fps: 20 },
-  slime: { w: 32, h: 24, frames: 10, fps: 12 },
-  slime_pop: { w: 32, h: 24, frames: 10 },
+  slime: { w: 32, h: 40, frames: 10, fps: 12 },
+  slime_pop: { w: 32, h: 40, frames: 10 },
   fireball: { w: 40, h: 24, frames: 10, fps: 18 },
   fireball_pop: { w: 40, h: 24, frames: 10 },
   vulture: { w: 40, h: 28, frames: 10, fps: 14 },

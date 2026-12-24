@@ -15,7 +15,7 @@ function defineEnemy(type, { w, h, gap, speedStep, top = 24, bottom = 48, ...ove
   };
 }
 
-defineEnemy('slime', { w: 32, h: 24, gap: 100, speedStep: 5 });
+defineEnemy('slime', { w: 32, h: 40, bottom: 64, gap: 100, speedStep: 5 });
 defineEnemy('fireball', { w: 40, h: 24, gap: 120, speedStep: 10 });
 defineEnemy('vulture', {
   w: 40, h: 28, gap: 140, speedStep: 5, top: 32, bottom: 60,
