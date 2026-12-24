@@ -36,7 +36,7 @@ The game uses plain scripts, loaded in order by `index.html`, so it still opens 
 | `js/input.js` | Mouse, touch, keyboard and button events |
 | `js/main.js` | Startup and animation loop |
 
-To add a level, append an entry to `LEVELS` in `js/config.js`. If it needs a new kind of target, add a file under `js/targets/` (the contract is described in `js/targets/common.js`), load it in `index.html` before `js/messenger.js`, and add its sprites to `SPRITES` and `scripts/art/drawings.js`. Its `scene` is a drawing in `scripts/art/backgrounds.js`, and its `ride` an entry of `RIDES` in `js/rides.js`.
+To add a level, append an entry to `LEVELS` in `js/config.js`. If it needs a new kind of target, add a file under `js/targets/` (the contract is described in `js/targets/common.js`), load it in `index.html` before `js/audio.js`, and add its sprites to `SPRITES` and `scripts/art/drawings.js`. Its `scene` is a drawing in `scripts/art/backgrounds.js`, and its `ride` an entry of `RIDES` in `js/rides.js`.
 
 ## Branches (GitFlow)
 
@@ -82,7 +82,7 @@ The story is told in short scenes of drawn pictures, with one line of text each:
 
 ## Rules
 
-A target scores 10 points and returns one arrow, unless its level says otherwise. A knight scores 20, a candle of the crown 30, the ringer 50, and the soul that glows in the crypt 50 more. A villager costs 10 points and 5 seconds. A candle that was lit again returns the arrow but gives no more points. Clearing a level adds 10 points per remaining second (rounded up) and per unused arrow. The last hit in the simulation step when time reaches zero wins; otherwise time expiry ends the level immediately. Running out of ammunition ends the game once all fired arrows have left the screen. Each level supplies 20 arrows (25 in levels 10 and 11, 30 in level 12), and up to 10 unused ones carry on. Every ten hits within a level award 100 points and one crow feather, up to three at a time. A feather absorbs an enemy hit and gives one second of protection. High scores persist in browser storage when available.
+A target scores 10 points and returns one arrow, unless its level says otherwise. A knight scores 20, a candle of the crown 30, the ringer 50, and the soul that glows in the crypt 50 more. A villager costs 10 points and 5 seconds. A candle that was lit again returns the arrow but gives no more points. Clearing a level adds 10 points per remaining second (rounded up) and per unused arrow. The last hit in the simulation step when time reaches zero wins; otherwise time expiry ends the level immediately. Running out of ammunition ends the game once all fired arrows have left the screen. Each level supplies 20 arrows (25 in levels 10 and 11, 30 in level 12), and up to 10 unused ones carry on. Every ten hits within a level award 100 points and one crow feather, up to three at a time. A feather absorbs an enemy hit and gives one second of protection. High scores persist in browser storage when available. Progress and high scores saved before 2.0.0 are not used, because they belong to other levels; sound, control side and drag sensitivity are.
 
 The game preloads sprites and uses a fixed simulation step for consistent movement across display refresh rates. Pausing freezes the clock and animations. Clearing a level displays a completion screen and waits for Next Level. This preserves the score and remaining resources on screen until you continue; Restart explicitly begins a new game.
 

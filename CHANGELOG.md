@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased
+## 2.0.0
 
-The game becomes The Tallow King, a dark fantasy with its own story.
+The game becomes The Tallow King, a dark fantasy with its own story. Progress and high scores of earlier versions do not carry over, because every level is new. Sound, control side and drag sensitivity do.
 
 - New name, texts, level names and menu colors.
 - New hero: Edran, the last grave warden, with a bone bow and hawthorn arrows.
