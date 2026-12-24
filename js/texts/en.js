@@ -14,7 +14,6 @@ TEXTS.en = {
     timeTitle: 'Time left',
     featherUsed: 'Crow feather absorbed the hit!',
     reloaded: 'Bow reloaded!',
-    reloadHint: 'Bow: click or press Space to reload',
     retryHint: 'Use Continue to retry.',
     restartHint: 'Use Restart to try again.',
     // Buttons and options

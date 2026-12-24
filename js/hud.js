@@ -11,7 +11,7 @@ function bowStatusText() {
   if (state === 'lost') return tr('lost_' + defeatReason) + ' ' + tr(checkpoint ? 'retryHint' : 'restartHint');
   if (protectionTime > 0) return tr('featherUsed');
   if (feedbackTime > 0 && feedbackAction === 'reload') return tr('reloaded');
-  return bow.empty ? tr('reloadHint') : '';
+  return '';
 }
 // The simulation calls this up to 120 times a second: touch the page only when something changed.
 function setText(element, value) {

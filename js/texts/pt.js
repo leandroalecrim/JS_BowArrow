@@ -14,7 +14,6 @@ TEXTS.pt = {
     timeTitle: 'Tempo restante',
     featherUsed: 'A pena absorveu o golpe!',
     reloaded: 'Arco recarregado!',
-    reloadHint: 'Arco: clique ou Espaço recarrega',
     retryHint: 'Use Continuar.',
     restartHint: 'Use Recomeçar.',
     // Buttons and options

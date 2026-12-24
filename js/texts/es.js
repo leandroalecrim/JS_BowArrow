@@ -14,7 +14,6 @@ TEXTS.es = {
     timeTitle: 'Tiempo restante',
     featherUsed: '¡La pluma absorbió el golpe!',
     reloaded: '¡Arco recargado!',
-    reloadHint: 'Arco: clic o Espacio para recargar',
     retryHint: 'Usa Continuar.',
     restartHint: 'Usa Reiniciar.',
     // Buttons and options

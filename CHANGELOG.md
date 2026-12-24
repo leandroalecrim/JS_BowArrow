@@ -3,6 +3,7 @@
 ## Unreleased
 
 - The game is now in English, Brazilian Portuguese and Spanish, with menus, messages, level names and story. It opens in the language of the browser, and Options has a button to change it.
+- The hint to reload the bow is gone from the HUD.
 
 ## 2.0.0
 
