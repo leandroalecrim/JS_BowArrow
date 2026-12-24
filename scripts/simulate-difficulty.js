@@ -52,11 +52,6 @@ function simulatedPlayer(p, seed) {
       if (at < 0) at += 2 * range;
       return margin + (at > range ? 2 * range - at : at) + half;
     }
-    if (t.type === 'vulture' && dove) {
-      const gap = dove.y - t.y;
-      const hunting = dove.flying ? 0 : time; // A flying dove, as in the original, is not chased.
-      return t.y + Math.sign(gap) * Math.min(Math.abs(gap), 25 * hunting) + half;
-    }
     return t.y + half;
   }
   const hostile = t => Boolean(targetTypeOf(t).hostile);
@@ -126,9 +121,9 @@ function simulatedPlayer(p, seed) {
           if (other.friendly) value -= 0.7;
           else { value += claimed(other) ? 0.3 : 1; hits.push(other); }
         }
-        // A vulture lined up with the dove only leaves its lower edge in sight.
-        if (dove?.flying && dove.y > 0 && Math.abs(dove.y - 86 * Math.max(0, (dove.x - 130) / 295) + 13 - y - middle) < 45) continue;
-        if (dove && !dove.flying && Math.abs(dove.y + dove.h / 2 - y - middle) < 16) y = clampBow(dove.y + 19.5 - middle);
+        // Leave a wide berth to the dove, at the height it will have when the arrow meets it.
+        const meetsDove = dove && Math.max(0, (dove.x - TIP) / (ARROW_SPEED + DOVE_SPEED.x));
+        if (dove && !messageDelivered && Math.abs(dove.y - DOVE_SPEED.y * meetsDove + dove.h / 2 - y - middle) < 45) continue;
         value -= wait * 0.3;
         if (!best || value > best.value) best = { value, y, wait, hits, aimed: t };
       }

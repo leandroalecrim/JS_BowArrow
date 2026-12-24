@@ -311,17 +311,13 @@ test('an arrow hits an enemy that already stands before the bow', async () => {
   g.run('startLevel(7); Object.assign(targets[0],{x:91,y:bow.y+16}); shootOrReload(); update(1/120)');
   assert.equal(g.run('targets[0].hit && score'), 10);
 });
-test('contact needs the visible part of an enemy, an apple or a vulture', async () => {
+test('contact needs the visible part of an enemy', async () => {
   const g = await game();
   // The empty corner of a whirling blade overlaps the archer's box.
   const contact = y => g.run(`startLevel(7); targets=targets.slice(0,1); Object.assign(targets[0],{x:86,y:bow.y+${y},speed:0}); update(1/120); state`);
   assert.equal(contact(62), 'playing');
   g.run('state="playing"');
   assert.equal(g.run('targets[0].x=70; targets[0].y=bow.y+20; update(1/120); state'), 'lost');
-  g.run('startLevel(6); targets=targets.slice(0,1); Object.assign(targets[0],{x:dove.x+26,y:dove.y+24,speed:0}); update(1/120)');
-  assert.equal(g.run('state'), 'playing');
-  g.run('targets[0].x=dove.x+5; targets[0].y=dove.y; update(1/120)');
-  assert.equal(g.run('state'), 'lost');
 });
 test('level 2 balloons have a column each', async () => {
   const g = await game();
@@ -338,21 +334,21 @@ test('arrows cannot hit enemies that are still off screen', async () => {
 });
 test('an arrow passing over the dove without touching it is harmless', async () => {
   const g = await game();
-  g.run('startLevel(6); arrows=[{x:98,y:278,w:50,h:5}]; dove.x=128; update(1/120)');
+  g.run('startLevel(6); arrows=[{x:98,y:278,w:50,h:5}]; dove.x=128; dove.y=280; update(1/120)');
   assert.equal(g.run('state'), 'playing');
 });
 test('level 2 stays active while time, ammunition and targets remain', async () => {
   const g = await game();
   g.run('startLevel(1)');
-  assert.equal(g.run('remainingTime'), 75);
+  assert.equal(g.run('remainingTime'), 90);
   assert.equal(g.run('targets[0].speed'), 80);
   g.run('for(let i=0;i<60*120;i++) update(1/120)');
   assert.equal(g.run('state'), 'playing');
   assert.equal(g.run('levelIndex'), 1);
   assert.equal(g.run('arrowsLeft'), 20);
   assert.equal(g.run('targets.length'), 20);
-  assert.ok(Math.abs(g.run('remainingTime')-15)<1e-7);
-  g.run('for(let i=0;i<15*120;i++) update(1/120)');
+  assert.ok(Math.abs(g.run('remainingTime')-30)<1e-7);
+  g.run('for(let i=0;i<30*120;i++) update(1/120)');
   assert.equal(g.run('state'), 'lost');
   assert.equal(g.run('levelIndex'), 1);
 });
@@ -454,7 +450,7 @@ test('valid hits return arrows and award feathers with each ten-hit bonus', asyn
   assert.equal(g.run('magicFeathers'), 1);
   assert.equal(g.elements.magicFeathers.textContent, '1');
   g.run('targets.forEach(t=>t.hit=true); checkGameOver(); nextLevel()');
-  assert.equal(g.run('arrowsLeft'), 50);
+  assert.equal(g.run('arrowsLeft'), 30, 'only 10 unused arrows are carried');
   assert.equal(g.run('magicFeathers'), 1);
   assert.equal(g.run('levelHits'), 0);
   g.run('start()');
@@ -526,7 +522,7 @@ test('checkpoint persists between levels and survives page reload without doubli
   assert.equal(reloaded.run('score'),270);
   assert.equal(reloaded.run('arrowsLeft'),27);
   assert.equal(reloaded.run('magicFeathers'),2);
-  assert.equal(reloaded.run('remainingTime'),75);
+  assert.equal(reloaded.run('remainingTime'),90);
   reloaded.run('arrowsLeft=0; arrows=[]; checkGameOver(); continueCheckpoint()');
   assert.equal(reloaded.run('arrowsLeft'),27);
   assert.equal(reloaded.run('score'),270);
@@ -543,7 +539,7 @@ test('invalid checkpoints are ignored and unavailable storage keeps an in-memory
   const g=await game({blockedStorage:true});
   g.run('start(); targets=[]; checkGameOver(); nextLevel(); state="lost"; continueCheckpoint()');
   assert.equal(g.run('currLevel.id'),2);
-  assert.equal(g.run('arrowsLeft'),40);
+  assert.equal(g.run('arrowsLeft'),30);
 });
 test('new checkpoints replace previous progress and final victory removes the save', async () => {
   const g=await game();
@@ -624,24 +620,36 @@ test('phase 6 checkpoint restores supplies and completion advances', async () =>
   assert.equal(g.run('state'),'transition');
   assert.equal(g.run('checkpoint.levelIndex'),6);
 });
-test('stage 7 vultures approach the protected dove and pause freezes them', async () => {
+test('stage 7 vultures fly straight behind the dove and pause freezes them', async () => {
   const g=await game();
   g.run('startLevel(6); targets[0].x=400; targets[0].y=100; update(1)');
-  assert.equal(g.run('targets[0].x'),320);
-  assert.equal(g.run('targets[0].y'),125);
+  assert.equal(g.run('targets[0].x'),340);
+  assert.equal(g.run('targets[0].y'),100);
+  const dove=g.run('JSON.stringify(dove)');
   g.run('pauseOrResume(); update(2)');
-  assert.equal(g.run('targets[0].x'),320);
-  assert.equal(g.run('dove.x'),150);
+  assert.equal(g.run('targets[0].x'),340);
+  assert.equal(g.run('JSON.stringify(dove)'),dove);
+});
+test('no vulture touches the dove before it leaves', async () => {
+  const g=await game();
+  g.run('startLevel(6); targets.forEach(t=>t.y=dove.y)');
+  assert.ok(g.run(`(() => {
+    while (!messageDelivered) {
+      update(1/120);
+      if (state !== 'playing' || targets.some(t => t.x < dove.x + dove.w)) return false;
+    }
+    return true;
+  })()`));
 });
 test('hitting the dove or allowing a vulture through loses regardless of feathers', async () => {
-  for (const attack of ["arrows=[{x:120,y:290,w:50,h:5}]", "targets[0].x=-41"]) {
+  for (const attack of ["dove.x=150; dove.y=280; arrows=[{x:120,y:290,w:50,h:5}]", "targets[0].x=-41"]) {
     const g=await game();
     g.run('startLevel(6); magicFeathers=5; '+attack+'; update(1/120)');
     assert.equal(g.run('state'),'lost');
     assert.equal(g.run('dove.hit'),true);
   }
 });
-test('stage 7 checkpoint retries and messenger departs only after all enemies are shot', async () => {
+test('stage 7 checkpoint retries and needs both the dove gone and every vulture shot', async () => {
   const g=await game();
   g.run('startLevel(5); arrowsLeft=8; targets=[]; checkGameOver(); nextLevel()');
   assert.equal(g.run('currLevel.id'),7);
@@ -650,7 +658,7 @@ test('stage 7 checkpoint retries and messenger departs only after all enemies ar
   assert.equal(g.run('arrowsLeft'),28);
   g.run('targets.forEach(registerTargetHit); checkGameOver()');
   assert.equal(g.run('state'),'playing');
-  g.run('for(let i=0;i<8*120;i++) update(1/120)');
+  g.run('for(let i=0;i<6*120;i++) update(1/120)');
   assert.equal(g.run('messageDelivered'),true);
   assert.equal(g.run('state'),'transition');
   assert.equal(g.run('checkpoint.levelIndex'),7);
@@ -924,7 +932,7 @@ test('mobile briefing freezes stage until Begin and returns for checkpoints', as
   g.run('window.matchMedia=()=>({matches:true}); startLevel(6); update(10)');
   assert.equal(g.run('state'),'ready');
   assert.equal(g.run('remainingTime'),90);
-  assert.equal(g.run('targets[0].x'),800);
+  assert.equal(g.run('targets[0].x'),860);
   assert.equal(g.elements.stageIntro.hidden,false);
   assert.ok(g.elements.stageBrief.textContent.includes('Protect the white dove'));
   g.elements.beginButton.handlers.click();
@@ -1083,10 +1091,9 @@ test('defeat reports timer, ammunition and unprotected enemy contact', async () 
     assert.equal(g.run('defeatReason'),'');
   }
 });
-test('messenger failure identifies friendly fire, capture and escaped enemies', async () => {
+test('messenger failure identifies friendly fire and escaped enemies', async () => {
   for(const [setup,reason] of [
-    ['arrows=[{x:120,y:290,w:50,h:5}]','Your arrow hit the messenger dove.'],
-    ['targets[0].x=dove.x; targets[0].y=dove.y','A vulture caught the messenger dove.'],
+    ['dove.x=150; dove.y=280; arrows=[{x:120,y:290,w:50,h:5}]','Your arrow hit the messenger dove.'],
     ['targets[0].x=-41','A vulture escaped. The message is unsafe.']
   ]) {
     const g=await game();

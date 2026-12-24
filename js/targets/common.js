@@ -13,7 +13,7 @@
 //   onArrowHit(arrow, target)  runs for each arrow that hits
 //   onArrowMiss(arrow, target)  runs for each arrow that does not hit
 //   hostile                touching the archer costs a feather; leaving the screen counts as dodged
-//   huntsMessenger         touching the archer or dove, or escaping, fails the messenger mission
+//   huntsMessenger         touching the archer or escaping fails the messenger mission
 const TARGET_TYPES = {};
 
 function targetTypeOf(target) {
