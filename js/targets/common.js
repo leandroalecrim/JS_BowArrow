@@ -9,6 +9,7 @@
 //                          tip and of the target, using the entry of SILHOUETTES named after the target type
 //   sprite(target)         name of the looping sprite; the default is the target type
 //   stopsArrow             a hit consumes the arrow instead of letting it fly on
+//   small                  on touch screens, an arrow that passes a few rows away still hits
 //   points                 score for a hit; the default is 10
 //   blocks(arrow, target)  whether something solid around the target stops the arrow, before or after a hit
 //   sound                  effect played by a hit; the default is 'hit'

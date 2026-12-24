@@ -116,7 +116,7 @@ test('every level has a ride that follows the archer and changes nothing in the 
     }
     assert.equal(new Set(ys).size, 1, 'level ' + (level + 1) + ' leaves the archer behind');
   }
-  for (const name of ['lift_timber', 'lift_cloth', 'lift_iron', 'chain', 'rope', 'vine', 'vine_dry', 'perch_vine', 'perch_dry', 'perch_rope', 'crows']) assert.ok(seen.has(name), name);
+  for (const name of ['lift_timber', 'lift_cloth', 'lift_iron', 'chain', 'rope', 'vine', 'perch_vine', 'raft', 'perch_rope', 'crows']) assert.ok(seen.has(name), name);
   // Before the first level the menu already shows the archer in the first scene.
   g.run('currLevel=null');
   assert.equal(g.run('currentRide() === RIDES.grave_hoist'), true);
@@ -487,6 +487,31 @@ test('level 12 every candle of the crown can be shot from the lift, and the king
   }
   g.run('startLevel(11); stage.attack=1e9; update(1/120); fly(500, kingPlace().y+200, 1.5)');
   assert.equal(g.run('arrows.length'), 0);
+});
+test('on touch screens small targets forgive a near miss, and only there', async () => {
+  for (const [id, rows] of [[1, 15], [9, 26], [12, 5]]) for (const touch of [false, true]) {
+    const g = await level(id, 'targets=targets.slice(0,1); var t=targets[0]; if(currLevel.id===9){t.phase=0;t.spits=0} KING.pace=0; update(1/120)');
+    // The first row over the target that no longer hits by itself.
+    const top = g.run('var y=t.y+' + rows + '; while(Array.from({length:40},(_,x)=>targetCollision({x:t.x-46+x,y,w:50,h:5},t)).some(Boolean)) y--; y');
+    g.run('arrows=[{x:t.x-60,y:' + (top - 1) + ',w:50,h:5,aided:' + touch + '}]; for(let i=0;i<40&&!t.hit;i++) update(1/120)');
+    assert.equal(g.run('t.hit'), touch, 'level ' + id);
+  }
+  const g = await level(1, 'window.matchMedia=()=>({matches:true}); shootOrReload()');
+  assert.equal(g.run('arrows[0].aided'), true);
+});
+test('a slow finger aims finely and a fast one crosses the screen', async () => {
+  const drag = async (step, ms) => {
+    const g = await game();
+    g.run('start()');
+    const send = (type, y, time) => g.elements['game-area'].handlers[type]({ pointerType: 'touch', pointerId: 1, button: 0, clientY: y, timeStamp: time, preventDefault() {} });
+    send('pointerdown', 200, 1000);
+    for (let i = 1; i <= 60 / step; i++) send('pointermove', 200 + i * step, 1000 + i * ms);
+    return g.run('bow.y') - 268;
+  };
+  const slow = await drag(1, 30);
+  const fast = await drag(10, 10);
+  assert.ok(slow > 55 && slow < 65, String(slow));
+  assert.ok(fast > slow * 1.7, String(fast));
 });
 test('audio starts on user action, mute stops active effects', async () => {
   const g = await game();

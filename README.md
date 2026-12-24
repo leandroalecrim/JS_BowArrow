@@ -92,7 +92,8 @@ In each level something carries the archer up and down, chosen to fit the scene 
 | 1, 2, 7 | Wooden lift with a rope, a wheel and a counterweight | Graveyard, village and tournament have builders; the graveyard's counterweight is a coffin, and the tournament's lift has cloth in its colors |
 | 5 | The mill's sack hoist | It takes the grain up in real mills |
 | 9, 11, 12 | Iron lift on chains | The furnaces, the crypt and the king's hall have iron of their own |
-| 3, 4, 6 | A log tied to a vine, a dry vine or a rope | The trees of the garden, the swamp and the pines hold it |
+| 3, 6 | A log tied to a vine or a rope | The trees of the garden and the pines hold it |
+| 4 | A raft | The lake is seen from above, so up is away and down is closer |
 | 8, 10 | A flock of crows with a net | Open sky and open ground, with nothing to hang from |
 
 Rides are only drawn. They do not move the archer, stop arrows or take hits, and everything that flies passes in front of them. The guide posts and branches are part of the scenes; the moving parts are sprites.
@@ -159,6 +160,8 @@ The layout always fills the browser window. Full Screen uses native browser full
 ### Mobile comfort
 
 Touch/pen dragging is relative: the initial touch never repositions the archer, and subsequent finger movement follows the current canvas scale. A separate second finger can press Shoot/Reload immediately while dragging continues; generated click events are suppressed to avoid duplicate actions. Gestures clear on pause, restart, pointer cancellation and resize. Controls: Left/Right chooses the shooting button side and saves that preference. Coarse-pointer devices show the stage objective and Begin Level before the timer starts, including checkpoint retries. In portrait, the menu suggests rotating the phone. Shot/reload buttons briefly change color and status text announces shots, reloads and feather protection. Real Android/iPhone testing remains pending.
+
+A slow finger moves the archer less than a fast one (`DRAG_PACE`), so fine aim and long moves both fit in one drag. Candles, crown and furnace hatches are only 15 to 20 pixels tall, about 8 to 10 pixels of finger on a phone, so an arrow shot on a touch screen also hits them when it passes up to four pixels away (`TOUCH_AIM`). Mouse and keyboard keep the exact rule.
 
 Drag sensitivity cycles through Normal (1x), Fast (1.5x), and Slow (0.65x) using the Drag button. It affects touch/pen relative movement and preserves mouse/keyboard behavior. The chosen preset is saved in browser storage; invalid preferences fall back to Normal. Changing sensitivity ends the current movement gesture; touch the canvas again to continue dragging.
 

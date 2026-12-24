@@ -133,7 +133,7 @@ function shootOrReload() {
   } else {
     playSound('shoot');
     // The arrow leaves from the resting string.
-    arrows.push({ x: bow.x + 56, y: bow.y + bow.h / 2 - 2, w: SPRITES.arrow.w, h: SPRITES.arrow.h, launched: true });
+    arrows.push({ x: bow.x + 56, y: bow.y + bow.h / 2 - 2, w: SPRITES.arrow.w, h: SPRITES.arrow.h, launched: true, aided: isCoarsePointer() });
     arrowsLeft--;
     bow.empty = true;
     bow.animationTime = 0;
@@ -191,11 +191,23 @@ function updateTargets(dt) {
     else updateTargetMotion(t, dt);
   }
 }
+function hitTarget(arrow, t) {
+  const type = targetTypeOf(t);
+  registerTargetHit(t);
+  type.onArrowHit?.(arrow, t);
+  if (type.stopsArrow) arrow.spent = true;
+}
+function hitNearby(arrow) {
+  const near = targets.find(t => !t.hit && targetTypeOf(t).small && [-TOUCH_AIM, TOUCH_AIM].some(rows => targetCollision({ ...arrow, y: arrow.y + rows }, t)));
+  if (near) hitTarget(arrow, near);
+}
 function updateArrows(dt) {
   const { moveArrow, blocks } = currentStage();
   for (const a of arrows) {
     if (moveArrow) moveArrow(a, dt);
     else a.x += ARROW_SPEED * dt;
+    // A thumb hides part of the picture and aims less finely, so small targets forgive a near miss.
+    if (a.aided && !a.spent) hitNearby(a);
     if (!a.spent && blocks?.(a)) { a.spent = true; playSound('block'); }
     for (const t of targets) {
       if (a.spent) continue;
@@ -203,9 +215,7 @@ function updateArrows(dt) {
       if (type.blocks?.(a, t)) { a.spent = true; playSound('block'); continue; }
       if (t.hit) continue;
       if (targetCollision(a, t)) {
-        registerTargetHit(t);
-        type.onArrowHit?.(a, t);
-        if (type.stopsArrow) a.spent = true;
+        hitTarget(a, t);
       } else {
         type.onArrowMiss?.(a, t);
       }

@@ -331,6 +331,17 @@ function perchArt(tones, t, { leaves = false, wood = TIMBER } = {}) {
     ellipse(65, 5.2, 2.4, 3.8, wood[2], INK) + line([[14, 5], [24, 5]], wood[0]) + line([[46, 6], [57, 6]], wood[0]) +
     [29, 33, 37].map(x => rect(x, 0, 4, 11, dark) + rect(x, 1, 3, 9, base) + rect(x, 1, 1, 8, light)).join('');
 }
+// Logs tied together, seen a little from above, with rings on the water around them.
+function raftArt(t) {
+  const ring = k => {
+    const at = (t + k) % 1;
+    return ellipse(62, 25, 50 + 11 * at, 9 + 5 * at, 'none', at < 0.6 ? POND[1] : POND[0], 1.4);
+  };
+  const log = (y, x) => shaded(`M ${x + 4} ${y} L ${x + 96} ${y} Q ${x + 100} ${y + 4} ${x + 96} ${y + 8} L ${x + 4} ${y + 8} Q ${x} ${y + 4} ${x + 4} ${y} Z`, TIMBER[1], [[`M ${x} ${y + 5} L ${x + 100} ${y + 5} L ${x + 100} ${y + 9} L ${x} ${y + 9} Z`, TIMBER[0]], [`M ${x} ${y} L ${x + 100} ${y} L ${x + 100} ${y + 2} L ${x} ${y + 2} Z`, TIMBER[2]]]) + ellipse(x + 95.5, y + 4, 2.4, 3.4, TIMBER[2], INK);
+  const tie = x => rect(x, 7, 5, 24, INK) + rect(x + 1, 7, 3, 23, HEMP[1]) + rect(x + 1, 7, 1, 23, HEMP[2]);
+  const lap = Math.round(wave(t));
+  return ring(0) + ring(0.5) + log(6, 14) + log(14, 10) + log(22, 13) + tie(26) + tie(88) + line([[14, 31 + lap], [40, 32], [70, 31 - lap], [110, 32]], POND[2], 1.4);
+}
 function weightArt(kind) {
   const hook = line([[12, 0], [12, 8]], INK, 4) + line([[12, 0], [12, 8]], IRON[2], 1.6);
   if (kind === 'sack') {
@@ -636,9 +647,8 @@ const DRAWINGS = {
   rope: ropeArt,
   chain: chainArt,
   vine: () => vineArt(LEAF, true),
-  vine_dry: () => vineArt(MOSS, false),
   perch_vine: t => perchArt(LEAF, t, { leaves: true }),
-  perch_dry: t => perchArt(MOSS, t),
+  raft: raftArt,
   perch_rope: t => perchArt(HEMP, t),
   crows: crowsArt,
   arrow: () => arrowArt(0, 0),
@@ -735,9 +745,8 @@ const PALETTES = {
   rope: [HEMP],
   chain: [IRON],
   vine: [LEAF],
-  vine_dry: [MOSS],
   perch_vine: [LEAF, TIMBER],
-  perch_dry: [MOSS, TIMBER],
+  raft: [TIMBER, HEMP, POND],
   perch_rope: [HEMP, TIMBER],
 };
 function paletteOf(name) {

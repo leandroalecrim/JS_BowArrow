@@ -59,7 +59,7 @@ const LEVELS = [
     pools: [[560, 160], [360, 205], [690, 230], [470, 275], [620, 320], [310, 350], [740, 385], [420, 425], [570, 465], [680, 510], [350, 545], [500, 580]],
     order: [4, 9, 1, 6, 11, 3, 8, 0, 5, 10, 2, 7],
     targetType: 'drowned', targets: 12, arrow: 20, time: 120, speed: 0, stage: 'swamp',
-    scene: 'swamp', ride: 'dry_vine', background: '#48566d',
+    scene: 'swamp', ride: 'raft', background: '#48566d',
   },
   {
     id: 5, description: 'The Bone Mill — shoot between the bones', goal: 'Shoot between the moving bones to break the chains of the souls.',
@@ -191,9 +191,8 @@ const SPRITES = {
   rope: { w: 8, h: 24, frames: 1 },
   chain: { w: 8, h: 24, frames: 1 },
   vine: { w: 20, h: 24, frames: 1 },
-  vine_dry: { w: 20, h: 24, frames: 1 },
   perch_vine: { w: 70, h: 66, frames: 16, fps: 8 },
-  perch_dry: { w: 70, h: 66, frames: 16, fps: 6 },
+  raft: { w: 124, h: 40, frames: 16, fps: 7 },
   perch_rope: { w: 70, h: 66, frames: 16, fps: 7 },
   crows: { w: 122, h: 64, frames: 16, fps: 14 },
 };
@@ -203,6 +202,12 @@ const BOW_DRAW_TIME = 0.5;
 const BOW_RELEASE_TIME = 0.3;
 // The archer's drawing around the 64x64 box that moves and gets hit.
 const ARCHER_OFFSET = { x: -24, y: -16 };
+
+// On touch screens a slow finger moves the archer less than a fast one: fine aim, and still the whole screen in one drag.
+// Speeds in CSS pixels per millisecond.
+const DRAG_PACE = { slow: 0.05, fast: 0.5, fine: 0.5, wide: 1.2 };
+// Rows above and below a small target that still count for an arrow shot on a touch screen.
+const TOUCH_AIM = 4;
 
 const DRAG_PRESETS = [
   { label: 'Slow', multiplier: 0.65 },

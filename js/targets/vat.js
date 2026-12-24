@@ -11,6 +11,7 @@ function atHatch(arrow, target) {
 TARGET_TYPES.vat = {
   // Cold furnaces stay and still stop arrows.
   popDuration: Infinity,
+  small: true,
   sound: 'snuff',
   stopsArrow: true,
   create(index, level) {

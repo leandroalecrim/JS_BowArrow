@@ -3,6 +3,7 @@ const CROWN = [[0, 22], [17, 11], [34, 4], [51, 0], [68, 4], [85, 11], [102, 22]
 TARGET_TYPES.crown = {
   // They wait there, cold, until he lights them again.
   popDuration: Infinity,
+  small: true,
   sound: 'snuff',
   stopsArrow: true,
   points: 30,

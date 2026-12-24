@@ -345,16 +345,17 @@ function garden(p) {
   p.bough(['#38455a', '#435167', '#54637a']);
 }
 function swamp(p) {
-  p.sky(NIGHT_SKY, 150);
-  p.moon(560, 62, 26);
-  p.below(ridge(p.random, 112, 12, 90), '#4b5772');
-  for (const [x, size, lean] of [[130, 190, 0.1], [262, 130, -0.12], [402, 170, 0.06], [662, 150, 0.14], [770, 200, -0.1]]) p.bareTree(x, 146, size, '#424c67', lean);
+  // The far bank is high in the picture: the archer crosses the water on a raft, and never leaves it.
+  p.sky(NIGHT_SKY, 84);
+  p.moon(560, 32, 15);
+  p.below(ridge(p.random, 66, 7, 90), '#4b5772');
+  for (const [x, size, lean] of [[40, 96, -0.08], [130, 110, 0.1], [262, 76, -0.12], [402, 98, 0.06], [662, 88, 0.14], [770, 112, -0.1]]) p.bareTree(x, 80, size, '#424c67', lean);
   // Still water up to the horizon, with mist and reflections
-  p.below(ridge(p.random, 134, 3, 160), '#48566d', '#6a7890');
-  p.fill(polygon([536, 140], [584, 140], [610, 330], [510, 330]), '#4f5e76');
+  p.below(ridge(p.random, 74, 2, 160), '#48566d', '#6a7890');
+  p.fill(polygon([546, 78], [574, 78], [604, 290], [516, 290]), '#4f5e76');
   for (let i = 0; i < 130; i++) {
     const depth = p.random();
-    const y = Math.round(146 + depth * 450);
+    const y = Math.round(84 + depth * 512);
     p.fill(rect(Math.round(p.random(-60, 780)), y, Math.round(p.random(24, 60 + depth * 110)), 2), ['#53627a', '#414e64', '#5b6a82'][i % 3]);
   }
   for (const [x, y, size, lean] of [[214, 330, 170, -0.1], [262, 500, 150, 0.12], [786, 300, 130, -0.16]]) {
@@ -362,7 +363,7 @@ function swamp(p) {
     p.bareTree(x, y, size, '#3f4a62', lean);
   }
   for (let i = 0; i < 26; i++) {
-    const y = p.random(170, 590);
+    const y = p.random(110, 590);
     const w = 16 + y / 18;
     p.shade(disk(p.random(110, 800), y, w * 0.5, w * 0.14), ['#3f4f5e', '#4a5b69', '#586a77'], 2);
   }
@@ -373,7 +374,6 @@ function swamp(p) {
     p.fill(line(x, y, x + p.random(-8, 8), top, 3, 1.5), ['#3e4a5e', '#495670'][i % 2]);
     if (i % 3 === 0) p.fill(disk(x, top + 6, 3, 8), '#545063');
   }
-  p.bough(['#3b4560', '#465069', '#59647f']);
 }
 // The lists at dusk: one track per lane, seen from the stands.
 function tournamentDusk(p) {

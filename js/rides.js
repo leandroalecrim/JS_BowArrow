@@ -13,7 +13,7 @@ const RIDES = {
   mill_lift: { draw: drawLift, floor: 'lift_timber', rope: 'rope', pulley: 'pulley_wood', weight: 'weight_sack' },
   crypt_lift: { draw: drawLift, floor: 'lift_iron', rope: 'chain', pulley: 'pulley_iron', weight: 'weight_iron' },
   vine: { draw: drawPerch, rope: 'vine', perch: 'perch_vine' },
-  dry_vine: { draw: drawPerch, rope: 'vine_dry', perch: 'perch_dry' },
+  raft: { draw: drawRaft },
   rope: { draw: drawPerch, rope: 'rope', perch: 'perch_rope' },
   crows: { draw: drawCrows },
 };
@@ -43,6 +43,10 @@ function drawLift({ floor, rope, pulley, weight }) {
 function drawPerch({ rope, perch }) {
   drawRope(rope, 47, bow.y + FLOOR + 6);
   drawSprite(perch, { x: 12, y: bow.y + FLOOR }, rideFrame(perch));
+}
+// On the lake up is away and down is closer: he drifts over the water, and nothing hangs.
+function drawRaft() {
+  drawSprite('raft', { x: -12, y: bow.y + FLOOR - 12 }, rideFrame('raft'));
 }
 // A flock that carries him by a net of threads.
 function drawCrows() {

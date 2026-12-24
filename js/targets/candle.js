@@ -10,6 +10,7 @@ const graveOf = target => ({ x: target.x - 10, y: target.ground - SPRITES.grave.
 TARGET_TYPES.candle = {
   // Never removed: what is left of it still blocks arrows.
   popDuration: Infinity,
+  small: true,
   sound: 'snuff',
   create(index, level) {
     const [x, ground, stone] = level.graves[index];

@@ -17,6 +17,7 @@ function touchesDrowned(arrow, target, rows) {
 }
 TARGET_TYPES.drowned = {
   popDuration: Infinity,
+  small: true,
   sound: 'snuff',
   create(index, level) {
     const [x, water] = level.pools[index];

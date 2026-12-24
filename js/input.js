@@ -16,14 +16,26 @@ function positionBow(event) {
   moveBowTo((event.clientY - picture.top) * HEIGHT / picture.height - bow.h / 2);
 }
 
+// How much of the finger's movement counts, from its speed smoothed over the last moves.
+function dragPace(event) {
+  const elapsed = event.timeStamp - movementPointer.time;
+  if (!(elapsed > 0)) return 1;
+  const { slow, fast, fine, wide } = DRAG_PACE;
+  const speed = Math.abs(event.clientY - movementPointer.y) / elapsed;
+  movementPointer.speed += (speed - movementPointer.speed) * Math.min(1, elapsed / 40);
+  const at = Math.max(0, Math.min(1, (movementPointer.speed - slow) / (fast - slow)));
+  return fine + (wide - fine) * at;
+}
+
 // Canvas: mouse aims and shoots, touch and pen only drag.
 cnv.addEventListener('pointermove', event => {
   if (event.pointerType === 'mouse') return positionBow(event);
   if (state !== 'playing' || !movementPointer || event.pointerId !== movementPointer.id) return;
   const { height } = visiblePicture();
   if (height <= 0) return;
-  moveBowTo(bow.y + (event.clientY - movementPointer.y) * HEIGHT / height * DRAG_PRESETS[dragPreset].multiplier);
+  moveBowTo(bow.y + (event.clientY - movementPointer.y) * HEIGHT / height * DRAG_PRESETS[dragPreset].multiplier * dragPace(event));
   movementPointer.y = event.clientY;
+  movementPointer.time = event.timeStamp;
 });
 cnv.addEventListener('pointerdown', event => {
   if (event.button !== 0 || state !== 'playing') return;
@@ -36,7 +48,7 @@ cnv.addEventListener('pointerdown', event => {
     shootOrReload();
   } else {
     // Accept a second finger here too when the shooting finger touched first.
-    movementPointer = { id: event.pointerId, y: event.clientY };
+    movementPointer = { id: event.pointerId, y: event.clientY, time: event.timeStamp, speed: 0 };
   }
 });
 function endMovement(event) {
