@@ -58,7 +58,16 @@ cnv.addEventListener('pointerup', endMovement);
 cnv.addEventListener('pointercancel', endMovement);
 cnv.addEventListener('lostpointercapture', endMovement);
 window.addEventListener('resize', () => { movementPointer = null; });
+// Space, Enter or the right arrow show the next picture of a scene; Escape ends it.
+function handleCutsceneKey(event) {
+  if (!['Space', 'Enter', 'ArrowRight', 'Escape'].includes(event.code)) return;
+  event.preventDefault();
+  if (event.repeat) return;
+  if (event.code === 'Escape') endCutscene();
+  else advanceCutscene();
+}
 function handleKeyDown(event) {
+  if (state === 'cutscene') return handleCutsceneKey(event);
   if (!['ArrowUp', 'ArrowDown', 'Space', 'KeyP', 'Escape'].includes(event.code)) return;
   event.preventDefault();
   if (event.code === 'KeyP' || event.code === 'Escape') {
@@ -72,8 +81,8 @@ cnv.addEventListener('keydown', handleKeyDown);
 // Keys also work when the focus is outside the canvas, except where a control already uses them.
 document.addEventListener('keydown', event => {
   if (event.defaultPrevented || event.target === cnv || event.ctrlKey || event.altKey || event.metaKey) return;
-  if (event.code === 'Space' && event.target?.closest?.('button, summary')) return;
-  if (['ArrowUp', 'ArrowDown', 'Space'].includes(event.code) && state !== 'playing') return;
+  if (['Space', 'Enter'].includes(event.code) && event.target?.closest?.('button, summary')) return;
+  if (['ArrowUp', 'ArrowDown', 'Space'].includes(event.code) && !['playing', 'cutscene'].includes(state)) return;
   handleKeyDown(event);
 });
 document.addEventListener('keyup', event => keys.delete(event.code));
@@ -97,7 +106,13 @@ document.addEventListener('visibilitychange', () => {
 ui.fullscreenButton.addEventListener('click', toggleFullscreen);
 ui.continueButton.addEventListener('click', continueCheckpoint);
 ui.nextLevelButton.addEventListener('click', nextLevel);
-ui.startButton.addEventListener('click', start);
+ui.startButton.addEventListener('click', beginStory);
+// A click, not a press: the finger is up before a menu can appear under it.
+ui.cutscene.addEventListener('click', advanceCutscene);
+ui.skipButton.addEventListener('click', event => {
+  event?.stopPropagation?.();
+  endCutscene();
+});
 ui.pauseButton.addEventListener('click', pauseOrResume);
 ui.resumeButton.addEventListener('click', pauseOrResume);
 ui.shootButton.addEventListener('pointerdown', event => {

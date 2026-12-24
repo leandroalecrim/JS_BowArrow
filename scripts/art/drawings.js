@@ -635,7 +635,47 @@ function crowsArt(t) {
     shaded('M 24 25.5 L 100 25.5 Q 98 31.5 84 32 L 40 32 Q 26 31.5 24 25.5 Z', CROW[1], [['M 24 29 L 100 29 L 98 34 L 26 34 Z', CROW[0]], ['M 26 26 L 98 26 L 97 27.4 L 27 27.4 Z', CROW[2]]]) + [32, 44, 56, 68, 80, 92].map((x, i) => plume([x, 27], [x - 7, 35 + i % 2 * 2], 2.4)).join('');
 }
 
+// Cutscenes. Edran from behind, looking at what lies ahead: torn cloak, the bow across his back and the lantern in his hand.
+function edranBackArt(t) {
+  const wind = 1.8 * wave(t);
+  const lift = 1.2 * wave(t, 0.3);
+  const sway = 0.7 * wave(t, 0.15);
+  // A corner of the cloak: the hem moves with the wind, more at the sides.
+  const hem = (x, y, loose = 1) => `${n(x + wind * loose)} ${n(y + lift)}`;
+  const boot = x => shaded(`M ${x} 92 L ${x + 9} 92 L ${x + 10} 109.4 L ${x - 1} 109.4 Z`, LEATHER[0], [[`M ${x + 1} 92 L ${x + 4} 92 L ${x + 3} 108 L ${x} 108 Z`, LEATHER[1]]]) + line([[x, 100], [x + 9, 100]], BONE[0], 1.2);
+  const bow = [[13, 18], [9, 30], [13, 44], [26, 59], [40, 70], [52, 80], [60, 92]];
+  return boot(25) + boot(40) +
+    // The arm that holds the lantern
+    sleeve([[52, 48], [62, 58], [64, 68]], SOOTY, 7) + sleeve([[63, 62], [64, 69]], LEATHER, 5.4) + ellipse(64, 72, 2.6, 2.6, SKIN[1], INK) + `<g transform="translate(${n(sway)} 0)">` + lanternArt(64, 78) + '</g>' +
+    shaded(`M 26 40 Q 17 62 ${hem(12, 93)} L ${hem(17, 92)} L ${hem(19, 101)} L ${hem(26, 94, 0.8)} L ${hem(31, 104, 0.6)} L ${hem(38, 95, 0.6)} L ${hem(45, 103, 0.8)} L ${hem(50, 94)} L ${hem(58, 97)} Q 58 60 50 40 Z`, ASH[1], [
+      [`M 42 40 Q 46 70 ${hem(43, 106)} L 68 106 L 60 40 Z`, ASH[0]],
+      [`M 27 44 Q 20 64 ${hem(15, 92)} L ${hem(19, 92)} Q 24 66 31 46 Z`, ASH[2]],
+      [`M 34 50 Q 31 74 ${hem(28, 96)} L ${hem(31, 97)} Q 35 74 37 50 Z`, ASH[0]],
+      [`M 50 52 Q 53 74 ${hem(53, 95)} L ${hem(55, 95)} Q 55 74 52 52 Z`, ASH[1]],
+    ]) +
+    // Collar of crow feathers
+    [[[28, 40], [16, 44]], [[30, 41], [20, 52]], [[33, 42], [27, 57]], [[37, 42], [36, 59]], [[41, 42], [46, 57]], [[45, 41], [54, 52]], [[47, 40], [58, 44]]].map(([from, to], i) => plume(from, [to[0], to[1] + 0.5 * wave(t, i / 7)], 3.2)).join('') +
+    [[[31, 37], [23, 44]], [[34, 38], [31, 49]], [[38, 38], [40, 50]], [[42, 38], [48, 46]]].map(([from, to]) => plume(from, to, 2.8)).join('') +
+    // The bow, over the cloak and the collar
+    line(bow, INK, 5) + line(bow, BONE[1], 3) + line(bow.map(([x, y]) => [x - 0.7, y - 0.7]), BONE[2], 1) + line([bow[0], bow[bow.length - 1]], white, 0.9) + line([[24, 57], [31, 63]], STRAP, 4.4) +
+    // Head: ears, then the hair swept back and tied
+    ellipse(26.5, 26, 2.4, 3.4, SKIN[1], INK) + ellipse(49.5, 26, 2.4, 3.4, SKIN[0], INK) +
+    shaded('M 27 26 L 25.6 18 L 28.4 16 L 28 11 L 32 11.4 L 34 7.4 L 38 9.4 L 42 7 L 44 11 L 48 11.6 L 47.4 16 L 50.4 19 L 49 27 L 47 35 L 43 38 L 41 36 L 38.6 42 L 35 36.6 L 32 38 L 29 34 Z', LOCKS[1], [['M 40 6 L 54 6 L 54 42 L 39 42 Q 45 26 40 6 Z', LOCKS[0]], ['M 31 13 L 34 12 L 32 26 L 33 35 L 31 34 L 29.6 24 Z', LOCKS[2]]]) +
+    line([[37, 12], [36, 24], [38, 36]], LOCKS[0], 1.2) + line([[42, 12], [43, 24], [41, 33]], LOCKS[1], 1.2) + rect(35, 31, 7, 2, STRAP);
+}
+// What is left of the king: a pool of cold tallow, with the crown lying in it.
+function kingRemainsArt() {
+  const stub = (x, y) => shaded(`M ${x - 4} ${y} L ${x + 4} ${y} L ${x + 5} 26 L ${x - 5} 26 Z`, WAX[1], [[`M ${x + 1} 0 L ${x + 7} 0 L ${x + 7} 28 L ${x + 1} 28 Z`, WAX[0]]]) + rect(x, y - 2, 1, 2, INK);
+  return shaded('M 2 37 Q 6 30 28 30 Q 38 22 56 25 Q 74 14 96 17 Q 122 14 134 26 Q 152 25 158 31 Q 176 32 178 37 Q 160 39.4 90 39.4 Q 20 39.4 2 37 Z', WAX[1], [['M 20 35 Q 90 31 178 33 L 178 40 L 2 40 Z', WAX[0]], ['M 30 31 Q 42 25 58 27 L 50 31 Z', WAX[2]], ['M 140 28 L 154 29 L 150 31 L 140 31 Z', WAX[2]]]) +
+    '<g transform="rotate(-9 96 24)">' + stub(74, 11) + stub(88, 7) + stub(102, 6) + stub(116, 10) +
+    shaded('M 62 22 Q 95 12 128 22 L 126 31 Q 95 22 65 31 Z', GOLD[1], [['M 100 10 L 130 14 L 130 34 L 102 30 Z', GOLD[0]], ['M 64 23 Q 80 17 96 16.8 L 96 19 Q 80 19 65 25.6 Z', GOLD[2]]]) + [[80, 21], [95, 19.6], [110, 21]].map(([x, y]) => ellipse(x, y, 2.4, 2.4, SPIRIT[1], INK)).join('') + '</g>' +
+    ellipse(62, 34, 9, 2.6, WAX[2]) + ellipse(120, 34, 13, 2.4, WAX[1]);
+}
+
 const DRAWINGS = {
+  edran_back: edranBackArt,
+  crow: t => crowBird(15, 14, t, 0.95),
+  king_remains: kingRemainsArt,
   lift_timber: () => platformArt(TIMBER, IRON),
   lift_cloth: () => platformArt(TIMBER, GOLD, clothTrim()),
   lift_iron: () => platformArt(IRON, GRANITE, grateTrim()),
@@ -734,6 +774,8 @@ const PALETTES = {
   king_skirt: [WAX, TABARD, SHROUD],
   crown_flame: [WAX, AMBER, SPIRIT, white],
   crows: [CROW, AMBER],
+  crow: [CROW, AMBER],
+  king_remains: [WAX, GOLD, SPIRIT],
   lift_timber: [TIMBER, IRON],
   lift_cloth: [TIMBER, GOLD, HERALDRY],
   lift_iron: [IRON, GRANITE],

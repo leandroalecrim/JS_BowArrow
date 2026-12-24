@@ -195,6 +195,10 @@ const SPRITES = {
   raft: { w: 124, h: 40, frames: 16, fps: 7 },
   perch_rope: { w: 70, h: 66, frames: 16, fps: 7 },
   crows: { w: 122, h: 64, frames: 16, fps: 14 },
+  // Cutscenes.
+  edran_back: { w: 74, h: 112, frames: 16, fps: 8 },
+  crow: { w: 30, h: 28, frames: 12, fps: 12 },
+  king_remains: { w: 180, h: 40, frames: 1 },
 };
 
 // Seconds to take an arrow and draw it, and for the string to settle after a shot.

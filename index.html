@@ -36,6 +36,7 @@
     <script src="js/render.js" defer></script>
     <script src="js/rides.js" defer></script>
     <script src="js/screen.js" defer></script>
+    <script src="js/cutscenes.js" defer></script>
     <script src="js/game.js" defer></script>
     <script src="js/input.js" defer></script>
     <script src="js/main.js" defer></script>
@@ -70,6 +71,10 @@
         </div>
         <div class="playfield">
             <canvas id="game-area" width="800" height="600" tabindex="0" aria-label="The Tallow King game" aria-describedby="instructions">Your browser needs canvas support to play.</canvas>
+            <div id="cutscene" class="cutscene" hidden>
+                <p id="cutsceneText" aria-live="polite"></p>
+                <button id="skipButton" type="button" title="Skip the scene (Escape)">Skip</button>
+            </div>
             <div id="overlay" class="overlay">
                 <h2 id="overlayTitle">The Tallow King</h2>
                 <p id="overlayText"></p>
@@ -90,6 +95,7 @@
                     <ul id="instructions">
                         <li>Mouse: move to aim, click to shoot, click again to reload.</li>
                         <li>Keyboard: ↑ / ↓ to move, Space to shoot or reload, P or Escape to pause.</li>
+                        <li>Story: click, tap or press Space for the next picture. Skip or Escape ends the scene.</li>
                         <li>Touch: drag to move the archer, press Shoot/Reload to fire.</li>
                         <li>Each target returns one arrow. Every 10 hits in a level give 100 points and a crow feather, which absorbs one enemy hit. You can carry three.</li>
                         <li>Up to 10 unused arrows and all feathers carry to the next level. Progress is saved between levels.</li>

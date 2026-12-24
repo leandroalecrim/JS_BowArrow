@@ -31,6 +31,7 @@ The game uses plain scripts, loaded in order by `index.html`, so it still opens 
 | `js/render.js` | Canvas drawing and sprite loading |
 | `js/rides.js` | What carries the archer up and down: lifts, vines and the crows |
 | `js/screen.js` | Full screen, orientation and wake lock |
+| `js/cutscenes.js` | The story: text, timing and drawing of each scene |
 | `js/game.js` | Rules, level flow, scoring and the simulation step |
 | `js/input.js` | Mouse, touch, keyboard and button events |
 | `js/main.js` | Startup and animation loop |
@@ -72,6 +73,12 @@ Short synthesized effects signal shooting, reloading, hits, level completion, vi
 - Only visible pixels count, using the frame on screen. Transparent corners do not count, and neither does anything outside the screen, behind a sill or under the water.
 - The archer is hit when a visible pixel of an enemy or of boiling tallow enters the 64x64 box around the body. The feather, the legs and the tips of the bow are outside it.
 - In the crypt an arrow is a point, its tip, because it turns.
+
+## Cutscenes
+
+The story is told in short scenes of drawn pictures, with one line of text each: the opening, from the title screen; one before level 4; and the ending, after the king falls. They go on by themselves. A click, a tap, Space, Enter or the right arrow shows the next picture, and Skip or Escape ends the scene. Restart and retries do not repeat them, and opening the options makes a scene wait.
+
+`CUTSCENES` in `js/cutscenes.js` has the text, duration, camera, sounds and drawing of every shot. A scene named `before` plus the id of a level plays before that level. Scenes are drawn at twice the size of the game's pixels, 400x210 at a time between two black bars, and reuse the sprites. Their pictures are drawn in `scripts/art/cutscenes.js` and written to `images/cutscenes/` by `node scripts/build-backgrounds.js`. The text is page text over the canvas, so it stays sharp on phones and screen readers can read it.
 
 ## Rules
 

@@ -1,11 +1,12 @@
 // Page elements: the menu shown over the canvas and buttons. Reads the game state, never changes it.
 const cnv = document.querySelector('#game-area');
-const ui = Object.fromEntries(['score', 'highScore', 'level', 'levelName', 'arrowLeft', 'magicFeathers', 'timeLeft', 'targetsLeft', 'bowStatus', 'pauseButton', 'startButton', 'shootButton', 'soundButton', 'nextLevelButton', 'continueButton', 'fullscreenButton', 'handButton', 'stageIntro', 'stageBrief', 'beginButton', 'sensitivityButton', 'settingsMenu', 'settingsSummary', 'wakeStatus', 'overlay', 'overlayTitle', 'overlayText', 'resumeButton', 'helpMenu', 'hud', 'stats', 'targetIcon', 'arrowStat', 'featherStat', 'timeStat', 'timeBar'].map(id => [id, document.getElementById(id)]));
+const ui = Object.fromEntries(['score', 'highScore', 'level', 'levelName', 'arrowLeft', 'magicFeathers', 'timeLeft', 'targetsLeft', 'bowStatus', 'pauseButton', 'startButton', 'shootButton', 'soundButton', 'nextLevelButton', 'continueButton', 'fullscreenButton', 'handButton', 'stageIntro', 'stageBrief', 'beginButton', 'sensitivityButton', 'settingsMenu', 'settingsSummary', 'wakeStatus', 'overlay', 'overlayTitle', 'overlayText', 'resumeButton', 'helpMenu', 'hud', 'stats', 'targetIcon', 'arrowStat', 'featherStat', 'timeStat', 'timeBar', 'cutscene', 'cutsceneText', 'skipButton'].map(id => [id, document.getElementById(id)]));
 
 // Title and text of the menu over the canvas. Null while playing: nothing covers the game.
 function overlayContent() {
   switch (state) {
-    case 'playing': return null;
+    case 'playing':
+    case 'cutscene': return null;
     case 'loading': return { title: 'Loading...' };
     case 'error': return { title: 'Unable to load sprites', text: 'Reload the page to retry.' };
     case 'ready': return { title: 'Level ' + currLevel.id };
@@ -32,11 +33,13 @@ function updateInfo() {
   ui.highScore.textContent = 'High Score: ' + highScore;
   updateHud();
   updateOverlay();
+  ui.cutscene.hidden = state !== 'cutscene';
+  if (cutscene) setText(ui.cutsceneText, currentShot().text);
   ui.stageIntro.hidden = state !== 'ready';
   ui.stageBrief.textContent = LEVELS[levelIndex].goal ?? '';
   ui.beginButton.disabled = state !== 'ready';
   ui.shootButton.setAttribute('data-feedback', state === 'playing' && feedbackTime > 0 ? feedbackAction : '');
-  ui.startButton.hidden = ['loading', 'error', 'ready', 'countdown'].includes(state);
+  ui.startButton.hidden = ['loading', 'error', 'ready', 'countdown', 'cutscene'].includes(state);
   ui.startButton.disabled = state === 'loading' || state === 'error';
   ui.continueButton.hidden = !checkpoint || !['idle', 'lost'].includes(state);
   ui.continueButton.disabled = ui.continueButton.hidden;
