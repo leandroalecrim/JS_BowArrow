@@ -2,7 +2,6 @@
 // The graves and the cold candles stay until the end of the level.
 const STONE_HEIGHTS = [30, 42, 54];
 const SNUFF_TIME = 0.6;
-const SOUL_TIME = 2;
 // How far the head of a blocked arrow sinks in.
 const STUCK_DEPTH = 7;
 
@@ -25,19 +24,11 @@ TARGET_TYPES.candle = {
     return true;
   },
   draw(target) {
-    if (!target.hit) {
-      const { w, h, frames } = SPRITES.glow;
-      const flicker = 0.02 * Math.sin((target.motionTime + target.phase) * 9);
-      for (let ring = 0; ring < frames; ring++) drawSprite('glow', { x: target.x + (target.w - w) / 2, y: target.y + 14 - h / 2 }, ring, 0.09 + flicker);
-    }
+    if (!target.hit) drawGlow(target.x + 10, target.y + 14);
     target.stuck.forEach(arrow => drawSprite('arrow', arrow));
     drawSprite('grave', graveOf(target), target.stone);
     if (!target.hit) drawSprite('candle', target, targetFrame(target));
     else drawSprite('candle_pop', target, onceFrame('candle_pop', target.popTime, SNUFF_TIME));
   },
-  drawFront(target) {
-    if (!target.hit || target.popTime >= SOUL_TIME) return;
-    const { popTime } = target;
-    drawSprite('soul', { x: target.x - 2 + 7 * Math.sin(popTime * 4), y: target.y - 6 - 55 * popTime }, loopFrame('soul', popTime), Math.min(1, popTime * 5) * (1 - popTime / SOUL_TIME));
-  },
+  drawFront: drawSoul,
 };

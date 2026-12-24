@@ -55,11 +55,8 @@ function startLevel(index) {
   levelHits = 0;
   protectionTime = 0;
   arrows = [];
-  dove = currLevel.messenger ? createDove() : null;
-  if (dove) messageDelivered = false;
-  flame = currLevel.forest ? createFlame() : null;
-  apples = [];
-  clouds = currLevel.clouds ? createClouds(currLevel) : [];
+  globs = [];
+  stage = currentStage().create?.(currLevel) ?? null;
   Object.assign(bow, { y: (HEIGHT - bow.h) / 2, empty: false, animationTime: null });
   targets = createTargets(currLevel);
   feedbackTime = 0;
@@ -72,7 +69,6 @@ function start() {
   score = 0;
   arrowsLeft = 0;
   magicFeathers = 0;
-  messageDelivered = false;
   startLevel(0);
   ui.startButton.textContent = 'Restart';
   focusGame();
@@ -108,7 +104,7 @@ function finishLevel() {
 function checkGameOver() {
   if (state !== 'playing') return;
   // Hits count immediately: the last hit at the deadline wins, even during its pop animation.
-  if (targets.every(t => t.hit || t.friendly) && (!dove || messageDelivered)) return finishLevel();
+  if (targets.every(t => t.hit || t.friendly)) return finishLevel();
   if (remainingTime <= 0 || (arrowsLeft <= 0 && arrows.length === 0)) {
     loseGame(remainingTime <= 0 ? 'Time ran out.' : 'No arrows left.');
   }
@@ -148,17 +144,21 @@ function registerTargetHit(t) {
   t.hit = true;
   t.popTime = 0;
   if (t.friendly) {
-    score = Math.max(0, score - YELLOW_PENALTY);
+    score = Math.max(0, score - FRIENDLY_PENALTY.points);
+    remainingTime = Math.max(0, remainingTime - FRIENDLY_PENALTY.seconds);
+  } else if (t.paid) {
+    // Lit again after a first hit: only the arrow comes back.
+    arrowsLeft++;
   } else {
     score += targetTypeOf(t).points ?? 10;
     arrowsLeft++;
     levelHits++;
     if (levelHits % BONUS_HITS === 0) {
       score += BONUS_POINTS;
-      magicFeathers++;
+      magicFeathers = Math.max(magicFeathers, Math.min(MAX_FEATHERS, magicFeathers + 1));
     }
   }
-  playSound(targetTypeOf(t).sound ?? 'hit');
+  playSound(t.friendly ? 'scream' : targetTypeOf(t).sound ?? 'hit');
 }
 // Enemy stages can call this once on contact/projectile collision.
 function receivePlayerHit() {
@@ -192,8 +192,11 @@ function updateTargets(dt) {
   }
 }
 function updateArrows(dt) {
+  const { moveArrow, blocks } = currentStage();
   for (const a of arrows) {
-    a.x += ARROW_SPEED * dt;
+    if (moveArrow) moveArrow(a, dt);
+    else a.x += ARROW_SPEED * dt;
+    if (!a.spent && blocks?.(a)) { a.spent = true; playSound('block'); }
     for (const t of targets) {
       if (a.spent) continue;
       const type = targetTypeOf(t);
@@ -219,8 +222,8 @@ function resolveEnemyContact() {
       t.hit = true;
       t.popTime = 0;
       receivePlayerHit();
-      if (type.huntsMessenger && state === 'playing') failMessenger('A vulture passed your defense.');
     } else if (t.x + t.w < 0) {
+      if (type.onPass) { type.onPass(t); continue; }
       // Dodged enemies have passed the archer; survival also completes the wave.
       t.hit = true;
       t.popTime = 0;
@@ -239,9 +242,8 @@ function update(dt) {
   updateBow(dt);
   updateTargets(dt);
   updateArrows(dt);
-  updateMessenger(dt);
-  updateForest(dt);
-  updateClouds(dt);
+  currentStage().update?.(dt);
+  updateGlobs(dt);
   // Resolve enemy contact after arrow hits so a successful shot prevents damage.
   resolveEnemyContact();
   arrows = arrows.filter(a => !a.spent && a.x <= WIDTH);

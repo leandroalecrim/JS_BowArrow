@@ -7,15 +7,15 @@ const HOIST = { x: 54, weightX: 26, wheelX: 40, wheelY: 20, radius: 14 };
 const RIDES = {
   grave_hoist: { draw: drawLift, floor: 'lift_timber', rope: 'rope', pulley: 'pulley_wood', weight: 'weight_coffin' },
   barn_lift: { draw: drawLift, floor: 'lift_timber', rope: 'rope', pulley: 'pulley_wood', weight: 'weight_sack' },
-  tournament_lift: { draw: drawLift, floor: 'lift_cloth', rope: 'rope', pulley: 'pulley_wood', weight: 'weight_stone' },
-  mine_lift: { draw: drawLift, floor: 'lift_iron', rope: 'chain', pulley: 'pulley_iron', weight: 'weight_iron' },
+  tilt_lift: { draw: drawLift, floor: 'lift_cloth', rope: 'rope', pulley: 'pulley_wood', weight: 'weight_stone' },
+  throne_lift: { draw: drawLift, floor: 'lift_cloth', rope: 'chain', pulley: 'pulley_iron', weight: 'weight_coffin' },
+  pit_lift: { draw: drawLift, floor: 'lift_iron', rope: 'chain', pulley: 'pulley_iron', weight: 'weight_iron' },
   mill_lift: { draw: drawLift, floor: 'lift_timber', rope: 'rope', pulley: 'pulley_wood', weight: 'weight_sack' },
-  dungeon_lift: { draw: drawLift, floor: 'lift_iron', rope: 'chain', pulley: 'pulley_iron', weight: 'weight_iron' },
+  crypt_lift: { draw: drawLift, floor: 'lift_iron', rope: 'chain', pulley: 'pulley_iron', weight: 'weight_iron' },
   vine: { draw: drawPerch, rope: 'vine', perch: 'perch_vine' },
   dry_vine: { draw: drawPerch, rope: 'vine_dry', perch: 'perch_dry' },
   rope: { draw: drawPerch, rope: 'rope', perch: 'perch_rope' },
-  airship: { draw: drawAirship, drawFront: drawBasket },
-  eagle: { draw: drawEagle },
+  crows: { draw: drawCrows },
 };
 function currentRide() {
   return RIDES[(currLevel ?? LEVELS[0]).ride];
@@ -44,12 +44,7 @@ function drawPerch({ rope, perch }) {
   drawRope(rope, 47, bow.y + FLOOR + 6);
   drawSprite(perch, { x: 12, y: bow.y + FLOOR }, rideFrame(perch));
 }
-function drawAirship() {
-  drawSprite('airship', { x: -4, y: bow.y - 134 }, rideFrame('airship'));
-}
-function drawBasket() {
-  drawSprite('basket', { x: 14, y: bow.y + 69 });
-}
-function drawEagle() {
-  drawSprite('eagle', { x: -8, y: bow.y + FLOOR - 50 }, rideFrame('eagle'));
+// A flock that carries him by a net of threads.
+function drawCrows() {
+  drawSprite('crows', { x: -4, y: bow.y + FLOOR - 26 }, rideFrame('crows'));
 }

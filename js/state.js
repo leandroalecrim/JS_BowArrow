@@ -11,11 +11,9 @@ let remainingTime = 0;
 let levelHits = 0;
 let arrows = [];
 let targets = [];
-let dove = null;
-let messageDelivered = false;
-let flame = null;
-let apples = [];
-let clouds = [];
+// What the level has besides targets (js/stages.js), and the boiling tallow in the air.
+let stage = null;
+let globs = [];
 const bow = { x: 24, y: 268, w: 64, h: 64, empty: false, animationTime: null };
 
 // Progress carried between levels

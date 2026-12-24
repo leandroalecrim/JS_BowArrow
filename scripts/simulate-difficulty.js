@@ -35,125 +35,94 @@ function simulatedPlayer(p, seed) {
   const gauss = () => Math.sqrt(-2 * Math.log(1 - random())) * Math.cos(2 * Math.PI * random());
   const TIP = 130;
   const middle = 32; // From the top of the bow to its arrow.
+  const COARSE = 1 / 30;
   const clampBow = y => Math.max(0, Math.min(HEIGHT - bow.h, y));
+  const canHit = t => !t.hit && !t.friendly;
+  // What an arrow has to meet, from the top of the target.
+  const HEART = { candle: 15, drowned: 14, vat: 36, crown: 10 };
+  const heart = t => t.y + (HEART[t.type] ?? t.h / 2);
 
-  // Height of the target's middle after t seconds.
-  function heightAfter(t, time) {
-    const half = t.h / 2;
-    if (t.type === 'balloon') {
-      let y = t.y - t.speed * time;
-      while (y + t.h <= 0) y += HEIGHT + t.h;
-      return y + half;
+  // Lets a copy of the level run ahead, with one more arrow if there is a shot, and says what it is worth.
+  // The archer is out of the way: danger is judged apart.
+  let gain = 0;
+  const register = registerTargetHit;
+  function foresee(seconds, shot, watch) {
+    const kept = { targets, arrows, globs, stage, state, score, arrowsLeft, levelHits, magicFeathers, remainingTime, protectionTime, feedbackTime, y: bow.y, animationTime: bow.animationTime, checkGameOver, receivePlayerHit, playSound };
+    targets = targets.map(t => ({ ...t, stuck: t.stuck && [...t.stuck] }));
+    arrows = arrows.map(arrow => ({ ...arrow, flight: arrow.flight && { ...arrow.flight } }));
+    globs = globs.map(glob => ({ ...glob }));
+    stage = stage && { ...stage, columns: stage.columns?.map(column => ({ ...column })) };
+    gain = 0;
+    registerTargetHit = t => { gain += t.friendly ? -1.2 : 1; register(t); };
+    checkGameOver = receivePlayerHit = () => {};
+    playSound = name => { if (name === 'rekindle' && currLevel.targetType === 'drowned') gain -= 1; };
+    Math.random = () => 0.5;
+    const armor = () => targets.reduce((sum, t) => sum + (t.shield && !t.hit ? 0.8 : 0) + (t.lives ?? 0) * 3, 0);
+    const before = armor();
+    remainingTime = 1000;
+    bow.y = -5000;
+    const seen = targets;
+    for (let time = 0; time < seconds; time += COARSE) {
+      if (shot && time >= shot.wait) { arrows.push({ x: TIP - 50, y: shot.y + middle - 2, w: 50, h: 5, launched: true }); shot = null; }
+      watch?.(time, seen);
+      const move = moveBowTo;
+      moveBowTo = () => {};
+      update(COARSE);
+      moveBowTo = move;
     }
-    if (t.type === 'bubble' || t.type === 'fairy' || t.type === 'bullseye') {
-      const margin = t.type === 'bubble' ? 16 : t.type === 'fairy' ? -SPRITES.cloud.h : -t.h;
-      const range = HEIGHT - t.h - 2 * margin;
-      let at = (t.y - margin + t.direction * t.speed * time) % (2 * range);
-      if (at < 0) at += 2 * range;
-      return margin + (at > range ? 2 * range - at : at) + half;
-    }
-    // Only the flame of a candle counts.
-    return t.y + (t.type === 'candle' ? 15 : half);
-  }
-  const hostile = t => Boolean(targetTypeOf(t).hostile);
-  // Seconds an arrow shot after `wait` needs to meet the target, counted from now.
-  function meeting(t, wait) {
-    const speed = hostile(t) ? t.speed : 0;
-    return wait + Math.max(0, (t.x + t.w / 2 - speed * wait - TIP) / (ARROW_SPEED + speed));
+    const worth = gain + before - armor();
+    ({ targets, arrows, globs, stage, state, score, arrowsLeft, levelHits, magicFeathers, remainingTime, protectionTime, feedbackTime, checkGameOver, receivePlayerHit, playSound } = kept);
+    registerTargetHit = register;
+    bow.y = kept.y;
+    bow.animationTime = kept.animationTime;
+    Math.random = random;
+    return worth;
   }
 
   function play() {
-    let clock = 0, nextShot = 0.8, nextLook = 0, plan = null, refuge = null, shots = 0;
+    let clock = 0, nextShot = 0.8, nextLook = 0, plan = null, refuge = null;
     let spent = 0;
-    const flying = [];
-    const lesson = () => currLevel.targetType === 'bullseye' ? Math.max(0.4, 0.85 ** shots) : 1;
-    const claimed = t => flying.some(f => f.targets.includes(t) && clock < f.until);
-    const canHit = t => !t.hit && !t.friendly;
-    const visibleAt = (t, time) => (hostile(t) ? t.x - t.speed * time : t.x) < WIDTH - 8;
 
-    function planTree() {
-      const cross = (425 - 105) / ARROW_SPEED;
-      const cycle = (HEIGHT + flame.h + FLAME_GAP) / FLAME_SPEED;
-      let best = null;
-      for (const t of targets.filter(t => canHit(t) && !claimed(t))) {
-        // Apples may ask for a shot a little higher, lower, sooner or later than the ideal one.
-        for (const shift of [0, -18, 18]) for (const early of [0, -0.25, 0.25]) {
-          const y = clampBow(t.y + t.h / 2 + shift - middle);
-          let wait = (flame.y + flame.h / 2 - (y + middle)) / FLAME_SPEED - cross + early;
-          while (wait < Math.abs(y - bow.y) / p.hand) wait += cycle;
-          if (wait > 1.2 || dangerMap(wait + 0.3)(y) > 0) continue;
-          const cost = wait + (shift ? 0.3 : 0) + Math.abs(early);
-          if (!best || cost < best.cost) best = { cost, wait, y, targets: [t] };
-        }
-      }
-      if (!best) return null;
-      const timing = gauss() * (p.lead * FLAME_SPEED * cross + p.aim) / FLAME_SPEED;
-      return { y: clampBow(best.y + gauss() * p.aim), at: clock + Math.max(0, best.wait + timing), targets: best.targets, until: clock + best.wait + 4 };
-    }
     function planShot() {
-      if (currLevel.forest) return planTree();
-      const alive = targets.filter(t => canHit(t) && visibleAt(t, 0.3));
-      let choices = alive.filter(t => !claimed(t));
-      // With many arrows left, shoot again before knowing whether the last shot missed.
-      if (!choices.length && arrowsLeft > 5) choices = alive;
-      // Aim at what can be reached before it gets to the bow. Vultures: the closest first.
-      choices = choices.filter(t => !hostile(t) || t.x > 220);
-      if (currLevel.messenger) choices = choices.sort((a, b) => a.x - b.x).slice(0, 2);
-      else choices = choices.map(t => [random(), t]).sort((a, b) => a[0] - b[0]).map(c => c[1]).slice(0, p.options);
+      const bounces = currLevel.stage === 'crypt';
+      const horizon = bounces ? 9 : 5;
+      // Where each target will be when an arrow shot in a moment gets to it.
+      const real = targets;
+      const starts = real.map(heart);
+      const meetings = new Map();
+      const idle = foresee(horizon, null, (time, seen) => seen.forEach((t, i) => {
+        const tip = TIP + (time - 0.3) * ARROW_SPEED;
+        if (i < real.length && !meetings.has(i) && canHit(t) && time > 0.3 && tip >= t.x + t.w / 2) meetings.set(i, { y: heart(t), moved: heart(t) - starts[i], time });
+      }));
+      let choices = targets.map((t, i) => meetings.get(i)).filter((meeting, i) => meeting && canHit(targets[i]) && targets[i].x > 180 && meeting.time < 4.4);
+      choices = choices.map(meeting => [random(), meeting]).sort((a, b) => a[0] - b[0]).map(([, meeting]) => ({ ...meeting, wait: 0.1 }));
+      if (bounces) choices = Array.from({ length: 24 }, () => ({ y: 32 + random() * 536, moved: 0 }));
+      // Gaps, hatches and turns: the same height a little later may do.
+      choices = choices.slice(0, p.options).flatMap(choice => [0, 0.5, 1].map(later => ({ ...choice, later: bounces ? 0 : later }))).slice(0, p.options * (bounces ? 1 : 3));
       let best = null;
-      for (const t of choices) {
-        let y = bow.y, wait = 0;
-        for (let i = 0; i < 4; i++) {
-          wait = Math.abs(y - bow.y) / p.hand + 0.05;
-          y = clampBow(heightAfter(t, meeting(t, wait)) - middle);
-        }
-        if (Math.abs(heightAfter(t, meeting(t, wait)) - y - middle) > t.h * 0.4) continue;
-        // A dark Pyronian is half of the time; the better the player, the more they wait for it.
-        if (t.type === 'pyronian') {
-          const cycle = SPRITES.pyronian.frames / SPRITES.pyronian.fps;
-          const burnsAt = w => (t.motionTime + t.phase + meeting(t, w) + gauss() * p.lead * meeting(t, w) * 0.5) % cycle >= cycle / 2;
-          if (burnsAt(wait)) wait += cycle / 2;
-        }
-        let value = 0;
-        const hits = [];
-        for (const other of targets) {
-          if (other.hit || Math.abs(heightAfter(other, meeting(other, wait)) - y - middle) > other.h * 0.4) continue;
-          if (hostile(other) && !visibleAt(other, meeting(other, wait))) continue;
-          if (other.friendly) value -= 0.7;
-          else { value += claimed(other) ? 0.3 : 1; hits.push(other); }
-        }
-        // Leave a wide berth to the dove, at the height it will have when the arrow meets it.
-        const meetsDove = dove && Math.max(0, (dove.x - TIP) / (ARROW_SPEED + DOVE_SPEED.x));
-        if (dove && !messageDelivered && Math.abs(dove.y - DOVE_SPEED.y * meetsDove + dove.h / 2 - y - middle) < 45) continue;
-        value -= wait * 0.3;
-        if (!best || value > best.value) best = { value, y, wait, hits, aimed: t };
+      for (const { y: height, moved, later } of choices) {
+        const y = clampBow(height - middle);
+        const wait = Math.max(0.3, Math.abs(y - bow.y) / p.hand + 0.05) + later;
+        const value = foresee(horizon, { y, wait }) - idle - wait * 0.2;
+        if (!best || value > best.value) best = { value, y, wait, moved };
       }
-      if (!best || best.value < 0.1 && arrowsLeft < 10) return null;
-      const time = meeting(best.aimed, best.wait);
-      const moved = (hostile(best.aimed) ? 0 : best.aimed.speed) * time;
-      const error = (gauss() * p.aim + gauss() * p.lead * moved) * lesson();
-      const last = Math.max(...best.hits.concat(best.aimed).map(t => meeting(t, best.wait)));
-      return { y: clampBow(best.y + error), at: clock + best.wait, targets: best.hits, until: clock + last + 0.3 };
+      if (!best || best.value < 0.2) return null;
+      return { y: clampBow(best.y + gauss() * p.aim + gauss() * p.lead * best.moved), at: clock + best.wait + gauss() * p.lead };
     }
-    // How dangerous it is to go to a height: enemies and apples foreseen there or on the way.
+    // How dangerous it is to go to a height: enemies and boiling tallow foreseen there or on the way.
     function dangerMap(horizon) {
       const threats = [];
-      for (const t of [...targets.filter(t => hostile(t) && !t.hit), ...apples]) {
-        const speed = t.speed ?? APPLE_SPEED;
-        const arrives = (t.x - bow.x - bow.w) / speed;
-        if (arrives < horizon && t.x + t.w > bow.x) threats.push({ y: t.y, h: t.h, arrives, leaves: arrives + (bow.w + t.w) / speed });
-      }
+      foresee(horizon, null, (time, seen) => {
+        for (const t of [...seen.filter(t => targetTypeOf(t).hostile && !t.hit), ...globs]) if (t.x < bow.x + bow.w && t.x + t.w > bow.x) threats.push({ y: t.y, h: t.h, time });
+      });
       const slack = p.aim * 0.5 * gauss();
-      return y => {
-        const travel = Math.abs(y - bow.y) / p.hand;
-        const [from, to] = [Math.min(y, bow.y), Math.max(y, bow.y) + bow.h];
-        return threats.reduce((sum, t) => {
-          if (t.y + t.h + 3 + slack > y && t.y - 3 + slack < y + bow.h) return sum + (t.leaves > travel ? 4 - t.arrives : 0);
-          return sum + (t.arrives < travel && t.y + t.h > from && t.y < to ? 4 : 0);
-        }, 0);
-      };
+      return y => threats.reduce((sum, t) => {
+        // Where the bow will be by then, on its way there.
+        const at = bow.y + Math.max(-p.hand * t.time, Math.min(p.hand * t.time, y - bow.y));
+        return sum + (t.y + t.h + 3 + slack > at && t.y - 3 + slack < at + bow.h ? 3 - t.time : 0);
+      }, 0);
     }
-    // The closest height that no enemy or apple reaches in the foreseen time.
+    // The closest height that no threat reaches in the foreseen time.
     function findRefuge() {
       // With a shot ready, only what arrives before it matters.
       const danger = dangerMap(plan ? Math.min(p.ahead, plan.at - clock + 0.2) : p.ahead);
@@ -172,11 +141,10 @@ function simulatedPlayer(p, seed) {
         refuge = findRefuge();
         if (refuge !== null) plan = null;
       }
-      const reserve = targets.some(hostile) && !currLevel.messenger ? 2 : 0;
-      if (refuge === null && !plan && clock >= nextShot && arrowsLeft > reserve) {
+      if (refuge === null && !plan && clock >= nextShot && arrowsLeft > 0) {
         plan = planShot();
-        if (plan && !currLevel.messenger && !currLevel.forest && dangerMap(Math.min(p.ahead, plan.at - clock + 0.3))(plan.y) > 0) plan = null;
-        if (!plan) nextShot = clock + 0.15;
+        if (plan && dangerMap(Math.min(p.ahead, plan.at - clock + 0.3))(plan.y) > 0) plan = null;
+        if (!plan) nextShot = clock + 0.3;
       }
       const goal = refuge ?? plan?.y ?? bow.y;
       const step = p.hand * STEP;
@@ -184,8 +152,7 @@ function simulatedPlayer(p, seed) {
       if (bow.empty && clock >= nextShot - p.shots * 0.4) shootOrReload();
       if (plan && !bow.empty && clock >= plan.at && Math.abs(plan.y - bow.y) < 1) {
         shootOrReload();
-        shots++; spent++;
-        flying.push(plan);
+        spent++;
         plan = null;
         nextShot = clock + p.shots * (0.8 + 0.4 * random());
       }
@@ -230,7 +197,7 @@ function campaign(player) {
   const count = run('LEVELS.length');
   const levels = Array.from({ length: count }, () => []);
   for (let game = 0; game < games; game++) {
-    run('score = 0; arrowsLeft = 0; magicFeathers = 0; messageDelivered = false;');
+    run('score = 0; arrowsLeft = 0; magicFeathers = 0;');
     for (let level = 0; level < count; level++) {
       const stock = run('[arrowsLeft, magicFeathers].join()').split(',').map(Number);
       let result;

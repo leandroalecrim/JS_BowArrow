@@ -15,11 +15,11 @@
 //   onArrowHit(arrow, target)  runs for each arrow that hits
 //   onArrowMiss(arrow, target)  runs for each arrow that does not hit
 //   hostile                touching the archer costs a feather; leaving the screen counts as dodged
-//   huntsMessenger         touching the archer or escaping fails the messenger mission
+//   onPass(target)         replaces that dodge, for enemies that come back
 const TARGET_TYPES = {};
 
 function targetTypeOf(target) {
-  return TARGET_TYPES[target.type] ?? TARGET_TYPES.balloon;
+  return TARGET_TYPES[target.type];
 }
 function baseTarget(type, fields) {
   return { type, motionTime: 0, hit: false, popTime: 0, ...fields };
@@ -38,7 +38,7 @@ function targetCollision(arrow, target) {
   return tipTouches(arrow, targetRows(target), target);
 }
 function targetRows(target) {
-  const frames = SILHOUETTES[target.type ?? 'balloon'];
+  const frames = SILHOUETTES[targetSprite(target)];
   return frames[targetFrame(target) % frames.length];
 }
 // Only the tip pierces: a target that drifts into the shaft or the feathers is unharmed.
@@ -65,17 +65,16 @@ function drawTarget(target, popDuration) {
 function renderTarget(target) {
   targetTypeOf(target).draw(target);
 }
-// Vertical patrol shared by bubbles and the bullseyes. A negative margin turns beyond the screen.
-function moveBetweenEdges(target, dt, margin = 16) {
-  const top = margin;
-  const bottom = HEIGHT - target.h - margin;
-  target.y += target.direction * target.speed * dt;
-  // Reflect overshoot instead of teleporting when a target reaches an edge.
-  while (target.y < top || target.y > bottom) {
-    if (target.y < top) { target.y = 2 * top - target.y; target.direction = 1; }
-    else { target.y = 2 * bottom - target.y; target.direction = -1; }
-  }
+// A soft light behind a flame, in rings.
+function drawGlow(x, y, strength = 0.09) {
+  const { w, h, frames } = SPRITES.glow;
+  const flicker = 0.02 * Math.sin(((currLevel?.time ?? 0) - remainingTime) * 9 + x);
+  for (let ring = 0; ring < frames; ring++) drawSprite('glow', { x: x - w / 2, y: y - h / 2 }, ring, strength + flicker);
 }
-function hitFade(target, duration) {
-  return target.hit ? Math.max(0, 1 - target.popTime / duration) : 1;
+// A freed soul goes up from where its candle was.
+const SOUL_TIME = 2;
+function drawSoul(target) {
+  if (!target.hit || target.popTime >= SOUL_TIME) return;
+  const { popTime } = target;
+  drawSprite('soul', { x: target.x + target.w / 2 - 12 + 7 * Math.sin(popTime * 4), y: target.y - 6 - 55 * popTime }, loopFrame('soul', popTime), Math.min(1, popTime * 5) * (1 - popTime / SOUL_TIME));
 }
