@@ -20,6 +20,7 @@ const SHAPES = {
   dove: { sprite: 'dove' },
   tree: { sprite: 'tree', frames: 1 },
   flame: { sprite: 'flame' },
+  pyronian: { sprite: 'pyronian' },
 };
 
 function readConfig() {
