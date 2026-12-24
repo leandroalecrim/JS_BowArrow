@@ -520,7 +520,7 @@ test('new checkpoints replace previous progress and final victory removes the sa
   const g=await game();
   g.run('start(); targets=[]; checkGameOver(); nextLevel(); targets=[]; checkGameOver()');
   assert.equal(JSON.parse(g.store.get('bowArrow.checkpoint')).levelIndex,2);
-  g.run('nextLevel(); targets=[]; checkGameOver(); nextLevel(); targets=[]; checkGameOver(); nextLevel(); targets=[]; checkGameOver(); nextLevel(); targets=[]; checkGameOver(); nextLevel(); targets=[]; messageDelivered=true; checkGameOver(); nextLevel(); targets=[]; checkGameOver()');
+  g.run('nextLevel(); targets=[]; checkGameOver(); nextLevel(); targets=[]; checkGameOver(); nextLevel(); targets=[]; checkGameOver(); nextLevel(); targets=[]; checkGameOver(); nextLevel(); targets=[]; messageDelivered=true; checkGameOver(); nextLevel(); targets=[]; checkGameOver(); nextLevel(); targets=[]; checkGameOver()');
   assert.equal(g.run('state'),'won');
   assert.equal(g.run('checkpoint'),null);
   assert.equal(g.store.has('bowArrow.checkpoint'),false);
@@ -635,7 +635,7 @@ test('stage 7 checkpoint retries and messenger departs only after all enemies ar
   assert.equal(g.run('dove'),null);
   assert.equal(g.run('messageDelivered'),false);
 });
-test('stage 8 blades fly straight and evenly spaced, and dodging all of them wins', async () => {
+test('stage 8 blades fly straight and evenly spaced, and dodging all of them clears it', async () => {
   const g=await game();
   g.run('startLevel(7)');
   assert.equal(g.run('currLevel.id'),8);
@@ -646,7 +646,7 @@ test('stage 8 blades fly straight and evenly spaced, and dodging all of them win
   assert.equal(g.run('JSON.stringify(targets.map(t=>t.y))'),rows);
   assert.ok(Math.abs(g.run('targets[0].x')-635)<1e-6);
   g.run('targets.forEach(t=>t.y=0); moveBowTo(400); for(let i=0;i<60*120 && state==="playing";i++) update(1/120)');
-  assert.equal(g.run('state'),'won');
+  assert.equal(g.run('state'),'transition');
   assert.equal(g.run('levelHits'),0);
 });
 test('stage 8 blades can be shot and cost a feather or the game on contact', async () => {
@@ -659,6 +659,47 @@ test('stage 8 blades can be shot and cost a feather or the game on contact', asy
   assert.equal(g.run('state'),'playing');
   assert.equal(g.run('magicFeathers'),0);
   g.run('startLevel(7); '+touch);
+  assert.equal(g.run('state'),'lost');
+});
+test('stage 9 trees stop plain arrows and burn only with a lit one', async () => {
+  const g=await game();
+  g.run('startLevel(8); flame.y=-100; const shot=lit=>{ arrows=[{x:700,y:targets[0].y+20,w:50,h:5,lit}]; for(let i=0;i<30;i++) update(1/120); }; shot(false)');
+  assert.equal(g.run('currLevel.id'),9);
+  assert.equal(g.run('targets.length'),7);
+  assert.ok(g.run('targets.every(t=>t.y>=0 && t.y+t.h<=HEIGHT && t.x+t.w===WIDTH)'));
+  assert.equal(g.run('arrows.length'),0);
+  assert.equal(g.run('targets[0].hit'),false);
+  assert.equal(g.run('score'),0);
+  g.run('shot(true)');
+  assert.equal(g.run('targets[0].hit'),true);
+  assert.equal(g.run('arrows.length'),0);
+  assert.equal(g.run('score'),10);
+  g.run('targets=targets.slice(1); targets.forEach(t=>t.hit=true); update(1/120)');
+  assert.equal(g.run('state'),'won');
+});
+test('stage 9 flame lights the arrows that cross it and returns from below', async () => {
+  const g=await game();
+  g.run('startLevel(8); flame.y=300; arrows=[{x:flame.x-40,y:312,w:50,h:5},{x:flame.x-40,y:200,w:50,h:5}]; update(1/120)');
+  assert.equal(g.run('Boolean(arrows[0].lit)'),true);
+  assert.equal(g.run('Boolean(arrows[1].lit)'),false);
+  g.run('flame.y=-flame.h-FLAME_GAP; update(1/120)');
+  assert.ok(g.run('flame.y>HEIGHT-2 && flame.y<=HEIGHT'));
+  g.run('startLevel(0)');
+  assert.equal(g.run('flame'),null);
+  assert.equal(g.run('apples.length'),0);
+});
+test('stage 9 trees take turns throwing apples, which cost a feather or the game', async () => {
+  const g=await game();
+  g.run('startLevel(8); moveBowTo(HEIGHT); for(let i=0;i<181;i++) update(1/120)');
+  assert.equal(g.run('apples.length'),3);
+  g.run('for(let i=0;i<180;i++) update(1/120)');
+  assert.equal(g.run('apples.length'),7);
+  const touch='apples=[{x:bow.x+20,y:bow.y+20,w:12,h:13,motionTime:0}]; update(1/120)';
+  g.run('magicFeathers=1; '+touch);
+  assert.equal(g.run('state'),'playing');
+  assert.equal(g.run('magicFeathers'),0);
+  assert.equal(g.run('apples.length'),0);
+  g.run('protectionTime=0; '+touch);
   assert.equal(g.run('state'),'lost');
 });
 test('touch and pen move without firing; mouse and shoot button still fire', async () => {
@@ -944,7 +985,7 @@ test('every target type draws valid frames alive and through its whole hit anima
     assert.ok(SPRITES[name], name);
     assert.deepEqual([...frames].sort((a, b) => a - b), Array.from({ length: SPRITES[name].frames }, (_, i) => i), name);
   }
-  for (const name of ['balloon_red', 'balloon_yellow', 'balloon_yellow_pop', 'bubble_pop', 'butterfly', 'slime_pop', 'fireball_pop', 'vulture_pop', 'whirl_pop', 'target']) assert.ok(seen.has(name), name);
+  for (const name of ['balloon_red', 'balloon_yellow', 'balloon_yellow_pop', 'bubble_pop', 'butterfly', 'slime_pop', 'fireball_pop', 'vulture_pop', 'whirl_pop', 'tree', 'tree_pop', 'target']) assert.ok(seen.has(name), name);
 });
 test('page loads every script and every level has a complete target type', async () => {
   const root = path.join(__dirname, '..');

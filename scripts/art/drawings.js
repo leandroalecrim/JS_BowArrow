@@ -13,7 +13,9 @@ const MIXES = {
   '#ffd0a0': ['yellow', 'white'],
   '#a06060': ['maroon', 'olive'],
   '#ff8020': ['red', 'yellow'],
+  '#c04000': ['red', 'olive'],
 };
+const BARK = '#c04000';
 const { black, maroon, green, silver, gray, red, lime, yellow, blue, pink, cyan, white } = PALETTE;
 const [SKIN, TUNIC, ORANGE] = Object.keys(MIXES);
 
@@ -261,6 +263,66 @@ function targetArt(lit) {
     ring(13, 39.7, lit ? gray : black) + ring(8.5, 26, lit ? white : red) + ring(5.7, 16, lit ? cyan : blue) + ring(3.2, 8, yellow);
 }
 
+function appleArt(x, y, tilt = 0) {
+  return `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(tilt)})">` +
+    path('M 0 -3.4 C -2 -5.6 -5.6 -4.6 -5.6 -0.6 C -5.6 3 -3.4 5.6 -1.4 5.6 L 0 5 L 1.4 5.6 C 3.4 5.6 5.6 3 5.6 -0.6 C 5.6 -4.6 2 -5.6 0 -3.4 Z', red, 'none') +
+    line([[0, -3], [0.8, -6]], black) + '</g>';
+}
+// One throw: the arms hang, the right one lifts an apple, shakes it and hurls it to the left.
+// The two poses are the original's; the frames between them are new.
+function treeArt(t) {
+  const lift = t < 0.42 ? 0 : t < 0.54 ? ease((t - 0.42) / 0.12) : t < 0.93 ? 1 : 1 - ease((t - 0.93) / 0.07);
+  const shake = lift === 1 ? wave(t * 8) : 0;
+  const sway = 0.5 * wave(t * 2);
+  const at = (hanging, raised) => mix(hanging, raised, lift);
+  const twigs = ([x, y], list) => list.map(([dx, dy]) => line([[x, y], [x + dx, y + dy]], black, 2.6) + line([[x, y], [x + dx, y + dy]], BARK, 1.1)).join('');
+  const leftArm = [at([35, 36], [20, 38]), at([18, 44], [10, 40]), at([5, 49], [4, 46 + shake])];
+  const rightArm = [[39, 36], at([47, 38], [48, 33]), at([51, 45], [50, 23 + shake])];
+  const nose = at([9.5, 37], [16, 36.5]);
+  const blink = t > 0.2 && t < 0.24;
+  const eye = x => (blink ? line([[x, 28], [x + 4, 28]], black) : rect(x, 23, 4, 8, white) + rect(x + 1, 25, 2, 6, black));
+  const thrown = Math.max(0, (t - 0.93) / 0.07);
+  return twigs(rightArm[2], lift > 0.5 ? [[3, -3], [-3, -2]] : [[3, 4], [0, 5], [-2, 3]]) + limb(rightArm, BARK, 3.4) +
+    polygon([[19.5, 40], [19.5, 12], [19 + sway, 1], [23, 8], [26 + sway, 2.5], [28.5, 9.5], [33 + sway, 5], [34.5, 9], [40.5 + sway, 0.8], [40.5, 40], [44, 50], [50, 58], [55.5, 63.5], [43, 62], [36, 64.3], [27, 62], [18, 64.3], [1, 63.8], [10, 58.5], [16, 51]], BARK) +
+    line([[38, 52], [34, 56], [33, 60]], maroon) + line([[24, 13], [24, 17]], maroon) + line([[36, 12], [36, 20]], maroon) + line([[21, 53], [18, 58]], maroon) +
+    eye(21) + eye(29) + line([[20.5, 20], [25.5, 23]], black, 1.5) + line([[28.5, 23], [34, 19]], black, 1.5) +
+    (lift > 0.5 ? path('M 22.5 48.5 Q 23 43.5 29.5 43.5 Q 36 43.5 36.5 48.5 Q 29.5 45.5 22.5 48.5 Z', black) : ellipse(27.5, 45.5, 2.6, 2.4, black)) +
+    twigs(leftArm[2], [[-4, 0], [-3, 3], [0, 4]]) + limb(leftArm, BARK, 3.2) +
+    limb([at([28, 33.5], [28, 35]), nose], BARK, 4) + ellipse(nose[0], nose[1], 1.6, 2, lift > 0.5 ? BARK : black, black) +
+    (t >= 0.5 ? appleArt(lerp(49, 2, thrown), lerp(17 + shake, 42, thrown)) : '');
+}
+// A burning arrow leaves a charred snag with small flames, which then falls apart.
+function treePopArt(t) {
+  const fall = Math.max(0, (t - 0.55) / 0.45);
+  const twig = (list, width, i) => line(list.map(([x, y]) => [x + fall * (i % 2 ? 5 : -5), y + fall * fall * (10 + 4 * i)]), i % 3 ? gray : black, width * (1 - 0.6 * fall));
+  const fire = (x, y, size) => {
+    const s = size * (1 - t) * (1 + 0.15 * wave(t * 4, x / 10));
+    return polygon([[x - 2.5 * s, y], [x - 2 * s, y - 5 * s], [x, y - 10 * s], [x + 2 * s, y - 5 * s], [x + 2.5 * s, y]], red, 'none') + polygon([[x - s, y], [x, y - 6 * s], [x + s, y]], yellow, 'none');
+  };
+  return [
+    [[[30, 6], [29, 20], [30, 34], [29, 48]], 2.4], [[[28, 6], [27, 20], [28, 34], [27, 48]], 2.4], [[[28, 47], [22, 56], [15, 60]], 2.6], [[[28, 47], [36, 56], [43, 59]], 2.4], [[[28, 48], [29, 62]], 2.4],
+    [[[28, 30], [18, 32], [6, 30]], 2.4], [[[29, 31], [40, 30], [51, 25]], 2.4], [[[13, 32], [9, 37]], 1.4], [[[44, 29], [48, 33]], 1.4], [[[28, 18], [23, 10]], 1.6], [[[29, 14], [34, 6]], 1.6],
+  ].map(([list, width], i) => twig(list, width, i)).join('') + fire(33, 14, 1.1) + fire(13, 31, 0.9) + fire(45, 29, 0.7) + fire(27, 48, 0.8);
+}
+function flameArt(t) {
+  const lick = (offset, size = 1.2) => size * wave(t, offset);
+  return polygon([[8, 26.5], [3, 23], [0.6, 17], [1.5, 11], [3.6 + lick(0.1), 4], [6, 9.5], [8 + lick(0.4), 6], [11 + lick(0.7), 0.6], [14, 7], [15.6, 9.5], [18 + lick(0.3), 3.4], [19.6, 9], [21.4, 14], [20.4, 20], [17, 25], [13.5, 26.5]], red, 'none') +
+    polygon([[8, 26], [6, 21], [6.5, 15 + lick(0.2)], [8.5, 17], [11 + lick(0.6, 0.8), 9 + lick(0.5)], [13, 16], [15 + lick(0.8, 0.6), 13.5], [16, 20], [14, 26]], yellow, 'none') +
+    polygon([[9, 26], [8.6, 21], [11, 15 + lick(0.9)], [13.4, 21], [13, 26]], white, 'none') + polygon([[9.4, 26], [9.6, 22], [11, 19 + lick(0.9)], [12.4, 22], [12.6, 26]], cyan, 'none') + rect(10, 24, 2, 3, blue);
+}
+// Rows of red and yellow slide back along the burning tip.
+function arrowFireArt(t) {
+  const tongues = Array.from({ length: 11 }, (_, i) => {
+    const reach = 45 - Math.abs(i - 5) * 1.3 + 3 * wave(t, i * 0.37);
+    const start = 14 + Math.abs(i - 5) * 0.7 + 1.2 * wave(t, i * 0.23);
+    const slide = (i * 5 + (1 - t) * 12) % 12;
+    let row = rect(start, i + 1, 13, 1, red) + rect(start + 13, i + 1, Math.max(0, reach - start - 13), 1, yellow);
+    for (let x = 18 + slide; x < reach - 2; x += 12) row += rect(x, i + 1, 4, 1, x < start + 13 ? yellow : red);
+    return row;
+  }).join('');
+  return tongues + rect(0, 4, 8, 5, red) + rect(0, 6, 22, 1, black);
+}
+
 const DRAWINGS = {
   arrow: () => arrowArt(0, 0),
   archer_draw: (t, frame, frames) => archerDrawArt(frame / (frames - 1)),
@@ -281,6 +343,11 @@ const DRAWINGS = {
   vulture_pop: t => burst(t, { x: 20, y: 13, count: 12, from: 3, to: 13, size: 4, colors: [black, white, yellow] }),
   whirl: whirlArt,
   whirl_pop: whirlPopArt,
+  tree: treeArt,
+  tree_pop: treePopArt,
+  apple: t => appleArt(6, 6.8, 14 * wave(t)),
+  flame: flameArt,
+  arrow_fire: arrowFireArt,
   dove: doveArt,
   target: (t, frame) => targetArt(frame === 1),
 };
