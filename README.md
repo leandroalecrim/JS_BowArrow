@@ -103,6 +103,14 @@ node tests/game.test.js
 
 Regression tests use simulated canvas, input, image loading, storage and animation frames. They cover pause, restart, deadline rules, scores, collision, responsive pointer coordinates and refresh-rate independence. They do not replace visual testing in a browser.
 
+To estimate the difficulty of every level with simulated players of three skills:
+
+```sh
+node scripts/simulate-difficulty.js --games=10 --player=average
+```
+
+The players are models, not people: use them to compare levels and changes, not to predict how a person will do. The options are listed at the top of the script.
+
 ## Original-game reference
 
 The original help file describes carrying unused arrows forward, awarding arrows for targets, and granting protective magic feathers alongside target bonuses. The thresholds and quantities above are explicit adaptation choices. Timers remain part of this adaptation.
