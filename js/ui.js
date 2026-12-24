@@ -1,6 +1,6 @@
 // Page elements: the menu shown over the canvas and buttons. Reads the game state, never changes it.
 const cnv = document.querySelector('#game-area');
-const ui = Object.fromEntries(['score', 'highScore', 'level', 'levelName', 'arrowLeft', 'magicFeathers', 'timeLeft', 'targetsLeft', 'bowStatus', 'pauseButton', 'startButton', 'shootButton', 'soundButton', 'nextLevelButton', 'continueButton', 'fullscreenButton', 'handButton', 'stageIntro', 'stageBrief', 'beginButton', 'sensitivityButton', 'settingsMenu', 'settingsSummary', 'wakeStatus', 'overlay', 'overlayTitle', 'overlayText', 'resumeButton', 'optionsButton', 'closeOptionsButton', 'helpMenu', 'helpSummary', 'closeHelpButton', 'hud', 'stats', 'targetIcon', 'arrowStat', 'featherStat', 'timeStat', 'timeBar', 'cutscene', 'cutsceneText', 'skipButton', 'languageButton'].map(id => [id, document.getElementById(id)]));
+const ui = Object.fromEntries(['score', 'highScore', 'level', 'levelName', 'arrowLeft', 'magicFeathers', 'timeLeft', 'targetsLeft', 'bowStatus', 'pauseButton', 'startButton', 'shootButton', 'soundButton', 'nextLevelButton', 'continueButton', 'fullscreenButton', 'handButton', 'stageIntro', 'stageBrief', 'beginButton', 'sensitivityButton', 'settingsMenu', 'settingsSummary', 'wakeStatus', 'overlay', 'overlayTitle', 'overlayText', 'overlayStory', 'resumeButton', 'optionsButton', 'closeOptionsButton', 'helpMenu', 'helpSummary', 'closeHelpButton', 'hud', 'stats', 'targetIcon', 'arrowStat', 'featherStat', 'timeStat', 'timeBar', 'cutscene', 'cutsceneText', 'skipButton', 'languageButton'].map(id => [id, document.getElementById(id)]));
 
 // Title and text of the menu over the canvas. Null while playing: nothing covers the game.
 function overlayContent() {
@@ -13,7 +13,7 @@ function overlayContent() {
     case 'paused': return { title: tr('paused'), text: levelText(currLevel).goal };
     case 'countdown': return { title: String(Math.max(1, Math.ceil(resumeCountdown))) };
     case 'transition': return { title: tr('levelComplete', { level: currLevel.id }), text: tr('nextGoal', { goal: levelText(LEVELS[levelIndex + 1]).goal }) };
-    case 'lost': return { title: tr('lost'), text: tr('lost_' + defeatReason) };
+    case 'lost': return { title: tr('lost'), story: tr('lostStory'), text: tr('lost_' + defeatReason) };
     case 'won': return { title: tr('won'), text: tr('wonText', { score }) };
     default: return { title: 'The Tallow King', text: tr('titleText') };
   }
@@ -26,6 +26,8 @@ function updateOverlay() {
   ui.overlayTitle.textContent = content.title;
   ui.overlayText.textContent = content.text ?? '';
   ui.overlayText.hidden = !content.text;
+  ui.overlayStory.textContent = content.story ?? '';
+  ui.overlayStory.hidden = !content.story;
 }
 // "Sound: On" becomes a name and a value, so the panel can set them apart. The words stay the same.
 function setOption(button, text) {

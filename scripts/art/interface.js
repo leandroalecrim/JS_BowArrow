@@ -39,21 +39,32 @@ const LETTERS = {
   w: { width: 25, strokes: [[[0.8, -25], [3, -22], [3, -4.6], [6.4, -1.2], [11, -5]], [[9, -25], [11.4, -22], [11.4, -4.6], [14.8, -1.2], [20, -5]], [[17.4, -25], [20, -21.5], [20, -5]]] },
   i: { width: 9, strokes: [minim(3)] },
   n: { width: 18, strokes: [minim(3), [[4.5, -19], [9, -22.8]], [[9, -23], [13, -19.5], [13, -4], [15.8, -1.4]]] },
+  G: { width: 25, strokes: [[[19.5, -31.5], [12.5, -36.5], [3.5, -30], [3.5, -6], [11, -1.2], [20, -5]], [[20, -5], [20, -17]], [[13, -17], [20, -19]]] },
+  O: { width: 24, strokes: [[[3.5, -30.5], [3.5, -6], [10, -1.2], [19, -6]], [[3.5, -30.5], [10.5, -36.5], [19, -30.5], [19, -6]], [[10.8, -31], [10.8, -9]]] },
+  F: { width: 21, strokes: [[[1.5, -31.5], [6, -36.5], [12, -33.5], [19.5, -36.5]], [[7, -34], [7, -4.5], [3, -1.4]], [[7, -4.5], [10.5, -1.4]], [[7, -19], [11, -21.5], [16, -18.5]]] },
+  m: { width: 28, strokes: [minim(3), [[4.5, -19], [9, -22.8]], [[9, -23], [13, -19.5], [13, -4], [14.6, -2]], [[14.5, -19], [19, -22.8]], [[19, -23], [23, -19.5], [23, -4], [25.8, -1.4]]] },
+  v: { width: 18, strokes: [[[0.8, -25], [3, -22], [3, -4.6], [7.4, -1.2], [12.6, -5]], [[8, -24.5], [12.6, -20], [12.6, -5]]] },
+  r: { width: 14, strokes: [minim(3), [[4.5, -19], [8.6, -23], [11.6, -20]]] },
+  d: { width: 18, strokes: [[[3, -20], [3, -4.6], [7.4, -1.2], [12.6, -5]], [[3, -20], [7.5, -23]], [[2.5, -36], [8, -32], [12.6, -22], [12.6, -5]]] },
+  u: { width: 19, strokes: [minim(3), [[5, -2.4], [8, -1.6], [13, -5]], minim(13)] },
+  j: { width: 10, strokes: [[[1.6, -23], [4, -20.4], [4, 3], [0, 8]]] },
   g: { width: 18, strokes: [[[3, -20], [3, -8], [7, -4.6], [12.6, -8.5]], [[3, -20], [8, -23.4], [12.6, -20], [12.6, 3], [8.6, 8], [2, 5.4]]] },
 };
 const PEN = { dx: 2.5, dy: -1.7, round: 0.75 };
 const SAMPLES = 4;
-const LOGO = { text: 'The Tallow King', left: 5, baseline: 46, height: 66, space: 9 };
+const LOGO = { text: 'The Tallow King', left: 5, baseline: 46, height: 66, space: 9, seed: 77, tones: WAX };
+// Game Over in each language, in wax gone cold. Here i and j have their dots: no flame is left to be one.
+const COLD = { shine: '#f2efe9', light: '#cfccd0', mid: '#a5a4b3', dark: '#74758b', deep: '#4c4e66' };
+const lost = (text, seed) => () => logo({ ...LOGO, text, seed, tones: COLD, dots: true });
 
-function writeLogo() {
-  let end = LOGO.left;
-  const letters = [...LOGO.text].map(name => {
+function writeLogo({ text, left, baseline, height, space, dots }) {
+  let end = left;
+  const letters = [...text].map(name => {
     const x = end;
-    end += name === ' ' ? LOGO.space : LETTERS[name].width;
+    end += name === ' ' ? space : LETTERS[name].width;
     return { name, x };
   });
-  const width = end + LOGO.left;
-  const { height, baseline } = LOGO;
+  const width = end + left;
   const ink = new Uint8Array(width * height * SAMPLES ** 2);
   const stamp = (x, y) => {
     for (let at = -1; at <= 1; at += 0.1) {
@@ -66,7 +77,8 @@ function writeLogo() {
     }
   };
   for (const { name, x } of letters) {
-    for (const stroke of LETTERS[name]?.strokes ?? []) {
+    const dot = dots && 'ij'.includes(name) ? [[[2, -31.5], [4.4, -29]]] : [];
+    for (const stroke of [...LETTERS[name]?.strokes ?? [], ...dot]) {
       stroke.slice(1).forEach(([x2, y2], i) => {
         const [x1, y1] = stroke[i];
         const steps = Math.ceil(Math.hypot(x2 - x1, y2 - y1) * 5);
@@ -83,24 +95,25 @@ function writeLogo() {
   return { width, height, wax, letters };
 }
 // Tallow runs down from the lowest edge of some letters.
-function meltLogo({ width, height, wax, letters }) {
-  const random = randomizer(77);
+function meltLogo({ width, height, wax, letters }, { baseline, seed }) {
+  const random = randomizer(seed);
   for (const { name, x } of letters) {
     if (name === ' ') continue;
     const from = x + 3 + Math.floor(random(0, LETTERS[name].width - 9));
     const thick = random() < 0.45 ? 3 : 2;
     let bottom = height - 1;
     while (bottom > 0 && !wax[bottom * width + from]) bottom--;
-    if (bottom < LOGO.baseline - 8) continue;
+    if (bottom < baseline - 8) continue;
     const length = Math.min(Math.floor(random(3, 13)), height - 4 - bottom);
     for (let y = bottom - 2; y <= bottom + length; y++) for (let i = 0; i < thick; i++) wax[y * width + from + i] = true;
     // The drop at the end is wider than the thread it hangs from.
     if (length > 6) for (let y = bottom + length - 2; y < bottom + length; y++) { wax[y * width + from - 1] = true; wax[y * width + from + thick] = true; }
   }
 }
-function logo() {
-  const letters = writeLogo();
-  meltLogo(letters);
+function logo(words = LOGO) {
+  const { baseline, tones } = words;
+  const letters = writeLogo(words);
+  meltLogo(letters, words);
   const { width, height, wax } = letters;
   const art = picture(width, height);
   const has = (x, y) => x >= 0 && y >= 0 && x < width && y < height && wax[y * width + x];
@@ -113,10 +126,10 @@ function logo() {
         else if (has(x - 2, y - 2)) art.set(x, y, INK + 'a0');
         continue;
       }
-      const depth = (y - (LOGO.baseline - 38)) / 46 + ((x + y) % 2 ? 0.05 : -0.05);
-      let color = depth < 0.38 ? WAX.light : depth < 0.86 ? WAX.mid : WAX.dark;
-      if (!has(x - 1, y) || !has(x, y - 1)) color = depth < 0.86 ? WAX.shine : WAX.light;
-      else if (!has(x + 1, y) || !has(x, y + 1)) color = depth < 0.6 ? WAX.dark : WAX.deep;
+      const depth = (y - (baseline - 38)) / 46 + ((x + y) % 2 ? 0.05 : -0.05);
+      let color = depth < 0.38 ? tones.light : depth < 0.86 ? tones.mid : tones.dark;
+      if (!has(x - 1, y) || !has(x, y - 1)) color = depth < 0.86 ? tones.shine : tones.light;
+      else if (!has(x + 1, y) || !has(x, y + 1)) color = depth < 0.6 ? tones.dark : tones.deep;
       art.set(x, y, color);
     }
   }
@@ -269,7 +282,10 @@ function hourglass() {
 }
 
 const INTERFACE = {
-  logo,
+  logo: () => logo(),
+  lost_en: lost('Game Over', 12),
+  lost_pt: lost('Fim de jogo', 5),
+  lost_es: lost('Fin del juego', 9),
   frame,
   thorns,
   stone,

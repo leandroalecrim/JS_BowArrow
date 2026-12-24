@@ -58,6 +58,7 @@ TEXTS.es = {
     levelComplete: '¡Nivel {level} completado!',
     nextGoal: 'A continuación: {goal}',
     lost: 'Fin del juego',
+    lostStory: 'El rey ha encendido otra vela.',
     lost_time: 'Se acabó el tiempo.',
     lost_arrows: 'No quedan flechas.',
     lost_hit: 'Un enemigo te alcanzó, ya sin plumas de cuervo.',

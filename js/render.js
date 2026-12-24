@@ -76,6 +76,7 @@ function render() {
   fitCanvas();
   if (cutscene) return drawCutscene();
   if (state === 'won') return drawLastShot();
+  if (state === 'lost' && lostTime >= GAME_OVER.dark) return drawGameOver();
   drawBackground();
   const { drawBack, draw, drawFront } = currLevel ? currentStage() : {};
   drawBack?.();
@@ -90,4 +91,5 @@ function render() {
   globs.forEach(glob => drawSprite('glob', glob, loopFrame('glob', glob.motionTime)));
   targets.forEach(target => targetTypeOf(target).drawFront?.(target));
   drawFront?.();
+  if (state === 'lost') drawGameOver();
 }

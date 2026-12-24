@@ -6,6 +6,7 @@
 - The hint to reload the bow is gone from the HUD.
 - New look for the HUD and every menu, in stone, iron and tallow: the name of the game drawn in melting wax, panels with an iron border, and buttons that light up. The time left is a candle that burns down along the HUD, and the feathers are shown one by one.
 - Options and How to play open as pages of the menu, with a Back button. How to play shows only the controls the device has.
+- New Game Over screen: the king keeps Edran as one more of his candles, with a title in cold wax in each language and a different object left behind for each way to lose.
 - On small screens, the warnings of the HUD are no longer cut, and the feather warning also appears in landscape.
 - Level 4: two candles can be put out at a time instead of one, and each stays above the water for 8 seconds instead of 4.8.
 
