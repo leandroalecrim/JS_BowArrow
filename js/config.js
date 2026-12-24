@@ -10,7 +10,7 @@ const YELLOW_PENALTY = 10;
 const DEFAULT_BACKGROUND = 'green';
 
 // targetType names an entry of TARGET_TYPES (js/targets/). messenger adds the dove to protect,
-// forest the flame that lights arrows and the apples the trees throw.
+// forest the flame that lights arrows and the apples the trees throw, clouds the ones that hide arrows.
 const LEVELS = [
   {
     id: 1, description: 'Practice', goal: 'Shoot all red balloons.',
@@ -58,6 +58,10 @@ const LEVELS = [
     id: 11, description: 'Marching Pyronians — shoot them while they are dark', goal: 'Bright Pyronians burn your arrows. Shoot them while they are dark, or get out of their way.',
     targetType: 'pyronian', targets: 100, arrow: 20, time: 90, speed: 127,
   },
+  {
+    id: 12, description: 'Imprisoned — free the fairies', goal: 'Pop the bubbles to free every fairy. The strange clouds hide your arrows.',
+    targetType: 'fairy', targets: 10, arrow: 20, time: 90, speed: 54, clouds: true,
+  },
 ];
 
 // images/<name>.png holds the frames side by side. w and h are the size of a frame.
@@ -74,6 +78,8 @@ const SPRITES = {
   bubble: { w: 32, h: 32, frames: 16, fps: 14 },
   bubble_pop: { w: 32, h: 32, frames: 12 },
   butterfly: { w: 19, h: 19, frames: 16, fps: 30 },
+  fairy: { w: 22, h: 30, frames: 16, fps: 30 },
+  cloud: { w: 30, h: 43, frames: 24, fps: 12 },
   slime: { w: 40, h: 49, frames: 20, fps: 20 },
   slime_pop: { w: 40, h: 49, frames: 16 },
   fireball: { w: 50, h: 22, frames: 16, fps: 30 },

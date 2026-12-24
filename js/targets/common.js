@@ -4,6 +4,7 @@
 //   draw(target)           rendering, including the hit animation
 //   popDuration            seconds the hit animation stays on screen
 // and optionally:
+//   drawFront(target)      a second drawing, in front of arrows and clouds
 //   collides(arrow, target)  arrow collision; the default compares the visible pixels of both sprites,
 //                          using the entry of SILHOUETTES named after the target type
 //   sprite(target)         name of the looping sprite; the default is the target type

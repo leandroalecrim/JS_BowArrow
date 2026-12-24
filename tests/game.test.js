@@ -520,7 +520,7 @@ test('new checkpoints replace previous progress and final victory removes the sa
   const g=await game();
   g.run('start(); targets=[]; checkGameOver(); nextLevel(); targets=[]; checkGameOver()');
   assert.equal(JSON.parse(g.store.get('bowArrow.checkpoint')).levelIndex,2);
-  g.run('nextLevel(); targets=[]; checkGameOver(); nextLevel(); targets=[]; checkGameOver(); nextLevel(); targets=[]; checkGameOver(); nextLevel(); targets=[]; checkGameOver(); nextLevel(); targets=[]; messageDelivered=true; checkGameOver(); nextLevel(); targets=[]; checkGameOver(); nextLevel(); targets=[]; checkGameOver(); nextLevel(); targets=[]; checkGameOver(); nextLevel(); targets=[]; checkGameOver()');
+  g.run('nextLevel(); targets=[]; checkGameOver(); nextLevel(); targets=[]; checkGameOver(); nextLevel(); targets=[]; checkGameOver(); nextLevel(); targets=[]; checkGameOver(); nextLevel(); targets=[]; messageDelivered=true; checkGameOver(); nextLevel(); targets=[]; checkGameOver(); nextLevel(); targets=[]; checkGameOver(); nextLevel(); targets=[]; checkGameOver(); nextLevel(); targets=[]; checkGameOver(); nextLevel(); targets=[]; checkGameOver()');
   assert.equal(g.run('state'),'won');
   assert.equal(g.run('checkpoint'),null);
   assert.equal(g.store.has('bowArrow.checkpoint'),false);
@@ -708,7 +708,7 @@ test('stage 10 rings score and keep the arrow stuck; only the center clears the 
   assert.equal(g.run('score'),total+200+10+Math.ceil(g.run('remainingTime'))*10);
   assert.equal(g.run('checkpoint.levelIndex'),10);
 });
-test('stage 11 Pyronians enter dark, evenly spaced, and dodging the whole march clears the game', async () => {
+test('stage 11 Pyronians enter dark, evenly spaced, and dodging the whole march unlocks stage 12', async () => {
   const g=await game();
   g.run('startLevel(10)');
   assert.equal(g.run('currLevel.id'),11);
@@ -717,9 +717,9 @@ test('stage 11 Pyronians enter dark, evenly spaced, and dodging the whole march 
   // Just inside the screen each one is dark; half a cycle later it is bright.
   assert.ok(g.run('targets.every((t,i)=>{ const at=s=>isBurning({...t,motionTime:i*80/currLevel.speed+s}); return !at(0.05) && !at(0.25) && at(0.3) && at(0.5) && !at(0.6); })'));
   g.run('targets.forEach(t=>t.y=0); moveBowTo(400); for(let i=0;i<90*120 && state==="playing";i++) update(1/120)');
-  assert.equal(g.run('state'),'won');
+  assert.equal(g.run('state'),'transition');
   assert.equal(g.run('levelHits'),0);
-  assert.equal(g.run('checkpoint'),null);
+  assert.equal(g.run('checkpoint.levelIndex'),11);
 });
 test('stage 11 bright Pyronians burn the arrow; dark ones fall and let it fly on', async () => {
   const g=await game();
@@ -744,6 +744,41 @@ test('stage 11 contact costs a feather or the game, whether dark or bright', asy
     g.run('startLevel(10); '+touch);
     assert.equal(g.run('state'),'lost');
   }
+});
+test('stage 12 bubbles and clouds share evenly spaced columns, leave the screen at both ends and keep their speed', async () => {
+  const g=await game();
+  g.run('startLevel(11)');
+  assert.equal(g.run('currLevel.id'),12);
+  assert.equal(g.run('targets.length'),10);
+  assert.equal(g.run('clouds.length'),3);
+  assert.ok(g.run('[...clouds,...targets].every((c,i)=>c.x===310+i*30 && c.speed===(c.direction>0?72:54))'));
+  g.run('var all=[...clouds,...targets]; var before=all.map(c=>[c.x,c.speed]); var top=all.map(()=>0); var low=all.map(()=>0); for(let i=0;i<30*120;i++){ update(1/120); all.forEach((c,k)=>{ top[k]=Math.min(top[k],c.y); low[k]=Math.max(low[k],c.y); }); }');
+  assert.ok(g.run('all.every((c,k)=>c.x===before[k][0] && c.speed===before[k][1])'));
+  assert.ok(g.run('all.every((c,k)=>top[k]+c.h<1 && low[k]>HEIGHT-1)'));
+  g.run('startLevel(0)');
+  assert.equal(g.run('clouds.length'),0);
+});
+test('stage 12 arrows pass behind clouds unharmed and are drawn under them', async () => {
+  const g=await game();
+  g.run('startLevel(11); targets.forEach(t=>{t.y=500;t.speed=0}); clouds.forEach(c=>{c.y=100;c.speed=0}); arrows=[{x:250,y:120,w:50,h:5}]; for(let i=0;i<120;i++) update(1/120)');
+  assert.equal(g.run('arrows.length'),1);
+  assert.equal(g.run('score'),0);
+  assert.equal(g.run('state'),'playing');
+  g.run('targets[0].hit=true; var drawn=[]; drawSprite=name=>drawn.push(name); render()');
+  const order=JSON.parse(g.run('JSON.stringify(drawn)'));
+  assert.ok(order.indexOf('arrow')<order.indexOf('cloud'));
+  assert.ok(order.lastIndexOf('cloud')<order.indexOf('fairy'));
+});
+test('stage 12 frees each fairy once, lets the arrow fly on and the last one wins', async () => {
+  const g=await game();
+  g.run('startLevel(11); targets.forEach((t,i)=>{t.y=i<2?100:500;t.speed=0}); arrows=[{x:350,y:114,w:50,h:5}]; for(let i=0;i<60;i++) update(1/120)');
+  assert.deepEqual(JSON.parse(g.run('JSON.stringify(targets.map(t=>t.hit))')),[true,true,...Array(8).fill(false)]);
+  assert.equal(g.run('score'),14);
+  assert.equal(g.run('arrowsLeft'),22);
+  assert.equal(g.run('arrows.length'),1);
+  g.run('remainingTime=90; targets.forEach(t=>t.hit=true); checkGameOver()');
+  assert.equal(g.run('state'),'won');
+  assert.equal(g.run('checkpoint'),null);
 });
 test('stage 9 flame lights the arrows that cross it and returns from below', async () => {
   const g=await game();
@@ -1042,7 +1077,7 @@ test('every target type draws valid frames alive and through its whole hit anima
   const g = await game();
   g.run('var drawn=[]; drawSprite=(name,box,frame=0)=>drawn.push([name,frame])');
   g.run(`for (const level of LEVELS) for (const target of createTargets(level)) {
-    for (let i=0;i<60;i++) { target.motionTime=i/30; renderTarget(target); }
+    for (let i=0;i<60;i++) { target.motionTime=i/30; renderTarget(target); targetTypeOf(target).drawFront?.(target); }
     target.hit=true;
     for (let i=0;i<60;i++) { target.popTime=i/60*targetTypeOf(target).popDuration; renderTarget(target); }
   }`);
@@ -1053,7 +1088,7 @@ test('every target type draws valid frames alive and through its whole hit anima
     assert.ok(SPRITES[name], name);
     assert.deepEqual([...frames].sort((a, b) => a - b), Array.from({ length: SPRITES[name].frames }, (_, i) => i), name);
   }
-  for (const name of ['balloon_red', 'balloon_yellow', 'balloon_yellow_pop', 'bubble_pop', 'butterfly', 'slime_pop', 'fireball_pop', 'vulture_pop', 'whirl_pop', 'tree', 'tree_pop', 'target', 'pyronian', 'pyronian_pop']) assert.ok(seen.has(name), name);
+  for (const name of ['balloon_red', 'balloon_yellow', 'balloon_yellow_pop', 'bubble_pop', 'butterfly', 'slime_pop', 'fireball_pop', 'vulture_pop', 'whirl_pop', 'tree', 'tree_pop', 'target', 'pyronian', 'pyronian_pop', 'fairy']) assert.ok(seen.has(name), name);
 });
 test('page loads every script and every level has a complete target type', async () => {
   const root = path.join(__dirname, '..');
