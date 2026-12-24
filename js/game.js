@@ -223,6 +223,7 @@ function update(dt) {
   if (state === 'countdown') {
     resumeCountdown = Math.max(0, resumeCountdown - dt);
     if (resumeCountdown < 1e-9) setState('playing');
+    else updateOverlay();
     return;
   }
   if (state !== 'playing') return;

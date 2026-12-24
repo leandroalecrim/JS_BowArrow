@@ -18,7 +18,7 @@ async function game({ blockedStorage = false, failImage = false, savedCheckpoint
     return elements[id] ||= { textContent: '', handlers: {}, addEventListener(type, fn) { this.handlers[type] = fn; }, setAttribute(name, value) { this[name] = value; }, getContext() { return context; }, focus() {}, setPointerCapture() {}, getBoundingClientRect() { return { top: 100, height: 300 }; } };
   }
   const sandbox = {
-    document: { querySelector: () => element('game-area'), getElementById: element, addEventListener() {} },
+    document: { querySelector: () => element('game-area'), getElementById: element, handlers: {}, addEventListener(type, fn) { this.handlers[type] = fn; } },
     window: { requestAnimationFrame() {}, addEventListener() {} },
     localStorage: { getItem(key) { if (blockedStorage) throw Error('blocked'); return store.get(key) ?? null; }, removeItem(key) { if (blockedStorage) throw Error('blocked'); store.delete(key); }, setItem(key, value) { if (blockedStorage) throw Error('blocked'); store.set(key, value); } },
     Image: class { set src(value) { this.path = value; queueMicrotask(() => failImage ? this.onerror() : this.onload()); } },
@@ -35,7 +35,7 @@ function test(name, fn) { tests.push({ name, fn }); }
 test('initial screen and preload failure', async () => {
   const g = await game();
   assert.equal(g.run('state'), 'idle');
-  assert.equal(g.elements.level.textContent, 'Level: 0');
+  assert.equal(g.elements.level.textContent, '0');
   assert.equal(g.run('images.size'), 28);
   const failed = await game({ failImage: true });
   assert.equal(failed.run('state'), 'error');
@@ -63,6 +63,44 @@ test('restart cancels transition and resets bow, input and pause label', async (
   assert.equal(g.run('keys.size'), 0);
   assert.equal(g.elements.pauseButton.textContent, 'Pause');
 });
+test('menu covers the canvas only while the game is not being played', async () => {
+  const g = await game();
+  assert.equal(g.elements.overlay.hidden, false);
+  assert.equal(g.elements.startButton.hidden, false);
+  g.run('start()');
+  assert.equal(g.elements.overlay.hidden, true);
+  g.run('pauseOrResume()');
+  assert.equal(g.elements.overlayTitle.textContent, 'Paused');
+  assert.equal(g.elements.resumeButton.hidden, false);
+  g.elements.resumeButton.handlers.click();
+  assert.equal(g.run('state'), 'playing');
+  g.run('targets=[]; checkGameOver()');
+  assert.ok(g.elements.overlayText.textContent.includes('Avoid yellow balloons'));
+  g.run("nextLevel(); loseGame('Time ran out.')");
+  assert.equal(g.elements.overlayText.textContent, 'Time ran out.');
+});
+test('resume countdown shows the remaining seconds', async () => {
+  const g = await game();
+  g.run('start(); pauseOrResume(); window.matchMedia=()=>({matches:true}); pauseOrResume()');
+  assert.equal(g.elements.overlayTitle.textContent, '3');
+  g.run('update(1.5)');
+  assert.equal(g.elements.overlayTitle.textContent, '2');
+});
+test('keys work outside the canvas without stealing Space from buttons', async () => {
+  const g = await game();
+  g.run('start()');
+  const press = (code, extra = {}) => g.run('document').handlers.keydown({ code, preventDefault() {}, ...extra });
+  press('KeyP');
+  assert.equal(g.run('state'), 'paused');
+  press('Escape', { defaultPrevented: true });
+  assert.equal(g.run('state'), 'paused');
+  press('Escape');
+  assert.equal(g.run('state'), 'playing');
+  press('Space', { target: { closest: () => ({}) } });
+  assert.equal(g.run('arrowsLeft'), 20);
+  press('Space');
+  assert.equal(g.run('arrowsLeft'), 19);
+});
 test('empty targets at zero time wins', async () => {
   const g = await game();
   g.run('start(); remainingTime=0; targets=[]; checkGameOver()');
@@ -78,7 +116,7 @@ test('last hit wins before pop finishes and final bonus persists', async () => {
   g.run('startLevel(6); score=100; remainingTime=10; arrowsLeft=2; targets.forEach(t=>t.hit=true); messageDelivered=true; checkGameOver()');
   assert.equal(g.run('state'), 'won');
   assert.equal(g.run('score'), 220);
-  assert.equal(g.elements.score.textContent, 'Score: 220');
+  assert.equal(g.elements.score.textContent, '220');
   assert.equal(g.elements.highScore.textContent, 'High Score: 220');
   assert.equal(g.store.get('bowArrow.highScore'), '220');
   g.run('shootOrReload(); update(10)');
@@ -303,7 +341,7 @@ test('yellow balloons penalize once without rewarding ammunition or blocking com
   const g = await game();
   g.run('startLevel(1)');
   assert.equal(g.run('targets.filter(t=>t.friendly).length'), 5);
-  assert.equal(g.elements.targetsLeft.textContent, 'Targets Left: 15');
+  assert.equal(g.elements.targetsLeft.textContent, '15');
   g.run('score=25; targets[15].x=100; targets[15].y=100; targets[15].speed=0; targets[15].baseX=100; arrows=[{x:90,y:110,w:32,h:5}]; update(1/120); update(1/120)');
   assert.equal(g.run('score'), 15);
   assert.equal(g.run('arrowsLeft'), 20);
@@ -318,7 +356,7 @@ test('valid hits return arrows and award feathers with each ten-hit bonus', asyn
   assert.equal(g.run('score'), 200);
   assert.equal(g.run('arrowsLeft'), 30);
   assert.equal(g.run('magicFeathers'), 1);
-  assert.equal(g.elements.magicFeathers.textContent, 'Magic Feathers: 1');
+  assert.equal(g.elements.magicFeathers.textContent, '1');
   g.run('targets.forEach(t=>t.hit=true); checkGameOver(); nextLevel()');
   assert.equal(g.run('arrowsLeft'), 50);
   assert.equal(g.run('magicFeathers'), 1);
