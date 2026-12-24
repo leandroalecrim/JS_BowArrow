@@ -11,6 +11,7 @@ The game becomes The Tallow King, a dark fantasy with its own story.
 - Every scene is now at night or dusk, and there is a new one, the throne room. A flock of crows replaces the balloon and the eagle.
 - On touch screens, a slow finger aims finely, and small targets forgive a near miss.
 - The archer carries at most three crow feathers.
+- The first sprites and the source art of earlier versions are gone from the project. The game did not use them.
 
 ## 1.1.0
 

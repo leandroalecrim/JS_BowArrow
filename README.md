@@ -108,8 +108,6 @@ Add sprite names to render only those, such as `node scripts/build-sprites.js ar
 
 It needs Chrome or Edge to render the drawings, and also updates `js/silhouettes.js`, the solid pixels of each frame. Arrow collision uses the silhouette of the frame on screen. The arrow itself hits with a fixed shape, a one-pixel shaft and its feathers, so its steel head does not reach farther than it did before. A test fails if the images, the configuration and the silhouettes disagree.
 
-The first sprites of this project are kept under `images/originals`, and the art of earlier versions under `images/source-art`.
-
 ## Verification
 
 With Node.js 16 or newer:
