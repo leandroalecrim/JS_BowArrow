@@ -170,7 +170,7 @@ function loadGame(player, seed) {
   const elements = {};
   const element = id => elements[id] ||= { addEventListener() {}, setAttribute() {}, getContext: () => context, focus() {}, setPointerCapture() {}, getBoundingClientRect: () => ({ top: 0, height: 600 }) };
   const sandbox = {
-    document: { querySelector: () => element('game-area'), getElementById: element, addEventListener() {} },
+    document: { querySelector: () => element('game-area'), getElementById: element, querySelectorAll: () => [], addEventListener() {} },
     window: { requestAnimationFrame() {}, addEventListener() {} },
     localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
     Image: class { set src(value) { this.path = value; } },

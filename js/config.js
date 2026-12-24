@@ -13,12 +13,13 @@ const FRIENDLY_PENALTY = { points: 10, seconds: 5 };
 // More unused arrows than this stay behind when a level starts, so a miss keeps its cost.
 const MAX_CARRIED_ARROWS = 10;
 
+// The name and goal of each level are in js/texts/, by its id.
 // targetType names an entry of TARGET_TYPES (js/targets/). stage names what the level has besides targets (js/stages/).
 // ride names what carries the archer up and down (js/rides.js); it is only seen, never hit.
 // scene names the picture in images/backgrounds/; background is its main color, used by the HUD and until it loads.
 const LEVELS = [
   {
-    id: 1, description: 'The Vigil — snuff out the candles', goal: 'Shoot the flames to free the souls. Wax and stone stop your arrows.',
+    id: 1,
     // Each grave: left edge, the ground it stands on (a terrace of the scene) and its stone, from low to tall.
     graves: [
       [560, 150, 0], [640, 150, 1], [722, 150, 2],
@@ -30,7 +31,7 @@ const LEVELS = [
     scene: 'graveyard', ride: 'grave_hoist', background: '#4a5674',
   },
   {
-    id: 2, description: 'Nobody Sleeps — spare the living', goal: 'Shoot the wax servants at the windows. Hitting a villager costs points and time.',
+    id: 2,
     // Upper left corner of the opening of each window.
     windows: [
       [330, 120], [410, 120], [540, 78], [620, 78], [712, 150],
@@ -42,7 +43,7 @@ const LEVELS = [
     scene: 'village', ride: 'barn_lift', background: '#4c5873',
   },
   {
-    id: 3, description: 'The Wax Garden — melt the waking statues', goal: 'Shoot the statues that wake. Melting wax also takes the ones beside them.',
+    id: 3,
     // Left edge and ground of each statue, on the paths of the scene.
     statues: [
       [440, 170], [512, 170], [650, 170], [722, 170],
@@ -54,7 +55,7 @@ const LEVELS = [
     scene: 'garden', ride: 'vine', background: '#3f4d5d',
   },
   {
-    id: 4, description: 'Drowned Candles — oldest flame first', goal: 'Put out the amber flame, then the next. A pale flame shot too soon lights the last one again.',
+    id: 4,
     // Left edge of each candle and the height of its water; order is the one they were lit in.
     pools: [[560, 160], [360, 205], [690, 230], [470, 275], [620, 320], [310, 350], [740, 385], [420, 425], [570, 465], [680, 510], [350, 545], [500, 580]],
     order: [4, 9, 1, 6, 11, 3, 8, 0, 5, 10, 2, 7],
@@ -62,7 +63,7 @@ const LEVELS = [
     scene: 'swamp', ride: 'raft', background: '#48566d',
   },
   {
-    id: 5, description: 'The Bone Mill — shoot between the bones', goal: 'Shoot between the moving bones to break the chains of the souls.',
+    id: 5,
     // Left edge and speed of each column of bones, and where each soul hangs.
     mill: [[270, 46], [390, -62], [510, 38]],
     prisoners: [[590, 70], [650, 150], [720, 60], [590, 230], [720, 240], [650, 320], [590, 410], [720, 400], [650, 490], [720, 510]],
@@ -70,36 +71,36 @@ const LEVELS = [
     scene: 'windmills', ride: 'mill_lift', background: '#485c70',
   },
   {
-    id: 6, description: 'Eyes in the Pines — wolves in the dark', goal: 'Shoot or dodge the wax wolves. Your lantern only shows them for a moment.',
+    id: 6,
     targetType: 'wolf', targets: 24, arrow: 20, time: 90, speed: 94, stage: 'pines',
     scene: 'dark_forest', ride: 'rope', background: '#445266',
   },
   {
-    id: 7, description: 'The Hollow Joust — shield first, then the flame', goal: 'Break the shield of each knight, then put out its flame. Get out of their way: they come back.',
+    id: 7,
     lanes: [120, 215, 310, 405, 500, 590],
     targetType: 'knight', targets: 10, arrow: 20, time: 100, speed: 106,
     scene: 'tournament_dusk', ride: 'tilt_lift', background: '#4a5a6d',
   },
   {
-    id: 8, description: 'Crow Road — moths around the lantern', goal: 'Shoot the giant moths. Each one splits in two. Do not let them touch you.',
+    id: 8,
     targetType: 'moth', targets: 9, arrow: 20, time: 100, speed: 46,
     scene: 'skies', ride: 'crows', background: '#556d95',
   },
   {
-    id: 9, description: 'The Rendering Pits — shoot the open furnaces', goal: 'Put out each furnace while its hatch is open. Dodge the boiling tallow.',
+    id: 9,
     // Left edge and ground of each vat, on the ledges of the scene.
     vats: [[690, 118], [540, 180], [720, 245], [420, 305], [620, 365], [730, 430], [480, 490], [650, 560]],
     targetType: 'vat', targets: 8, arrow: 20, time: 90, speed: 0,
     scene: 'volcano', ride: 'pit_lift', background: '#4e5063',
   },
   {
-    id: 10, description: 'The Penitents — silence the bell', goal: 'The procession walks while the bell rings. Hit the ringer three times to free them all.',
+    id: 10,
     lanes: [120, 235, 350, 465, 580],
     targetType: 'penitent', targets: 28, arrow: 25, time: 90, speed: 62, stage: 'bell',
     scene: 'ash_valley', ride: 'crows', background: '#4f5a6d',
   },
   {
-    id: 11, description: 'Crypt of Names — bounce your arrows', goal: 'The slabs stop straight arrows. Glance them off the wedges and walls. The dots show the way.',
+    id: 11,
     // Wedges: left edge, top and the side they turn an arrow to, -1 up and 1 down. brother is the niche that glows.
     wedges: [[274, 41, 1], [226, 88, 1], [226, 226, -1], [274, 349, -1], [190, 407, 1], [346, 481, 1], [286, 525, -1]],
     niches: [[450, 60], [560, 130], [690, 90], [390, 240], [610, 250], [720, 300], [510, 400], [650, 440], [400, 500], [730, 510]],
@@ -108,7 +109,7 @@ const LEVELS = [
     scene: 'dungeon', ride: 'crypt_lift', background: '#4a5269',
   },
   {
-    id: 12, description: 'The Tallow King — put out his crown', goal: 'Put out every candle of the crown before the king lights them again. Dodge the boiling tallow.',
+    id: 12,
     targetType: 'crown', targets: 7, arrow: 30, time: 120, speed: 0, stage: 'throne',
     scene: 'throne', ride: 'throne_lift', background: '#474a65',
   },
@@ -240,7 +241,7 @@ const DRAG_PACE = { slow: 0.05, fast: 0.5, fine: 0.5, wide: 1.2 };
 const TOUCH_AIM = 4;
 
 const DRAG_PRESETS = [
-  { label: 'Slow', multiplier: 0.65 },
-  { label: 'Normal', multiplier: 1 },
-  { label: 'Fast', multiplier: 1.5 },
+  { name: 'slow', multiplier: 0.65 },
+  { name: 'normal', multiplier: 1 },
+  { name: 'fast', multiplier: 1.5 },
 ];

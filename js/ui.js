@@ -1,21 +1,21 @@
 // Page elements: the menu shown over the canvas and buttons. Reads the game state, never changes it.
 const cnv = document.querySelector('#game-area');
-const ui = Object.fromEntries(['score', 'highScore', 'level', 'levelName', 'arrowLeft', 'magicFeathers', 'timeLeft', 'targetsLeft', 'bowStatus', 'pauseButton', 'startButton', 'shootButton', 'soundButton', 'nextLevelButton', 'continueButton', 'fullscreenButton', 'handButton', 'stageIntro', 'stageBrief', 'beginButton', 'sensitivityButton', 'settingsMenu', 'settingsSummary', 'wakeStatus', 'overlay', 'overlayTitle', 'overlayText', 'resumeButton', 'helpMenu', 'hud', 'stats', 'targetIcon', 'arrowStat', 'featherStat', 'timeStat', 'timeBar', 'cutscene', 'cutsceneText', 'skipButton'].map(id => [id, document.getElementById(id)]));
+const ui = Object.fromEntries(['score', 'highScore', 'level', 'levelName', 'arrowLeft', 'magicFeathers', 'timeLeft', 'targetsLeft', 'bowStatus', 'pauseButton', 'startButton', 'shootButton', 'soundButton', 'nextLevelButton', 'continueButton', 'fullscreenButton', 'handButton', 'stageIntro', 'stageBrief', 'beginButton', 'sensitivityButton', 'settingsMenu', 'settingsSummary', 'wakeStatus', 'overlay', 'overlayTitle', 'overlayText', 'resumeButton', 'helpMenu', 'hud', 'stats', 'targetIcon', 'arrowStat', 'featherStat', 'timeStat', 'timeBar', 'cutscene', 'cutsceneText', 'skipButton', 'languageButton'].map(id => [id, document.getElementById(id)]));
 
 // Title and text of the menu over the canvas. Null while playing: nothing covers the game.
 function overlayContent() {
   switch (state) {
     case 'playing':
     case 'cutscene': return null;
-    case 'loading': return { title: 'Loading...' };
-    case 'error': return { title: 'Unable to load sprites', text: 'Reload the page to retry.' };
-    case 'ready': return { title: 'Level ' + currLevel.id };
-    case 'paused': return { title: 'Paused', text: currLevel.goal };
+    case 'loading': return { title: tr('loading') };
+    case 'error': return { title: tr('loadError'), text: tr('loadErrorText') };
+    case 'ready': return { title: tr('levelTitle', { level: currLevel.id }) };
+    case 'paused': return { title: tr('paused'), text: levelText(currLevel).goal };
     case 'countdown': return { title: String(Math.max(1, Math.ceil(resumeCountdown))) };
-    case 'transition': return { title: 'Level ' + currLevel.id + ' complete!', text: 'Next: ' + (LEVELS[levelIndex + 1]?.goal ?? '') };
-    case 'lost': return { title: 'Game Over', text: defeatReason };
-    case 'won': return { title: 'The last candle is out', text: 'The king is gone and the dead can rest. Final score: ' + score };
-    default: return { title: 'The Tallow King', text: 'While his candles burn, the king cannot die. Take back the souls.' };
+    case 'transition': return { title: tr('levelComplete', { level: currLevel.id }), text: tr('nextGoal', { goal: levelText(LEVELS[levelIndex + 1]).goal }) };
+    case 'lost': return { title: tr('lost'), text: tr('lost_' + defeatReason) };
+    case 'won': return { title: tr('won'), text: tr('wonText', { score }) };
+    default: return { title: 'The Tallow King', text: tr('titleText') };
   }
 }
 function updateOverlay() {
@@ -28,38 +28,51 @@ function updateOverlay() {
   ui.overlayText.hidden = !content.text;
 }
 function updateInfo() {
-  ui.soundButton.textContent = soundEnabled ? 'Sound: On' : 'Sound: Off';
+  ui.soundButton.textContent = tr(soundEnabled ? 'soundOn' : 'soundOff');
   ui.soundButton.setAttribute('aria-pressed', String(soundEnabled));
-  ui.highScore.textContent = 'High Score: ' + highScore;
+  ui.highScore.textContent = tr('highScore', { score: highScore });
   updateHud();
   updateOverlay();
   ui.cutscene.hidden = state !== 'cutscene';
-  if (cutscene) setText(ui.cutsceneText, currentShot().text);
+  if (cutscene) setText(ui.cutsceneText, shotText(cutscene.name, cutscene.shot));
   ui.stageIntro.hidden = state !== 'ready';
-  ui.stageBrief.textContent = LEVELS[levelIndex].goal ?? '';
+  ui.stageBrief.textContent = levelText(LEVELS[levelIndex]).goal;
   ui.beginButton.disabled = state !== 'ready';
   ui.shootButton.setAttribute('data-feedback', state === 'playing' && feedbackTime > 0 ? feedbackAction : '');
   ui.startButton.hidden = ['loading', 'error', 'ready', 'countdown', 'cutscene'].includes(state);
+  // The first level started or continued turns Start into Restart.
+  ui.startButton.textContent = tr(currLevel ? 'restart' : 'start');
   ui.startButton.disabled = state === 'loading' || state === 'error';
   ui.continueButton.hidden = !checkpoint || !['idle', 'lost'].includes(state);
   ui.continueButton.disabled = ui.continueButton.hidden;
-  ui.continueButton.textContent = checkpoint ? 'Continue — Level ' + LEVELS[checkpoint.levelIndex].id : 'Continue';
+  ui.continueButton.textContent = checkpoint ? tr('continueLevel', { level: LEVELS[checkpoint.levelIndex].id }) : tr('continue');
   ui.nextLevelButton.hidden = state !== 'transition';
   ui.nextLevelButton.disabled = state !== 'transition';
   ui.resumeButton.hidden = state !== 'paused';
   ui.pauseButton.hidden = !['playing', 'countdown'].includes(state);
-  ui.pauseButton.textContent = state === 'paused' ? 'Resume' : 'Pause';
+  ui.pauseButton.textContent = tr(state === 'paused' ? 'resume' : 'pause');
   ui.shootButton.disabled = state !== 'playing' || arrowsLeft <= 0 || remainingTime <= 0;
-  ui.shootButton.textContent = bow.empty ? 'Reload' : 'Shoot';
+  ui.shootButton.textContent = tr(bow.empty ? 'reload' : 'shoot');
 }
 function updateHandPreference() {
   document.documentElement?.classList.toggle('left-handed', leftHanded);
-  ui.handButton.textContent = leftHanded ? 'Controls: Left' : 'Controls: Right';
+  ui.handButton.textContent = tr(leftHanded ? 'controlsLeft' : 'controlsRight');
   ui.handButton.setAttribute('aria-pressed', String(leftHanded));
 }
 function updateSensitivity() {
-  ui.sensitivityButton.textContent = 'Drag: ' + DRAG_PRESETS[dragPreset].label;
-  ui.sensitivityButton.setAttribute('aria-label', 'Drag sensitivity: ' + DRAG_PRESETS[dragPreset].label + '. Activate to change.');
+  const speed = tr(DRAG_PRESETS[dragPreset].name);
+  ui.sensitivityButton.textContent = tr('drag', { speed });
+  ui.sensitivityButton.setAttribute('aria-label', tr('dragLabel', { speed }));
+}
+// Every word on the page, at startup and when the language changes.
+function updateLanguage() {
+  translatePage();
+  ui.languageButton.textContent = tr('language');
+  updateFullscreen();
+  updateHandPreference();
+  updateSensitivity();
+  updateWakeStatus();
+  updateInfo();
 }
 function focusGame() {
   (state === 'ready' ? ui.beginButton : cnv).focus({ preventScroll: true });

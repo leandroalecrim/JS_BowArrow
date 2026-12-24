@@ -1,4 +1,4 @@
-// The story, told in short scenes. A scene is a list of shots; each has a line of text and a picture that moves.
+// The story, told in short scenes. A scene is a list of shots; each has a picture that moves and a line of text, in js/texts/.
 // It goes on by itself; a tap, a click or Space goes to the next shot, and Skip or Escape ends the scene.
 // Oswin has a drawing of his own in every shot (scripts/art/story.js); none is the one of level 12.
 // Everything is drawn at twice the size of the game, 400x210 pixels between two black bars.
@@ -14,120 +14,120 @@ const shotPictures = new Map();
 const CUTSCENES = {
   opening: [
     {
-      text: 'A hundred years ago, King Oswin was dying. He refused.', seconds: 7, picture: 'court', color: '#50333c', pan: [16, 30],
+      seconds: 7, picture: 'court', color: '#50333c', pan: [16, 30],
       sounds: [[0.7, 'toll'], [4.2, 'rekindle']],
       draw: drawDying,
     },
     {
-      text: 'His candle makers learned to lock souls in tallow.', seconds: 6.5, picture: 'workshop', color: '#231f2c', pan: [0, 20],
+      seconds: 6.5, picture: 'workshop', color: '#231f2c', pan: [0, 20],
       sounds: [[3.2, 'rekindle'], [4.6, 'rekindle']],
       draw: drawWorkshop,
     },
     {
-      text: 'While they burn, he lives. But he is no longer a man.', seconds: 6.5, picture: 'embers', color: '#1c1822', pan: [10, 24],
+      seconds: 6.5, picture: 'embers', color: '#1c1822', pan: [10, 24],
       sounds: [[0.4, 'melt'], [4.7, 'rekindle']],
       draw: drawTurning,
     },
     {
-      text: 'When the dead ran out, he sent his servants for the living.', seconds: 6, picture: 'road', color: '#232942', pan: [30, 0],
+      seconds: 6, picture: 'road', color: '#232942', pan: [30, 0],
       sounds: [[0.6, 'toll'], [3.4, 'toll']],
       draw: drawRoad,
     },
     {
-      text: 'One night, they came for Edran’s brother.', seconds: 6.5, picture: 'cottage', color: '#262333', pan: [0, 14],
+      seconds: 6.5, picture: 'cottage', color: '#262333', pan: [0, 14],
       sounds: [[2, 'lament'], [4.9, 'rekindle']],
       draw: drawTaken,
     },
     {
-      text: 'Edran, the last grave warden, took his bow and followed the wax.', seconds: 7, picture: 'valley', color: '#232942', pan: [0, 26],
+      seconds: 7, picture: 'valley', color: '#232942', pan: [0, 26],
       sounds: [[0.8, 'lament'], [4.4, 'toll']],
       draw: drawTrail,
     },
   ],
   before4: [
     {
-      text: 'Far away, Oswin felt his candles go out.', seconds: 6.5, picture: 'gallery', color: '#2c304a', pan: [0, 34],
+      seconds: 6.5, picture: 'gallery', color: '#2c304a', pan: [0, 34],
       sounds: [[1, 'gutter'], [2, 'gutter'], [2.9, 'gutter'], [4.2, 'toll']],
       draw: drawListening,
     },
     {
-      text: '“Drown the rest,” he said.', seconds: 4.5, picture: 'embers', color: '#1c1822', pan: [30, 24],
+      seconds: 4.5, picture: 'embers', color: '#1c1822', pan: [30, 24],
       sounds: [[2.2, 'gutter'], [2.5, 'melt']],
       draw: drawCrushing,
     },
     {
-      text: '“Let the warden look for them in the dark.”', seconds: 6.5, picture: 'lake', color: '#161b2d', pan: [40, 40],
+      seconds: 6.5, picture: 'lake', color: '#161b2d', pan: [40, 40],
       sounds: [[1.6, 'plunge'], [3.1, 'plunge'], [4.6, 'plunge']],
       draw: drawDrowning,
     },
     {
-      text: 'The water was black. Under it, the flames still burned.', seconds: 6.5, picture: 'lake', color: '#161b2d', pan: [0, 0],
+      seconds: 6.5, picture: 'lake', color: '#161b2d', pan: [0, 0],
       sounds: [[0.8, 'lament']],
       draw: drawCrossing,
     },
   ],
   before9: [
     {
-      text: 'With every candle lost, the king ran thinner.', seconds: 6.5, picture: 'passage', color: '#23263c', pan: [0, 40],
+      seconds: 6.5, picture: 'passage', color: '#23263c', pan: [0, 40],
       sounds: [[0.6, 'toll'], [4, 'melt']],
       draw: drawWalking,
     },
     {
-      text: 'So he had himself poured again, from everyone he had left.', seconds: 6.5, picture: 'foundry', color: '#2a1f28', pan: [16, 16],
+      seconds: 6.5, picture: 'foundry', color: '#2a1f28', pan: [16, 16],
       sounds: [[0.4, 'melt'], [4.4, 'rekindle']],
       draw: drawPoured,
     },
     {
-      text: 'There were still names in that fire. Edran went down to it.', seconds: 6.5, picture: 'pits', color: '#2c2029', pan: [0, 34],
+      seconds: 6.5, picture: 'pits', color: '#2c2029', pan: [0, 34],
       sounds: [[0.8, 'lament'], [4.6, 'toll']],
       draw: drawPits,
     },
   ],
   before12: [
     {
-      text: 'Past the crypt, the trail of wax came to an end.', seconds: 6.5, picture: 'doors', color: '#1d2034', pan: [12, 12],
+      seconds: 6.5, picture: 'doors', color: '#1d2034', pan: [12, 12],
       sounds: [[0.8, 'toll'], [2.2, 'chain']],
       draw: drawDoors,
     },
     {
-      text: '“You carry their names,” said the wall. “I carry their fire.”', seconds: 7, picture: 'heap', color: '#1a1c2c', pan: [30, 10],
+      seconds: 7, picture: 'heap', color: '#1a1c2c', pan: [30, 10],
       sounds: [[1, 'melt'], [3.9, 'lament']],
       draw: drawWall,
     },
     {
-      text: 'Of the man there was only the crown.', seconds: 6.5, picture: 'vault', color: '#20233a', pan: [20, 20],
+      seconds: 6.5, picture: 'vault', color: '#20233a', pan: [20, 20],
       sounds: [[3, 'toll'], [3.7, 'rekindle'], [4.5, 'rekindle'], [5.2, 'rekindle']],
       draw: drawCrowned,
     },
     {
-      text: 'Edran had one arrow without a name.', seconds: 7, picture: 'slab', color: '#1d1c28', pan: [0, 8],
+      seconds: 7, picture: 'slab', color: '#1d1c28', pan: [0, 8],
       sounds: [[0.8, 'reload'], [1.9, 'reload'], [2.9, 'reload'], [4, 'reload'], [5, 'reload'], [6, 'toll']],
       draw: drawCarving,
     },
   ],
   ending: [
     {
-      text: 'The crown went dark. One candle was left: the king’s own.', seconds: 6.5, picture: 'ruin', color: '#23263c', pan: [0, 18],
+      seconds: 6.5, picture: 'ruin', color: '#23263c', pan: [0, 18],
       sounds: [[0.7, 'toll']],
       draw: drawLastCandle,
     },
     {
-      text: 'The dead put it out themselves.', seconds: 6, picture: 'gloom', color: '#171a2a', pan: [0, 20],
+      seconds: 6, picture: 'gloom', color: '#171a2a', pan: [0, 20],
       sounds: [[0.6, 'lament'], [3.8, 'snuff']],
       draw: drawDread,
     },
     {
-      text: 'And the king was only tallow.', seconds: 6, picture: 'ruin', color: '#23263c', pan: [40, 40],
+      seconds: 6, picture: 'ruin', color: '#23263c', pan: [40, 40],
       sounds: [[0.6, 'melt'], [3.2, 'toll']],
       draw: drawMelting,
     },
     {
-      text: 'At dawn the souls went home. His brother stayed a moment longer.', seconds: 7.5, picture: 'valley_dawn', color: '#574a6c', pan: [8, 8],
+      seconds: 7.5, picture: 'valley_dawn', color: '#574a6c', pan: [8, 8],
       sounds: [[0.6, 'lament'], [4.6, 'farewell']],
       draw: drawFarewell,
     },
     {
-      text: 'Edran went back to his graves. Someone has to remember the names.', seconds: 7.5, picture: 'rest', color: '#574a6c', pan: [20, 0],
+      seconds: 7.5, picture: 'rest', color: '#574a6c', pan: [20, 0],
       sounds: [[1, 'farewell'], [4.6, 'toll']],
       draw: drawRest,
     },
