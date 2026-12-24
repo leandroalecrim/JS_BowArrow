@@ -1,39 +1,48 @@
 // Canvas drawing. Reads the game state, never changes it.
 const ctx = cnv.getContext('2d');
-cnv.width = WIDTH;
-cnv.height = HEIGHT;
-// Pixel art: never blend neighboring pixels.
-ctx.imageSmoothingEnabled = false;
 const images = new Map();
 
+// Match the canvas to the screen pixels it covers. Everything else keeps using 800x600 coordinates.
+function fitCanvas() {
+  const wanted = (cnv.clientWidth || WIDTH) * (window.devicePixelRatio || 1) / WIDTH;
+  const scale = Math.max(1, Math.min(SPRITE_SCALE, wanted));
+  const width = Math.round(WIDTH * scale);
+  if (cnv.width !== width) {
+    cnv.width = width;
+    cnv.height = Math.round(HEIGHT * scale);
+  }
+  ctx.setTransform(cnv.width / WIDTH, 0, 0, cnv.height / HEIGHT, 0, 0);
+  ctx.imageSmoothingQuality = 'high';
+}
+
 function preloadSprites() {
-  return Promise.all(SPRITE_NAMES.map(name => new Promise((resolve, reject) => {
+  return Promise.all(Object.keys(SPRITES).map(name => new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => { images.set(name, img); resolve(); };
     img.onerror = () => reject(new Error('Unable to load ' + name));
     img.src = 'images/' + name + '.png';
   })));
 }
-function drawSprite(name, box, alpha = 1, filter = null) {
+function drawSprite(name, { x, y }, frame = 0, alpha = 1) {
   const img = images.get(name);
   if (!img) return;
+  const { w, h } = SPRITES[name];
   ctx.save();
   ctx.globalAlpha = alpha;
-  if (filter) ctx.filter = filter;
-  // Whole coordinates keep every sprite pixel on one canvas pixel while it moves.
-  ctx.drawImage(img, Math.round(box.x), Math.round(box.y), box.w, box.h);
+  ctx.drawImage(img, frame * w * SPRITE_SCALE, 0, w * SPRITE_SCALE, h * SPRITE_SCALE, x, y, w, h);
   ctx.restore();
 }
 function drawArcher() {
   const alpha = protectionTime > 0 ? 0.45 + 0.55 * (Math.floor(protectionTime * 12) % 2) : 1;
-  drawSprite('archer', bow, alpha);
-  drawSprite(bowFrame(), bow, alpha);
+  const { name, frame } = archerFrame();
+  drawSprite(name, bow, frame, alpha);
 }
-function bowFrame() {
-  if (bow.empty) return BOW_EMPTY_FRAME;
-  const last = BOW_DRAW_FRAMES.length - 1;
-  if (bow.animationTime === null) return BOW_DRAW_FRAMES[last];
-  return BOW_DRAW_FRAMES[Math.min(last, Math.floor((bow.animationTime + 1e-9) / BOW_FRAME_TIME))];
+// Reloading draws the string and holds the last frame; a shot releases it, then the archer waits.
+function archerFrame() {
+  const time = bow.animationTime ?? BOW_ANIMATION_TIME;
+  if (!bow.empty) return { name: 'archer_draw', frame: onceFrame('archer_draw', time, BOW_ANIMATION_TIME) };
+  if (time < BOW_ANIMATION_TIME) return { name: 'archer_release', frame: onceFrame('archer_release', time, BOW_ANIMATION_TIME) };
+  return { name: 'archer_empty', frame: loopFrame('archer_empty', currLevel.time - remainingTime) };
 }
 function overlayMessage() {
   if (state === 'countdown') return 'Ready: ' + Math.max(1, Math.ceil(resumeCountdown));
@@ -59,6 +68,7 @@ function drawOverlay() {
   ctx.fillText(checkpoint ? 'Continue retries your saved level.' : 'Restart begins a new game.', WIDTH / 2, HEIGHT / 2 + 78, WIDTH - 48);
 }
 function render() {
+  fitCanvas();
   ctx.clearRect(0, 0, WIDTH, HEIGHT);
   ctx.fillStyle = currLevel?.background ?? DEFAULT_BACKGROUND;
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
@@ -66,6 +76,6 @@ function render() {
   targets.forEach(renderTarget);
   // In front of the targets, so the tip is visible where it strikes.
   arrows.forEach(a => drawSprite('arrow', a));
-  if (dove && !dove.hit) drawSprite('dove', dove);
+  if (dove && !dove.hit) drawSprite('dove', dove, loopFrame('dove', dove.motionTime));
   drawOverlay();
 }

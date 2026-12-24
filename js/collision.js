@@ -3,9 +3,8 @@ function collision(a, b) {
   return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 }
 // True when solid pixels of two sprites overlap where the player can see them.
-// Positions are rounded exactly as drawSprite does, so a hit is what the screen shows.
-function silhouettesTouch(nameA, a, nameB, b) {
-  const [rowsA, rowsB] = [SILHOUETTES[nameA], SILHOUETTES[nameB]];
+// rowsA and rowsB are single frames of SILHOUETTES.
+function silhouettesTouch(rowsA, a, rowsB, b) {
   const [ax, ay, bx, by] = [a.x, a.y, b.x, b.y].map(Math.round);
   const left = Math.max(0, ax, bx);
   const right = Math.min(WIDTH, ax + rowsA[0].length, bx + rowsB[0].length);

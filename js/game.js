@@ -136,7 +136,7 @@ function shootOrReload() {
     arrows.push({ x: bow.x + bow.w - 14, y: bow.y + bow.h / 2 - 2, w: 32, h: 5 });
     arrowsLeft--;
     bow.empty = true;
-    bow.animationTime = null;
+    bow.animationTime = 0;
   }
   updateInfo();
 }
@@ -179,7 +179,7 @@ function updateTimers(dt) {
 function updateBow(dt) {
   const direction = (keys.has('ArrowDown') ? 1 : 0) - (keys.has('ArrowUp') ? 1 : 0);
   moveBowTo(bow.y + direction * BOW_SPEED * dt);
-  if (bow.animationTime !== null) bow.animationTime = Math.min(0.4, bow.animationTime + dt);
+  if (bow.animationTime !== null) bow.animationTime = Math.min(BOW_ANIMATION_TIME, bow.animationTime + dt);
 }
 function updateTargets(dt) {
   for (const t of targets) {

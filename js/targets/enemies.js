@@ -5,12 +5,12 @@ function defineEnemy(type, { w, h, gap, speedStep, top = 24, bottom = 48, ...ove
     hostile: true,
     create(index, level) {
       return baseTarget(type, {
-        x: WIDTH + index * gap, y: top + Math.random() * (HEIGHT - top - bottom), w, h,
+        x: WIDTH + index * gap, y: top + Math.random() * (HEIGHT - top - bottom), w, h, phase: index * 0.17,
         speed: level.speed + (index % 3) * speedStep,
       });
     },
     move(target, dt) { target.x -= target.speed * dt; },
-    draw(target) { drawSprite(type, target, hitFade(target, this.popDuration)); },
+    draw(target) { drawTarget(target, this.popDuration); },
     ...overrides,
   };
 }

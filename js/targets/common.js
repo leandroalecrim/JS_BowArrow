@@ -6,6 +6,7 @@
 // and optionally:
 //   collides(arrow, target)  arrow collision; the default compares the visible pixels of both sprites,
 //                          using the entry of SILHOUETTES named after the target type
+//   sprite(target)         name of the looping sprite; the default is the target type
 //   stopsArrow             a hit consumes the arrow instead of letting it fly on
 //   onArrowMiss(arrow, target)  runs for each arrow that does not hit
 //   hostile                touching the archer costs a feather; leaving the screen counts as dodged
@@ -28,7 +29,24 @@ function updateTargetMotion(target, dt) {
 }
 function targetCollision(arrow, target) {
   const collides = targetTypeOf(target).collides;
-  return collides ? collides(arrow, target) : silhouettesTouch('arrow', arrow, target.type ?? 'balloon', target);
+  if (collides) return collides(arrow, target);
+  const frames = SILHOUETTES[target.type ?? 'balloon'];
+  return arrowTouches(arrow, frames[targetFrame(target) % frames.length], target);
+}
+function arrowTouches(arrow, rows, box) {
+  return silhouettesTouch(SILHOUETTES.arrow[0], arrow, rows, box);
+}
+function targetSprite(target) {
+  return targetTypeOf(target).sprite?.(target) ?? target.type;
+}
+function targetFrame(target) {
+  return loopFrame(targetSprite(target), (target.motionTime ?? 0) + (target.phase ?? 0));
+}
+// Loop the sprite while the target lives, then play its _pop animation once.
+function drawTarget(target, popDuration) {
+  const name = targetSprite(target);
+  if (!target.hit) drawSprite(name, target, targetFrame(target));
+  else if (target.popTime < popDuration) drawSprite(name + '_pop', target, onceFrame(name + '_pop', target.popTime, popDuration));
 }
 function renderTarget(target) {
   targetTypeOf(target).draw(target);

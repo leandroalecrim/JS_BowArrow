@@ -17,6 +17,7 @@ The game uses plain scripts, loaded in order by `index.html`, so it still opens 
 | `js/config.js` | Levels, sprite names and balance values |
 | `js/storage.js` | Saved progress and preferences |
 | `js/state.js` | All shared mutable game state |
+| `js/animation.js` | Which frame of a sprite to show |
 | `js/silhouettes.js` | Solid pixels of each sprite, generated for collision |
 | `js/collision.js` | Geometry helpers |
 | `js/targets/` | One definition per target type: creation, movement, collision and drawing |
@@ -29,7 +30,7 @@ The game uses plain scripts, loaded in order by `index.html`, so it still opens 
 | `js/input.js` | Mouse, touch, keyboard and button events |
 | `js/main.js` | Startup and animation loop |
 
-To add a level, append an entry to `LEVELS` in `js/config.js`. If it needs a new kind of target, add a file under `js/targets/` (the contract is described in `js/targets/common.js`), load it in `index.html` before `js/messenger.js`, and list new sprites in `SPRITE_NAMES`.
+To add a level, append an entry to `LEVELS` in `js/config.js`. If it needs a new kind of target, add a file under `js/targets/` (the contract is described in `js/targets/common.js`), load it in `index.html` before `js/messenger.js`, and add its sprites to `SPRITES` and `scripts/art/drawings.js`.
 
 ## Branches (GitFlow)
 
@@ -65,9 +66,17 @@ The game preloads sprites and uses a fixed simulation step for consistent moveme
 
 ## Sprites
 
-Sprites retain their original dimensions and exact transparency masks: balloons 25x46, arrow 32x5. Refined colors improve contrast while preserving pixel art and animation alignment. All sprites follow the style of those originals: pixels are either opaque or transparent, each sprite uses at most 16 colors, and it is drawn at its native size on whole pixels without smoothing. `node scripts/build-sprites.js` builds every other sprite (archer, enemies, birds, target, bubble, butterflies) from `images/source-art` in that style, and shortens the straight grip of the 64x64 bow frames so the bow fits the archer without being scaled. A shot empties the bow at once; reloading nocks an arrow and draws the string. After changing a sprite that arrows can hit, run `node scripts/build-silhouettes.js`; a test fails if the collision data is out of date. Originals, generation prompts and a comparison image are preserved under `images/originals` and `images/source-art`.
+All sprites are vector drawings in `scripts/art/drawings.js`, in one style: dark outline, soft gradients and light from the top left. `SPRITES` in `js/config.js` lists each sprite's size, number of frames and speed. The game loads `images/<name>.png`, a strip with every frame side by side at four times the canvas size, so the art stays sharp on dense and full-screen displays. Names ending in `_pop` play once after a hit.
 
-The third level adds a 32x32 bubble and two 18x18 butterfly wing frames. Their generated sources, exact prompts and visual preview are under `images/source-art` (see `bubble-prompts.md`). Yellow balloons use their own sprites (`images/baloon_yellow*.png`), recolored from the red balloon frames with the same dimensions, transparency and collision geometry. They do not rely on canvas filters, which Safari does not support by default. On Windows, run `./tests/sprites.test.ps1` to verify the 13 original sprites plus the dimensions and transparency of the others.
+After changing a drawing or `SPRITES`, run:
+
+```sh
+node scripts/build-sprites.js
+```
+
+It needs Chrome or Edge to render the drawings, and also updates `js/silhouettes.js`, the solid pixels of each frame. Arrow collision uses the silhouette of the frame on screen. A test fails if the images, the configuration and the silhouettes disagree.
+
+The sprites of the original game are kept under `images/originals`, and the art of earlier versions under `images/source-art`.
 
 ## Verification
 
@@ -84,7 +93,7 @@ Regression tests use simulated canvas, input, image loading, storage and animati
 The original help file describes carrying unused arrows forward, awarding arrows for targets, and granting protective magic feathers alongside target bonuses. The thresholds and quantities above are explicit adaptation choices. Timers remain part of this adaptation.
 
 Visual verification of stage 3 remains pending: the [original-game walkthrough](https://www.youtube.com/watch?v=dcv-XKmUPjo) could not be accessed because the organization network blocks video streaming. The current vertical-only movement has therefore been retained; it must not be described as visually verified against the original.
-The Robin Hood inspired archer uses images/archer.png, a transparent 64x64 character layer rendered beneath every existing bow animation frame. Movement bounds and arrow origin are unchanged. The built-in ImageGen reference, prompt and composite preview are under images/source-art/archer-*.
+The Robin Hood inspired archer is drawn together with the bow, in three animations: drawing the string on reload, releasing it after a shot, and waiting with an empty bow.
 
 ## Level 4: SLIMED
 
@@ -97,23 +106,23 @@ Completing a non-final level automatically saves the next level, score, unused a
 
 ## Level 5: Bulls Eye
 
-The fifth stage is an accuracy challenge inspired by the original requirement to score a bullseye: https://en.everybodywiki.com/Bow_and_Arrow_(pc_game). One 80-pixel target moves vertically at 70 pixels per second and reverses at the boundaries. Its concentric rings use the transparent ImageGen sprite images/target.png, normalized to 80x80; the gold center has a 7-pixel radius. Aim a horizontal arrow through the gold center: aim is evaluated when the arrow tip reaches the gold center's column, so the front rim cannot block a correctly aligned shot. Outer-ring hits consume the fired arrow, briefly flash the rim and give no rewards. A bullseye completes the stage with normal hit and completion rewards.
+The fifth stage is an accuracy challenge inspired by the original requirement to score a bullseye: https://en.everybodywiki.com/Bow_and_Arrow_(pc_game). One 80-pixel target moves vertically at 70 pixels per second and reverses at the boundaries. Its concentric rings are drawn in an 80x80 sprite; the gold center has an 8-pixel radius. Aim a horizontal arrow through the gold center: aim is evaluated when the arrow tip reaches the gold center's column, so the front rim cannot block a correctly aligned shot. Outer-ring hits consume the fired arrow, briefly flash the rim and give no rewards. A bullseye completes the stage with normal hit and completion rewards.
 
 The stage allows 75 seconds and supplies 20 arrows in addition to carried stock. No enemies attack here; feathers are preserved. Clearing level 4 saves a checkpoint for level 5. Continue restores that checkpoint after failure. Completing level 5 saves a checkpoint and unlocks level 6. Movement, sizes and timer are adaptation choices, not visually verified original values.
-The stage-5 target is tilted toward the archer on the left. Its 80x80 sprite contains a centered 40x80 elliptical disk; collision ignores the transparent side margins. The gold scoring tolerance is the visible 7 pixels vertically. The edited ImageGen source and exact prompt are target-angled-reference.png and target-angled-prompt.md under images/source-art.
+The stage-5 target is tilted toward the archer on the left. Its 80x80 sprite contains a centered 40x80 elliptical disk; collision ignores the transparent side margins. The gold scoring tolerance is the visible 8 pixels vertically.
 
 ## Level 6: FIREBALLS
 
 Inspired by the original erupting hillside and incoming flaming lava rocks (https://en.everybodywiki.com/Bow_and_Arrow_(pc_game)). Eighteen fireballs approach horizontally from the right at 95–115 pixels per second, staggered across the wave. Shoot them for the standard rewards or dodge vertically; passed fireballs give no rewards. Contact consumes a feather and grants one second of protection; without feathers it ends the game. Resolve all eighteen to win. The stage lasts 90 seconds and adds 20 arrows to carried stock. These quantities and trajectories are adaptation choices.
 
-The transparent ImageGen sprite images/fireball.png is 40x24. Its rock leads on the LEFT and flames trail on the RIGHT, facing the archer's side of the screen; orientation was visually checked in the generated reference and runtime sprite. Source artwork and exact prompt are under images/source-art/fireball-*. Clearing stage 6 saves a checkpoint and unlocks stage 7.
+The fireball sprite is 40x24. Its rock leads on the LEFT and flames trail on the RIGHT, facing the archer's side of the screen. Clearing stage 6 saves a checkpoint and unlocks stage 7.
 ## Level 7: Unfriendly Skies
 
 Protect the white messenger dove and shoot all twelve hostile vultures. The vultures fly leftward at 80–90 pixels per second and approach the dove vertically. The dove waits near the archer and flies to the right once every vulture has been shot. A friendly hit, an enemy reaching the dove, a vulture passing the archer (including contact), timeout or exhausted ammunition ends the attempt. Feathers cannot restore a failed messenger mission. Successful delivery sets messageDelivered for subsequent story stages. Stage 7 is currently the last implemented stage, so delivery wins and clears the checkpoint.
 
 The stage grants 20 arrows on top of carried stock and lasts 90 seconds. Continue restores the stage-7 checkpoint with fresh enemies and a healthy dove. Restart resets the messenger. Movement and quantities are adaptation choices. Theme reference: https://en.everybodywiki.com/Bow_and_Arrow_(pc_game). The original help file specifically requires saving the dove and stopping all vultures.
 
-The transparent ImageGen bird sprites are images/vulture.png (40x28, facing LEFT toward the archer) and images/dove.png (32x24, facing RIGHT toward its delivery destination). Exact prompts and references are under images/source-art.
+The bird sprites are images/vulture.png (40x28, facing LEFT toward the archer) and images/dove.png (32x24, facing RIGHT toward its delivery destination). The dove carries the message.
 ## Mobile and full screen
 
 Full Screen uses native browser fullscreen when supported, and otherwise expands the layout within the browser viewport. Exit Full Screen returns to the normal layout. The compact HUD and controls remain visible; the game preserves its 4:3 aspect ratio and input mapping accounts for letterboxing. The layout uses dynamic viewport height and safe-area padding. Touch and pen input on the canvas never fires: movement and shooting are separate, so dragging cannot spend arrows. Mouse clicks and Space retain their existing behavior. The Shoot/Reload button has a larger touch target. Native fullscreen availability depends on the browser; real-device visual verification is still pending.
