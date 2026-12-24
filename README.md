@@ -147,7 +147,7 @@ Fourteen candles burn on the graves of a hillside cemetery. A flame that is shot
 | --- | --- | --- |
 | 2 Nobody Sleeps | Wax servants show up at the windows, among the people of the village | At most four servants and three villagers at a time. Hitting a villager costs points and time |
 | 3 The Wax Garden | Statues wake one after another and walk to the archer | Asleep they stop arrows. A melting statue also melts those right beside it. One that walks out comes back |
-| 4 Drowned Candles | Candles rise from the swamp and sink | Only the oldest flame, the amber one, goes out. Shooting a pale one lights the last again |
+| 4 Drowned Candles | Candles rise from the swamp and sink | Only the two oldest flames, the amber ones, go out, and they stay up for 8 seconds instead of 4.8. Shooting a pale one lights the last again |
 | 5 The Bone Mill | Souls hang from chains behind moving columns of bones | Bones stop arrows; shoot through the gaps |
 | 6 Eyes in the Pines | Wax wolves run in the dark | Only the eyes show, until the lantern flares or the wolf is close. Wolves may be dodged |
 | 7 The Hollow Joust | Empty armors charge in six tracks | The first arrow takes the shield, the second the flame. Those that ride past come back |

@@ -1,11 +1,12 @@
 // Level 4: candles that rise from the swamp and sink again.
-const DIVE = { period: 7.5, up: 4.8, slide: 0.8 };
+// An amber one lingers: fully out of the water, its dive runs at half speed, so it is up for 8 seconds instead of 4.8.
+const DIVE = { period: 7.5, up: 4.8, slide: 0.8, linger: 0.5 };
 const DIVE_DEPTH = 42;
 
 // How far out of the water, from 0 to 1.
 function afloat(target) {
   if (target.hit) return Math.max(0, 1 - Math.max(0, target.popTime - SNUFF_TIME) / DIVE.slide);
-  const at = (target.motionTime + target.phase) % DIVE.period;
+  const at = target.dive % DIVE.period;
   return Math.max(0, Math.min(1, at / DIVE.slide, (DIVE.up - at) / DIVE.slide));
 }
 const drownedPlace = target => ({ x: target.x, y: target.water - DIVE_DEPTH * afloat(target) + 3 });
@@ -22,13 +23,17 @@ TARGET_TYPES.drowned = {
   create(index, level) {
     const [x, water] = level.pools[index];
     const { w, h } = SPRITES.candle;
-    return baseTarget('drowned', { x, y: water - h, w, h, water, speed: 0, order: level.order[index], phase: index * 2.9 % DIVE.period });
+    const phase = index * 2.9 % DIVE.period;
+    return baseTarget('drowned', { x, y: water - h, w, h, water, speed: 0, order: level.order[index], phase, dive: phase });
   },
-  move(target) { target.y = drownedPlace(target).y; },
-  sprite: target => (target === oldestFlame() ? 'candle' : 'candle_cold'),
-  collides: (arrow, target) => target === oldestFlame() && touchesDrowned(arrow, target, SILHOUETTES.candle[loopFrame('candle', target.motionTime)]),
+  move(target, dt) {
+    target.dive += isAmber(target) && afloat(target) === 1 ? dt * DIVE.linger : dt;
+    target.y = drownedPlace(target).y;
+  },
+  sprite: target => (isAmber(target) ? 'candle' : 'candle_cold'),
+  collides: (arrow, target) => isAmber(target) && touchesDrowned(arrow, target, SILHOUETTES.candle[loopFrame('candle', target.motionTime)]),
   onArrowMiss(arrow, target) {
-    if (target === oldestFlame() || !touchesDrowned(arrow, target, SILHOUETTES.candle_cold[loopFrame('candle_cold', target.motionTime)])) return;
+    if (isAmber(target) || !touchesDrowned(arrow, target, SILHOUETTES.candle_cold[loopFrame('candle_cold', target.motionTime)])) return;
     arrow.spent = true;
     rekindleLast();
   },

@@ -54,7 +54,7 @@ const LEVELS = [
     scene: 'garden', ride: 'vine', background: '#3f4d5d',
   },
   {
-    id: 4, description: 'Drowned Candles — oldest flame first', goal: 'Put out the amber flame, then the next. A pale flame shot too soon lights the last one again.',
+    id: 4, description: 'Drowned Candles — oldest flames first', goal: 'Put out the amber flames, two at a time. A pale flame shot too soon lights the last one again.',
     // Left edge of each candle and the height of its water; order is the one they were lit in.
     pools: [[560, 160], [360, 205], [690, 230], [470, 275], [620, 320], [310, 350], [740, 385], [420, 425], [570, 465], [680, 510], [350, 545], [500, 580]],
     order: [4, 9, 1, 6, 11, 3, 8, 0, 5, 10, 2, 7],

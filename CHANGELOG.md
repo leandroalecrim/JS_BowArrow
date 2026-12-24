@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Level 4: two candles can be put out at a time instead of one, and each stays above the water for 8 seconds instead of 4.8.
+
 ## 2.0.0
 
 The game becomes The Tallow King, a dark fantasy with its own story. Progress and high scores of earlier versions do not carry over, because every level is new. Sound, control side and drag sensitivity do.

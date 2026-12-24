@@ -380,7 +380,7 @@ test('level 3 statues stop arrows asleep, and a melting one takes its neighbors 
   assert.equal(g.run('score'), 20);
 });
 test('level 4 flames go out only in order, and a wrong one lights the last again without paying twice', async () => {
-  const g = await level(4, 'targets.forEach(t=>{t.phase=1; t.motionTime=0}); var inOrder=[...targets].sort((a,b)=>a.order-b.order); var shoot=t=>{t.motionTime=0; arrows=[{x:t.x-44,y:t.y+15,w:50,h:5}]; for(let i=0;i<30;i++) update(1/120)}');
+  const g = await level(4, 'targets.forEach(t=>{t.dive=1}); var inOrder=[...targets].sort((a,b)=>a.order-b.order); var shoot=t=>{t.dive=1; targetTypeOf(t).move(t,0); arrows=[{x:t.x-44,y:t.y+15,w:50,h:5}]; for(let i=0;i<30;i++) update(1/120)}');
   g.run('shoot(inOrder[0])');
   assert.deepEqual([g.run('inOrder[0].hit'), g.run('score')], [true, 10]);
   g.run('shoot(inOrder[5])');
@@ -390,8 +390,24 @@ test('level 4 flames go out only in order, and a wrong one lights the last again
   assert.deepEqual([g.run('inOrder[0].hit'), g.run('score'), g.run('arrowsLeft'), g.run('levelHits')], [true, 10, arrows + 1, 1]);
 });
 test('level 4 candles under the water are out of reach', async () => {
-  const g = await level(4, 'var t=oldestFlame(); t.phase=0; t.motionTime=DIVE.up+0.5; targetTypeOf(t).move(t); arrows=[]');
+  const g = await level(4, 'var t=targets.find(isAmber); t.dive=DIVE.up+0.5; targetTypeOf(t).move(t,0); arrows=[]');
   assert.equal(g.run('Array.from({length:60},(_,i)=>targetCollision({x:t.x-40,y:t.water-50+i,w:50,h:5},t)).some(Boolean)'), false);
+});
+test('level 4 has two amber flames, to put out in any order, and lights the last one put out again', async () => {
+  const g = await level(4, 'targets.forEach(t=>{t.dive=1}); var inOrder=[...targets].sort((a,b)=>a.order-b.order); var shoot=t=>{t.dive=1; targetTypeOf(t).move(t,0); arrows=[{x:t.x-44,y:t.y+15,w:50,h:5}]; for(let i=0;i<30;i++) update(1/120)}; var amber=()=>inOrder.map((t,i)=>isAmber(t)?i:-1).filter(i=>i>=0).join()');
+  assert.equal(g.run('amber()'), '0,1');
+  g.run('shoot(inOrder[1])');
+  assert.equal(g.run('amber()'), '0,2');
+  g.run('shoot(inOrder[0])');
+  assert.equal(g.run('amber()'), '2,3');
+  // The second flame went out before the first one.
+  g.run('shoot(inOrder[7])');
+  assert.deepEqual([g.run('inOrder[0].hit'), g.run('inOrder[1].hit'), g.run('amber()')], [false, true, '0,2']);
+});
+test('level 4 amber candles stay up for 8 seconds and pale ones for 4.8', async () => {
+  const g = await level(4, 'var up=t=>{t.dive=0; let time=0; do { updateTargetMotion(t, 1/120); time+=1/120 } while(afloat(t)>0); return time}');
+  assert.ok(Math.abs(g.run('up(targets.find(isAmber))') - 8) < 0.05);
+  assert.ok(Math.abs(g.run('up(targets.find(t=>!isAmber(t)))') - 4.8) < 0.05);
 });
 test('level 5 bones stop arrows and leave gaps to shoot through', async () => {
   const g = await level(5, 'targets.forEach(t=>t.x=2000); var pass=y=>{stage.columns.forEach(c=>{c.speed=0;c.offset=0}); arrows=[{x:80,y,w:50,h:5}]; for(let i=0;i<480;i++) update(1/120); return arrows.length}');
