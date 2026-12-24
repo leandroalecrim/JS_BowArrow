@@ -117,6 +117,27 @@ test('menu covers the canvas only while the game is not being played', async () 
   g.run("nextLevel(); loseGame('Time ran out.')");
   assert.equal(g.elements.overlayText.textContent, 'Time ran out.');
 });
+test('HUD shows the level, its numbers and warns about low arrows and time', async () => {
+  const g = await game();
+  assert.equal(g.elements.stats['data-idle'], 'true');
+  g.run('start()');
+  assert.equal(g.elements.stats['data-idle'], 'false');
+  assert.equal(g.elements.levelName.textContent, 'Practice');
+  assert.equal(g.elements.arrowStat['data-low'], 'false');
+  assert.equal(g.elements.featherStat['data-empty'], 'true');
+  g.run('startLevel(6); arrowsLeft=3; magicFeathers=1; remainingTime=10; updateInfo()');
+  assert.equal(g.elements.levelName.textContent, 'Unfriendly Skies');
+  assert.equal(g.elements.arrowStat['data-low'], 'true');
+  assert.equal(g.elements.featherStat['data-empty'], 'false');
+  assert.equal(g.elements.timeStat['data-low'], 'true');
+  assert.equal(g.elements.timeLeft.textContent, '10s');
+  g.run('startLevel(6)');
+  assert.equal(g.elements.timeStat['data-low'], 'false');
+});
+test('every level has a picture for its targets in the HUD', async () => {
+  const g = await game();
+  assert.equal(g.run('LEVELS.every(level => SPRITES[TARGET_ICONS[level.targetType] ?? level.targetType])'), true);
+});
 test('resume countdown shows the remaining seconds', async () => {
   const g = await game();
   g.run('start(); pauseOrResume(); window.matchMedia=()=>({matches:true}); pauseOrResume()');

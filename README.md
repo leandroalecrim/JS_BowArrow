@@ -25,7 +25,8 @@ The game uses plain scripts, loaded in order by `index.html`, so it still opens 
 | `js/forest.js` | The flame and the thrown apples of the forest |
 | `js/clouds.js` | The clouds that hide arrows |
 | `js/audio.js` | Sound effects |
-| `js/ui.js` | HUD, menu over the canvas, buttons and status text |
+| `js/hud.js` | HUD: the numbers, warnings and time bar above the play area |
+| `js/ui.js` | Menu over the canvas and buttons |
 | `js/render.js` | Canvas drawing and sprite loading |
 | `js/screen.js` | Full screen, orientation and wake lock |
 | `js/game.js` | Rules, level flow, scoring and the simulation step |
@@ -56,7 +57,7 @@ Merge with `--no-ff` so each feature, release and hotfix stays visible in the hi
 
 ## Screen layout
 
-The page is only the game: a thin HUD, the canvas at the largest 4:3 size that fits the window without scrolling, and a status line. The start screen, pause, level results, defeat and "How to play" appear as a menu over the canvas, which disappears during play. Restart is in that menu, so pause first to restart during a level. On devices with a touch screen the Shoot/Reload button sits beside the picture in landscape and below it in portrait.
+The page is only the game: the canvas at the largest 4:3 size that fits the window without scrolling, topped by the HUD. The HUD is a strip as wide as the canvas and in a darker tone of the level's color, so both read as one picture. It stays above the 800x600 play area instead of over it because targets, enemies and the archer use the full height of the screen. It shows the level, the bow's status, score, targets left (with the picture of the level's target), arrows, feathers and time; the bar at its lower edge empties with the clock. Arrows turn red at 3 or fewer, and the time at 10 seconds or less. The start screen, pause, level results, defeat and "How to play" appear as a menu over the canvas, which disappears during play. Restart is in that menu, so pause first to restart during a level. On devices with a touch screen the buttons sit beside the picture in landscape; in portrait the Shoot/Reload button is below it.
 
 ## Gameplay improvements
 
