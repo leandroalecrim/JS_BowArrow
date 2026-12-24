@@ -9,6 +9,7 @@ const LEVELS = [
 ];
 const BOW_FRAMES = ['bow', 'bow_shoot_01', 'bow_shoot_02', 'bow_shoot_03', 'bow_shoot_04', 'bow_reload'];
 const POP_FRAMES = ['baloon', 'baloon_pop_01', 'baloon_pop_02', 'baloon_pop_03', 'baloon_pop_04', 'baloon_pop_05'];
+const YELLOW_POP_FRAMES = POP_FRAMES.map(name => name.replace('baloon', 'baloon_yellow'));
 const BUTTERFLY_FRAMES = ['butterfly_01', 'butterfly_02'];
 const BONUS_HITS = 10;
 const BONUS_POINTS = 100;
@@ -519,10 +520,9 @@ function renderTarget(t) {
     return;
   }
   if (t.type !== 'bubble') {
-    ctx.save();
-    if (t.friendly) ctx.filter = 'sepia(1) saturate(5)';
-    drawSprite(POP_FRAMES[t.hit ? Math.min(5, Math.floor(t.popTime / 0.075)) : 0], t);
-    ctx.restore();
+    // Dedicated yellow sprites: Safari does not support canvas filters by default.
+    const frames = t.friendly ? YELLOW_POP_FRAMES : POP_FRAMES;
+    drawSprite(frames[t.hit ? Math.min(5, Math.floor(t.popTime / 0.075)) : 0], t);
     return;
   }
   ctx.save();
@@ -783,7 +783,7 @@ ui.sensitivityButton.addEventListener('click', () => {
 });
 updateSensitivity();
 function preloadSprites() {
-  return Promise.all([...new Set([...BOW_FRAMES, ...POP_FRAMES, ...BUTTERFLY_FRAMES, 'bubble', 'arrow', 'archer', 'slime', 'target', 'fireball', 'vulture', 'dove'])].map(name => new Promise((resolve, reject) => {
+  return Promise.all([...new Set([...BOW_FRAMES, ...POP_FRAMES, ...YELLOW_POP_FRAMES, ...BUTTERFLY_FRAMES, 'bubble', 'arrow', 'archer', 'slime', 'target', 'fireball', 'vulture', 'dove'])].map(name => new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => { images.set(name, img); resolve(); };
     img.onerror = () => reject(new Error('Unable to load ' + name));
