@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.1.0
+
+A new look for the whole game, fairer hits and a level 7 that can be won. Saved progress, high score and preferences from 1.0.0 still work.
 
 ### Changed
 
