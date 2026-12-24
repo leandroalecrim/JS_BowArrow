@@ -16,6 +16,7 @@ const SHAPES = {
   slime: { sprite: 'slime' },
   fireball: { sprite: 'fireball' },
   vulture: { sprite: 'vulture' },
+  whirl: { sprite: 'whirl' },
   dove: { sprite: 'dove' },
 };
 
