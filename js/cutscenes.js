@@ -1,5 +1,6 @@
 // The story, told in short scenes. A scene is a list of shots; each has a line of text and a picture that moves.
 // It goes on by itself; a tap, a click or Space goes to the next shot, and Skip or Escape ends the scene.
+// Oswin has a drawing of his own in every shot (scripts/art/story.js); none is the one of level 12.
 // Everything is drawn at twice the size of the game, 400x210 pixels between two black bars.
 const SHOT = { w: 400, h: 210, top: 30, zoom: 2 };
 const SHOT_FADE = 0.5;
@@ -13,14 +14,19 @@ const shotPictures = new Map();
 const CUTSCENES = {
   opening: [
     {
-      text: 'A hundred years ago, King Oswin refused to die.', seconds: 6, picture: 'hall', color: '#2c304a', pan: [0, 14],
-      sounds: [[0.7, 'toll'], [1.2, 'rekindle'], [2.4, 'rekindle'], [3.6, 'rekindle']],
-      draw: t => drawOswin(t, index => t > 1.2 + 0.4 * [6, 4, 2, 0, 1, 3, 5][index]),
+      text: 'A hundred years ago, King Oswin was dying. He refused.', seconds: 7, picture: 'court', color: '#50333c', pan: [16, 30],
+      sounds: [[0.7, 'toll'], [4.2, 'rekindle']],
+      draw: drawDying,
     },
     {
-      text: 'His chandlers learned to lock souls in tallow. While the candles burn, he lives.', seconds: 7, picture: 'workshop', color: '#231f2c', pan: [0, 20],
-      sounds: [[3.4, 'rekindle'], [4.8, 'rekindle']],
+      text: 'His candle makers learned to lock souls in tallow.', seconds: 6.5, picture: 'workshop', color: '#231f2c', pan: [0, 20],
+      sounds: [[3.2, 'rekindle'], [4.6, 'rekindle']],
       draw: drawWorkshop,
+    },
+    {
+      text: 'While they burn, he lives. But he is no longer a man.', seconds: 6.5, picture: 'embers', color: '#1c1822', pan: [10, 24],
+      sounds: [[0.4, 'melt'], [4.7, 'rekindle']],
+      draw: drawTurning,
     },
     {
       text: 'When the dead ran out, he sent his servants for the living.', seconds: 6, picture: 'road', color: '#232942', pan: [30, 0],
@@ -40,12 +46,17 @@ const CUTSCENES = {
   ],
   before4: [
     {
-      text: 'Far away, Oswin felt his candles go out.', seconds: 5.5, picture: 'hall', color: '#2c304a', pan: [14, 14],
-      sounds: [[1.6, 'gutter'], [2.8, 'gutter'], [3.9, 'gutter']],
-      draw: t => drawOswin(t, index => t < ({ 5: 1.6, 1: 2.8, 6: 3.9 }[index] ?? Infinity), { 5: 1.6, 1: 2.8, 6: 3.9 }),
+      text: 'Far away, Oswin felt his candles go out.', seconds: 6.5, picture: 'gallery', color: '#2c304a', pan: [0, 34],
+      sounds: [[1, 'gutter'], [2, 'gutter'], [2.9, 'gutter'], [4.2, 'toll']],
+      draw: drawListening,
     },
     {
-      text: '“Drown the rest. Let the warden look for them in the dark.”', seconds: 6.5, picture: 'lake', color: '#161b2d', pan: [40, 40],
+      text: '“Drown the rest,” he said.', seconds: 4.5, picture: 'embers', color: '#1c1822', pan: [30, 24],
+      sounds: [[2.2, 'gutter'], [2.5, 'melt']],
+      draw: drawCrushing,
+    },
+    {
+      text: '“Let the warden look for them in the dark.”', seconds: 6.5, picture: 'lake', color: '#161b2d', pan: [40, 40],
       sounds: [[1.6, 'plunge'], [3.1, 'plunge'], [4.6, 'plunge']],
       draw: drawDrowning,
     },
@@ -57,18 +68,18 @@ const CUTSCENES = {
   ],
   ending: [
     {
-      text: 'The crown went dark. One candle was left: the king’s own.', seconds: 6, picture: 'hall', color: '#2c304a', pan: [14, 14],
+      text: 'The crown went dark. One candle was left: the king’s own.', seconds: 6.5, picture: 'ruin', color: '#23263c', pan: [0, 18],
       sounds: [[0.7, 'toll']],
-      draw: t => { drawFacingKing(t); drawKingsCandle(t); },
-    },
-    {
-      text: 'The dead put it out themselves.', seconds: 5.5, picture: 'hall', color: '#2c304a', pan: [14, 14],
-      sounds: [[0.6, 'lament'], [3.6, 'snuff']],
       draw: drawLastCandle,
     },
     {
-      text: 'And the king was only tallow.', seconds: 5.5, picture: 'hall', color: '#2c304a', pan: [14, 14],
-      sounds: [[0.3, 'melt'], [3.4, 'toll']],
+      text: 'The dead put it out themselves.', seconds: 6, picture: 'gloom', color: '#171a2a', pan: [0, 20],
+      sounds: [[0.6, 'lament'], [3.8, 'snuff']],
+      draw: drawDread,
+    },
+    {
+      text: 'And the king was only tallow.', seconds: 6, picture: 'ruin', color: '#23263c', pan: [40, 40],
+      sounds: [[0.6, 'melt'], [3.2, 'toll']],
       draw: drawMelting,
     },
     {
@@ -190,82 +201,36 @@ function drawFront(picture, from) {
   if (img) ctx.drawImage(img, 0, from, img.width, img.height - from, 0, from, img.width, img.height - from);
 }
 
-// Oswin on his throne. lit says which candles of the crown burn; out has the second each one dies.
-const OSWIN = { x: 226, y: 12 };
-function drawOswin(t, lit = () => false, out = {}) {
-  const candles = CROWN.map(([dx, dy], index) => ({ index, x: OSWIN.x + 16 + dx, y: OSWIN.y + dy }));
-  candles.filter(({ index }) => lit(index)).forEach(({ x, y }) => drawLight(x + 8, y + 12, t, 0.06));
-  drawLoop('king', OSWIN.x, OSWIN.y, t);
-  for (const { index, x, y } of candles) {
-    if (lit(index)) drawLoop('crown_flame', x, y, t + index * 0.23);
-    else if (t >= out[index] && t < out[index] + 1.2) drawPop('crown_flame_pop', x, y, t - out[index], 1.2);
-  }
+// An animation that lasts the whole shot, or a part of it: passed goes from 0 to 1.
+function drawPart(name, x, y, passed) {
+  drawSprite(name, { x, y }, Math.max(0, Math.min(SPRITES[name].frames - 1, Math.floor(passed * SPRITES[name].frames))));
 }
-function drawEdranAtBay(t) {
-  drawLight(66, 180, t, 0.07);
-  drawLoop('archer_empty', 0, 92, t);
-}
-function drawFacingKing(t) {
-  drawOswin(t);
-  drawEdranAtBay(t);
-}
-// The candle that holds the king's own soul, in his raised hand.
-const KINGS_CANDLE = { x: OSWIN.x, y: OSWIN.y + 93 };
-function drawKingsCandle(t) {
-  drawLight(KINGS_CANDLE.x + 10, KINGS_CANDLE.y + 14, t, 0.12);
-  drawLoop('candle', KINGS_CANDLE.x, KINGS_CANDLE.y, t);
-}
-function drawLastCandle(t) {
-  const out = 3.6;
-  drawFacingKing(t);
-  if (t < out) drawKingsCandle(t);
-  else drawPop('candle_pop', KINGS_CANDLE.x, KINGS_CANDLE.y, t - out, 1.8);
-  // They come from every side and close in on the flame.
-  for (let i = 0; i < 9; i++) {
-    const near = between(t, 0.2 + i * 0.12, out);
-    const angle = i / 9 * Math.PI * 2 + t * 0.9;
-    const reach = 230 - 196 * near + 90 * between(t, out + 0.2, out + 2.4);
-    drawLoop('soul', KINGS_CANDLE.x - 2 + Math.cos(angle) * reach, KINGS_CANDLE.y + 2 + Math.sin(angle) * reach * 0.62, t + i * 0.3, 0.9 * between(t, i * 0.12, 1 + i * 0.12) * (1 - between(t, out + 0.6, out + 1.9)));
-  }
-}
-// Each narrow column of the king runs down at its own pace, until only a pool is left.
-function drawMelting(t) {
-  const floor = 200;
-  const img = images.get('king');
-  const { w, h, frames } = SPRITES.king;
-  const strip = 3;
-  if (img) {
-    for (let x = 0; x < w; x += strip) {
-      const late = 0.55 + 0.3 * Math.sin(x * 0.13) + 0.1 * Math.sin(x * 0.4 + 1) + Math.abs(x - w / 2) / w * 0.5;
-      const fall = Math.round(46 * Math.max(0, t - late) ** 2);
-      const seen = Math.min(h, floor - OSWIN.y - fall);
-      if (seen > 0) ctx.drawImage(img, (frames - 1) * w + x, 0, strip, seen, OSWIN.x + x, OSWIN.y + fall, strip, seen);
-    }
-  }
-  const pool = between(t, 1.2, 3.2);
-  if (pool > 0) {
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(OSWIN.x - 40, floor - 34, 240, 40);
-    ctx.clip();
-    drawSprite('king_remains', { x: OSWIN.x - 14, y: floor - 34 + Math.round(40 * (1 - pool)) });
-    ctx.restore();
-  }
-  if (t > 1.4 && t < 3.2) drawPop('splash', OSWIN.x, floor - 56, t - 1.4, 1.8);
-  drawEdranAtBay(t);
+// A small flame standing on x, y.
+function drawFlame(x, y, t, alpha = 1) {
+  if (alpha > 0) drawLoop('flame', x - 7, y - 21, t, alpha);
 }
 
 // The opening
+function drawDying(t, passed) {
+  const king = { x: 232, y: 24 };
+  const lit = 4.2;
+  drawPart('oswin_dying', king.x, king.y, passed);
+  drawLoop('chandler', 172, 74, t);
+  drawLight(247, 84, t, 0.07);
+  drawFlame(247, 88, t);
+  if (t < lit) return;
+  drawLight(king.x + 17, king.y + 46, t, 0.06 + 0.16 * Math.exp(-(t - lit) * 2));
+  drawFlame(king.x + 17, king.y + 54, t + 0.4);
+}
 function drawWorkshop(t) {
-  [[176, 0], [262, 0.6], [348, 1.1]].forEach(([x, late], i) => {
-    drawLight(x + 14, 118, t + late, 0.06);
-    drawLoop('servant', x, 117 + Math.round(Math.sin(t * 1.6 + i * 2)), t + late);
-  });
+  drawLoop('chandler_dips', 126, 86, t);
+  drawLight(337, 100, t, 0.05);
+  drawLoop('chandler', 262, 88, t);
+  drawFlame(337, 102, t);
   drawFront('workshop', 152);
   // Two souls are drawn into the candles on the table, which light up.
-  [[222, 3.4], [308, 4.8]].forEach(([x, lit], i) => {
-    const candle = { x, y: 121 };
-    if (t < lit) drawSprite('candle_pop', candle, SPRITES.candle_pop.frames - 1);
+  [[212, 3.2], [360, 4.6]].forEach(([x, lit], i) => {
+    if (t < lit) drawSprite('candle_pop', { x, y: 121 }, SPRITES.candle_pop.frames - 1);
     else {
       drawLight(x + 10, 135, t, 0.05 + 0.1 * Math.exp(-(t - lit) * 2));
       drawLoop('candle', x, 121, t + i);
@@ -273,6 +238,11 @@ function drawWorkshop(t) {
     const pull = Math.max(0, Math.min(1, (t - lit + 3) / 3)) ** 2;
     if (t < lit) drawLoop('soul', x - 2 + 26 * Math.sin(t * 2.2 + i) * (1 - pull), 24 + 88 * pull, t, between(t, lit - 3, lit - 2) * (1 - 0.6 * pull));
   });
+}
+function drawTurning(t, passed) {
+  const eyes = between(passed, 0.72, 0.95);
+  drawPart('oswin_turning', 130, 14, passed);
+  for (const x of [190, 246]) drawLight(x, 104, t, 0.1 * eyes);
 }
 function drawRoad(t) {
   drawLight(50, 130, t, 0.08);
@@ -284,15 +254,14 @@ function drawRoad(t) {
 }
 function drawTaken(t) {
   const caught = 4.9;
-  const x = Math.round(330 - 46 * between(t, 0, 1.8));
-  const flame = { x: x + 6, y: 149 };
-  drawLight(flame.x, flame.y, t, 0.07 + 0.16 * (t > caught ? Math.exp(-(t - caught) * 1.5) : 0));
-  drawLoop('penitent', x, 128, t < 1.8 ? t * 0.7 : 0);
-  if (t < 1.6 || t > caught) return;
-  // The soul leaves him, looks back, and is pulled to the flame.
-  const rise = between(t, 1.6, 3.2);
-  const pull = Math.max(0, (t - 3.2) / (caught - 3.2)) ** 2;
-  drawLoop('soul', 74 + (flame.x - 12 - 74) * pull, 112 - 40 * rise + (flame.y - 72 - 20) * pull, t, rise * (1 - 0.5 * pull));
+  const x = Math.round(318 - 50 * between(t, 0, 1.8));
+  drawLight(x + 57, 104, t, 0.07 + 0.16 * (t > caught ? Math.exp(-(t - caught) * 1.5) : 0));
+  drawLoop('taker', x, 82, t);
+  if (t < 1.4 || t > caught) return;
+  // The soul gets up from the bed, and is pulled to the cage.
+  const rise = between(t, 1.4, 3);
+  const pull = Math.max(0, (t - 3.1) / (caught - 3.1)) ** 2;
+  drawLoop('brother', 64 + (x + 30 - 64) * pull, 66 - 26 * rise + 24 * pull, t, rise * (1 - 0.75 * pull));
 }
 // Drops of burning wax along the road, from the gate to the castle.
 const TRAIL = [[196, 200], [212, 190], [228, 181], [244, 172], [262, 165], [280, 159], [294, 150], [304, 139], [312, 127]];
@@ -309,6 +278,35 @@ function drawTrail(t) {
 }
 
 // Before level 4
+const LISTENING = { x: 256, y: 12, crown: [[56, 14], [68, 8], [81, 6], [94, 10], [104, 18]] };
+// Places of the niches in the picture (scripts/art/cutscenes.js), and the second each flame goes out.
+const NICHE_FLAMES = Array.from({ length: 15 }, (_, i) => ({ x: 24 + i % 5 * 42, y: 42 + Math.floor(i / 5) * 54, out: { 6: 0.6, 1: 1, 12: 1.4, 8: 1.7, 0: 2, 14: 2.3, 5: 2.6, 10: 2.9 }[i] ?? Infinity }));
+function drawListening(t, passed) {
+  for (const { x, y, out } of NICHE_FLAMES) {
+    const left = Math.min(1, (out - t) * 4);
+    if (left <= 0) continue;
+    drawLight(x, y - 6, t, 0.04 * left);
+    drawFlame(x, y, t + x * 0.1 + y * 0.03, left);
+  }
+  const { x, y, crown } = LISTENING;
+  drawPart('oswin_listening', x, y, passed);
+  // His head is drawn lower until he lifts it: the flames follow it frame by frame.
+  const { frames } = SPRITES.oswin_listening;
+  const low = Math.round(9 * (1 - between(Math.min(frames - 1, Math.floor(passed * frames)) / (frames - 1), 0.18, 0.42)));
+  crown.forEach(([dx, dy], i) => {
+    const left = Math.min(1, ([4.2, Infinity, 3.4, Infinity, 4.9][i] - t) * 4);
+    if (left <= 0) return;
+    drawLight(x + dx, y + dy + low - 6, t, 0.04 * left);
+    drawFlame(x + dx, y + dy + low + 2, t + i * 0.23, left);
+  });
+}
+function drawCrushing(t, passed) {
+  const hand = { x: 138, y: 18 };
+  const left = Math.min(1, (2.3 - t) * 5);
+  if (left > 0) drawLight(hand.x + 71, hand.y + 8, t, 0.13 * left);
+  drawPart('oswin_hand', hand.x, hand.y, passed);
+  if (left > 0) drawLoop('flame_tall', hand.x + 71 - 16, hand.y + 20 - 53, t, left);
+}
 function drawDrowning(t) {
   [[352, 0], [384, 0.5], [414, 0.9]].forEach(([x, late], i) => {
     drawLight(x + 6, 141, t + late, 0.06);
@@ -351,28 +349,58 @@ function drawCrossing(t) {
   const x = 86 + Math.round(t * 7);
   const y = Math.round(1.4 * Math.sin(t * 1.7));
   drawLoop('raft', x, 162 + y, t);
-  drawLight(x + 90, 154 + y, t, 0.07);
-  drawLoop('edran_back', x + 24, 64 + y, t);
+  drawLight(x + 78, 150 + y, t, 0.07);
+  drawLoop('edran_pole', x + 12, 62 + y, t);
 }
 
 // The ending
+const BENT = { x: 212, y: 12 };
+function drawLastCandle(t) {
+  const { x, y } = BENT;
+  drawLight(x + 22, y + 92, t, 0.13);
+  drawLoop('candle', x + 12, y + 80, t);
+  drawLoop('oswin_bent', x, y, t);
+  drawLoop('edran_shoulder', -10 + 2 * t, 52, t);
+}
+function drawDread(t, passed) {
+  const king = { x: 170, y: 16 };
+  const out = 3.75;
+  const flame = { x: king.x + 25, y: king.y + 140 };
+  // The dead come out of the dark and go through the flame.
+  const dead = front => Array.from({ length: 12 }, (_, i) => i).filter(i => (i % 3 === 0) === front).forEach(i => {
+    const way = (t - i * 0.27) / 2.1;
+    if (way <= 0 || way >= 1) return;
+    const near = way ** 1.6;
+    drawLoop('shade', -76 + (flame.x + 20) * near, 14 + i * 53 % 170 + (flame.y - 34 - 14 - i * 53 % 170) * near + 5 * Math.sin(t * 3 + i), t + i * 0.21, 0.95 * Math.min(1, way * 4, (1 - way) * 6));
+  });
+  dead(false);
+  drawPart('oswin_dread', king.x, king.y, passed);
+  if (t < out) {
+    const low = 1 - 0.55 * between(t, 2.4, out) * Math.abs(Math.sin(t * 11));
+    drawLight(flame.x, flame.y - 14, t, 0.15 * low);
+    drawLoop('flame_tall', flame.x - 16, flame.y - 53, t, low);
+  }
+  dead(true);
+}
+function drawMelting(t) {
+  drawPart('oswin_fall', BENT.x + 8, BENT.y, (t - 0.5) / 3.4);
+}
 function drawFarewell(t) {
   for (let i = 0; i < 14; i++) {
     const up = t * (9 + i * 37 % 7) - 30 + i * 53 % 60;
     const x = 226 + i * 47 % 190 + 6 * Math.sin(t * 1.4 + i);
     drawLoop('soul', x, 150 - up * 1.6, t + i * 0.2, 0.75 * between(t, 0.2 + i * 0.1, 1.4 + i * 0.1) * Math.max(0, Math.min(1, (150 - up * 1.6 + 30) / 60)));
   }
-  drawLight(166, 182, t, 0.05);
-  drawLoop('edran_back', 98, 92, t);
+  drawLight(108, 170, t, 0.05);
+  drawLoop('edran_reach', 58, 93, t);
   // His brother waits before him, then follows the others.
   const gone = between(t, 4.6, 7.5);
-  const [x, y] = [194 + 60 * gone, 96 - 130 * gone + 3 * Math.sin(t * 2)];
-  drawSprite('glow', { x: x + 12 - 60, y: y + 16 - 60 }, 2, 0.14);
-  drawLoop('soul', x, y, t);
+  const [x, y] = [164 + 74 * gone, 92 - 170 * gone + 3 * Math.sin(t * 2)];
+  drawSprite('glow', { x: x + 24 - 60, y: y + 36 - 60 }, 1, 0.12);
+  drawLoop('brother', x, y, t);
 }
 function drawRest(t) {
-  [[36, 150, 1], [96, 158, 0], [222, 154, 2], [282, 146, 1], [334, 160, 0], [382, 152, 1]].forEach(([x, y, stone]) => drawSprite('grave', { x, y: y - 14 }, stone));
-  [[0, 380, 34, 26], [0.3, 410, 50, 24], [0.6, 440, 28, 29], [0.8, 470, 58, 25]].forEach(([late, , y, pace], i) => drawLoop('crow', -30 - i * 34 + t * (pace + 22), y + 4 * Math.sin(t * 1.2 + i), t + late));
-  drawLight(222, 178, t, 0.05);
-  drawLoop('edran_back', 152, 92, t);
+  [[36, 150, 1], [92, 158, 0], [226, 156, 2], [292, 146, 1], [342, 160, 0], [390, 152, 1]].forEach(([x, y, stone]) => drawSprite('grave', { x, y: y - 14 }, stone));
+  [[0, 34, 26], [0.3, 50, 24], [0.6, 28, 29], [0.8, 58, 25]].forEach(([late, y, pace], i) => drawLoop('crow', -30 - i * 34 + t * (pace + 22), y + 4 * Math.sin(t * 1.2 + i), t + late));
+  drawLoop('edran_kneel', 134, 110, t);
 }

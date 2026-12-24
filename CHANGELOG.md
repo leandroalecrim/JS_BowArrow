@@ -8,7 +8,7 @@ The game becomes The Tallow King, a dark fantasy with its own story.
 - New hero: Edran, the last grave warden, with a bone bow and hawthorn arrows.
 - New level 1, The Vigil: put out the candles on the graves and free the souls. Wax and stone stop arrows.
 - New levels 2 to 12, each with its own rule, targets and enemies, ending in the fight against the king. They replace the balloons, bubbles, slimes, vultures and the other levels of 1.1.0.
-- Cutscenes: an opening, one before level 4 and an ending. They can be skipped at any time.
+- Cutscenes: an opening, one before level 4 and an ending, with drawings of their own. They can be skipped at any time.
 - Every scene is now at night or dusk, and there is a new one, the throne room. A flock of crows replaces the balloon and the eagle.
 - On touch screens, a slow finger aims finely, and small targets forgive a near miss.
 - The archer carries at most three crow feathers.
