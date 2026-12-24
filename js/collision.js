@@ -1,18 +1,15 @@
-// Geometry helpers. Boxes are { x, y, w, h } in canvas pixels.
-function collision(a, b) {
-  return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
-}
-// True when solid pixels of two sprites overlap where the player can see them.
-// rowsA and rowsB are single frames of SILHOUETTES.
-function silhouettesTouch(rowsA, a, rowsB, b) {
-  const [ax, ay, bx, by] = [a.x, a.y, b.x, b.y].map(Math.round);
+// Geometry helpers. Positions are canvas pixels, rounded as in drawing, so a hit matches the screen.
+// True when solid pixels of a sprite overlap a box { x, y, w, h } where the player can see them.
+// rows is a single frame of SILHOUETTES. With boxRows, only the solid pixels of the box count.
+function silhouetteTouches(rows, a, box, boxRows = null) {
+  const [ax, ay, bx, by] = [a.x, a.y, box.x, box.y].map(Math.round);
   const left = Math.max(0, ax, bx);
-  const right = Math.min(WIDTH, ax + rowsA[0].length, bx + rowsB[0].length);
+  const right = Math.min(WIDTH, ax + rows[0].length, bx + (boxRows ? boxRows[0].length : box.w));
   const top = Math.max(0, ay, by);
-  const bottom = Math.min(HEIGHT, ay + rowsA.length, by + rowsB.length);
+  const bottom = Math.min(HEIGHT, ay + rows.length, by + (boxRows ? boxRows.length : box.h));
   for (let y = top; y < bottom; y++) {
     for (let x = left; x < right; x++) {
-      if (rowsA[y - ay][x - ax] === '#' && rowsB[y - by][x - bx] === '#') return true;
+      if (rows[y - ay][x - ax] === '#' && (!boxRows || boxRows[y - by][x - bx] === '#')) return true;
     }
   }
   return false;

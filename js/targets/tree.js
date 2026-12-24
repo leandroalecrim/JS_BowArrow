@@ -4,7 +4,7 @@ const TREE_SPACING = 85;
 const TREE_THROW_TIME = SPRITES.tree.frames / SPRITES.tree.fps;
 
 function arrowTouchesTree(arrow, target) {
-  return arrowTouches(arrow, SILHOUETTES.tree[0], target);
+  return tipTouches(arrow, SILHOUETTES.tree[0], target);
 }
 
 TARGET_TYPES.tree = {

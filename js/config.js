@@ -15,12 +15,12 @@ const LEVELS = [
   {
     id: 1, description: 'Practice', goal: 'Shoot all red balloons.',
     targetType: 'balloon', targets: 15, arrow: 20, time: 60, speed: 60,
-    spawnType: 'line', sway: 0, swayRate: 0,
+    firstColumn: 400, spawnType: 'line', sway: 0, swayRate: 0,
   },
   {
     id: 2, description: 'Avoid the yellow balloons', goal: 'Shoot red balloons. Avoid yellow balloons.',
     targetType: 'balloon', targets: 15, friendlyTargets: 5, arrow: 20, time: 75, speed: 80,
-    spawnType: 'random', sway: 10, swayRate: 1.0,
+    firstColumn: 290, spawnType: 'random', sway: 10, swayRate: 1.0,
   },
   {
     id: 3, description: 'Butterflies in bubbles', goal: 'Pop the bubbles to free every butterfly.',

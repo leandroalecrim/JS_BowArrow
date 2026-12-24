@@ -15,7 +15,8 @@ function updateMessenger(dt) {
     if (dove.x > WIDTH) messageDelivered = true;
   }
   const hunters = targets.filter(t => !t.hit && targetTypeOf(t).huntsMessenger);
-  if (arrows.some(a => !a.spent && arrowTouches(a, SILHOUETTES.dove[loopFrame('dove', dove.motionTime)], dove))) failMessenger('Your arrow hit the messenger dove.');
-  else if (hunters.some(t => collision(t, dove))) failMessenger('A vulture caught the messenger dove.');
+  const rows = SILHOUETTES.dove[loopFrame('dove', dove.motionTime)];
+  if (arrows.some(a => !a.spent && tipTouches(a, rows, dove))) failMessenger('Your arrow hit the messenger dove.');
+  else if (hunters.some(t => silhouetteTouches(targetRows(t), t, dove, rows))) failMessenger('A vulture caught the messenger dove.');
   else if (hunters.some(t => t.x + t.w < 0)) failMessenger('A vulture escaped. The message is unsafe.');
 }

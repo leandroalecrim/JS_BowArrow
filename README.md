@@ -60,9 +60,18 @@ The page is only the game: a thin HUD, the canvas at the largest 4:3 size that f
 
 ## Gameplay improvements
 
-The practice level has straight-moving balloons. Level 2 allows 75 seconds, with balloons rising at 80 pixels per second and a gentle horizontal drift. Level 3 recreates the described butterfly-in-bubble scene: 15 bubbles move up and down in fixed columns, reverse direction at the edges and contain butterflies with animated wings. The third level allows 75 seconds and adds 20 arrows to the remaining stock. Hitting a bubble fades its rim and releases the butterfly upward; each target scores once. Arrow collision compares the visible pixels of the arrow and the target, so transparent corners and a balloon's string do not count, and neither does anything outside the screen. A bubble counts as a full disk.
+The practice level has straight-moving balloons. Level 2 allows 75 seconds, with balloons rising at 80 pixels per second and a gentle horizontal drift. Each balloon, red or yellow, has its own column, as in the original. Level 3 recreates the described butterfly-in-bubble scene: 15 bubbles move up and down in fixed columns, reverse direction at the edges and contain butterflies with animated wings. The third level allows 75 seconds and adds 20 arrows to the remaining stock. Hitting a bubble fades its rim and releases the butterfly upward; each target scores once. See Collision below for what counts as a hit.
 
 Short synthesized effects signal shooting, reloading, hits, level completion, victory and defeat. Use Sound: On/Off to toggle them; the preference is saved when storage is available. Audio begins after a user action and is optional in browsers without Web Audio support.
+
+## Collision
+
+- Only the tip of a flying arrow hits. A balloon or bubble that drifts into the shaft or the feathers is unharmed. This was seen on the original, frame by frame, in the [full playthrough](https://www.youtube.com/watch?v=dcv-XKmUPjo): balloons at 0:20 and a bubble at 1:48. The same rule is used for every target and for the dove.
+- An arrow just shot also hits whatever already stands between the string and its tip, so an enemy right in front of the bow is not missed.
+- Only visible pixels count, using the frame on screen. Transparent corners and a balloon's string do not count, and neither does anything outside the screen. A bubble counts as a full disk.
+- The archer is hit when a visible pixel of an enemy or apple enters the 64x64 box around the body. The feather, the legs and the tips of the bow are outside it. A vulture catches the dove when their visible pixels touch.
+- In stage 9, any part of the arrow catches fire in the flame. The video does not show whether the original requires the tip.
+- The Bulls Eye stages measure the distance from the shaft to the center, as described there.
 
 ## Rules
 

@@ -5,12 +5,14 @@ TARGET_TYPES.balloon = {
     const w = 25;
     const h = 46;
     const friendly = index >= level.targets;
-    // Interleave friendly balloons between the red columns without changing hitboxes.
-    const baseX = friendly ? 412 + (index - level.targets) * 75 : WIDTH / 2 + index * 25;
+    // One balloon per column, as in the original, so a yellow one never covers a red one.
+    const reds = level.friendlyTargets ? level.targets / level.friendlyTargets : Infinity;
+    const column = friendly ? (index - level.targets) * (reds + 1) + reds - 1 : index + Math.floor((index + 1) / reds);
+    const baseX = level.firstColumn + column * w;
     return baseTarget('balloon', {
       friendly, x: baseX, baseX, w, h,
       y: level.spawnType === 'line' ? HEIGHT - h : Math.random() * (HEIGHT - h),
-      phase: index * 0.7, speed: level.speed,
+      phase: column * 0.7, speed: level.speed,
     });
   },
   move(target, dt) {
