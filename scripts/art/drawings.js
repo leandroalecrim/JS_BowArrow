@@ -683,7 +683,7 @@ function edranBackArt(t) {
 }
 // Oswin and the others who are seen only in the cutscenes.
 const STORY = require('./story.js')({
-  TAU, INK, white, SKIN, LOCKS, BONE, GOLD, WAX, TABARD, SHROUD, COLD, SPIRIT, AMBER, STONE, HEMP, LEATHER, STRAP, SOOTY, ASH, CROW, WOOD, TIMBER,
+  TAU, INK, white, SKIN, LOCKS, BONE, GOLD, WAX, TABARD, SHROUD, COLD, SPIRIT, AMBER, STONE, HEMP, LEATHER, STRAP, SOOTY, ASH, CROW, WOOD, TIMBER, STEEL, FIRE,
   n, lerp, wave, ease, path, ellipse, line, polygon, rect, oval, shaded, ball, sleeve, plume, flameTongue, lanternArt, arrowArt, boneLimb, edranHead, edranBody, edranCollar,
 });
 
@@ -791,6 +791,7 @@ const PALETTES = {
   crows: [CROW, AMBER],
   crow: [CROW, AMBER],
   ...STORY.palettes,
+  edran_ledge: [...ARCHER_PALETTE, FIRE],
   lift_timber: [TIMBER, IRON],
   lift_cloth: [TIMBER, GOLD, HERALDRY],
   lift_iron: [IRON, GRANITE],

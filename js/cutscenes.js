@@ -66,6 +66,45 @@ const CUTSCENES = {
       draw: drawCrossing,
     },
   ],
+  before9: [
+    {
+      text: 'With every candle lost, the king ran thinner.', seconds: 6.5, picture: 'passage', color: '#23263c', pan: [0, 40],
+      sounds: [[0.6, 'toll'], [4, 'melt']],
+      draw: drawWalking,
+    },
+    {
+      text: 'So he had himself poured again, from everyone he had left.', seconds: 6.5, picture: 'foundry', color: '#2a1f28', pan: [16, 16],
+      sounds: [[0.4, 'melt'], [4.4, 'rekindle']],
+      draw: drawPoured,
+    },
+    {
+      text: 'There were still names in that fire. Edran went down to it.', seconds: 6.5, picture: 'pits', color: '#2c2029', pan: [0, 34],
+      sounds: [[0.8, 'lament'], [4.6, 'toll']],
+      draw: drawPits,
+    },
+  ],
+  before12: [
+    {
+      text: 'Past the crypt, the trail of wax came to an end.', seconds: 6.5, picture: 'doors', color: '#1d2034', pan: [12, 12],
+      sounds: [[0.8, 'toll'], [2.2, 'chain']],
+      draw: drawDoors,
+    },
+    {
+      text: '“You carry their names,” said the wall. “I carry their fire.”', seconds: 7, picture: 'heap', color: '#1a1c2c', pan: [30, 10],
+      sounds: [[1, 'melt'], [3.9, 'lament']],
+      draw: drawWall,
+    },
+    {
+      text: 'Of the man there was only the crown.', seconds: 6.5, picture: 'vault', color: '#20233a', pan: [20, 20],
+      sounds: [[3, 'toll'], [3.7, 'rekindle'], [4.5, 'rekindle'], [5.2, 'rekindle']],
+      draw: drawCrowned,
+    },
+    {
+      text: 'Edran had one arrow without a name.', seconds: 7, picture: 'slab', color: '#1d1c28', pan: [0, 8],
+      sounds: [[0.8, 'reload'], [1.9, 'reload'], [2.9, 'reload'], [4, 'reload'], [5, 'reload'], [6, 'toll']],
+      draw: drawCarving,
+    },
+  ],
   ending: [
     {
       text: 'The crown went dark. One candle was left: the king’s own.', seconds: 6.5, picture: 'ruin', color: '#23263c', pan: [0, 18],
@@ -351,6 +390,61 @@ function drawCrossing(t) {
   drawLoop('raft', x, 162 + y, t);
   drawLight(x + 78, 150 + y, t, 0.07);
   drawLoop('edran_pole', x + 12, 62 + y, t);
+}
+
+// Before level 9
+function drawWalking(t, passed) {
+  drawPart('oswin_walking', 70 + 27 * t, 34, passed);
+}
+function drawPoured(t, passed) {
+  drawLight(200, 170, t, 0.08);
+  for (const x of [22, 382]) drawLight(x, 150, t + x, 0.1);
+  drawPart('oswin_poured', 110, 28, passed);
+  // The candles that grow from his head catch fire in turn.
+  [[73, 16], [81, 23], [90, 28], [99, 23], [107, 16]].forEach(([x, tall], i) => {
+    const lit = between(t, 5.4 + i * 0.13, 5.7 + i * 0.13);
+    if (lit > 0) drawFlame(110 + x, 28 + 32 - tall, t + i * 0.3, lit);
+  });
+}
+function drawPits(t) {
+  for (let i = 0; i < 26; i++) {
+    const up = (t * (0.16 + i % 5 * 0.03) + i * 0.377) % 1;
+    ctx.globalAlpha *= 1 - up;
+    ctx.fillStyle = ['#c4601c', '#f7a834', '#ffe795'][i % 3];
+    ctx.fillRect(Math.round(120 + i * 61 % 300 + 8 * Math.sin(t * 2 + i)), Math.round(196 - up * 170), 2, 2);
+    ctx.globalAlpha /= 1 - up;
+  }
+  drawLight(230, 190, t, 0.08);
+  drawLight(340, 190, t + 1, 0.08);
+  drawLoop('edran_ledge', 34, 41, t);
+}
+
+// Before level 12
+function drawDoors(t, passed) {
+  drawPart('wax_doors', 116, 24, passed);
+  const open = between(passed, 0.3, 0.9);
+  drawLight(200, 130, t, 0.12 * open);
+  drawLoop('edran_pushes', 140, 92 - 6 * open, t);
+}
+function drawWall(t, passed) {
+  drawLight(200, 110, t, 0.05);
+  drawPart('oswin_wall', 100, 18, passed);
+}
+const CROWN_CANDLES = [[54, 8], [67, 2], [81, -2], [96, -4], [111, -2], [125, 2], [138, 8]];
+function drawCrowned(t, passed) {
+  const king = { x: 104, y: 14 };
+  drawPart('oswin_crowned', king.x, king.y, passed);
+  // The crown rests at half the shot; its candles light from the middle to the sides.
+  CROWN_CANDLES.forEach(([x, y], i) => {
+    const lit = between(t, 3.7 + Math.abs(i - 3) * 0.5, 4 + Math.abs(i - 3) * 0.5);
+    if (lit <= 0) return;
+    drawLight(king.x + x, king.y + y + 28, t, 0.035 * lit);
+    drawFlame(king.x + x, king.y + y + 33, t + i * 0.21, lit);
+  });
+}
+function drawCarving(t, passed) {
+  drawLight(76, 66, t, 0.08);
+  drawPart('edran_carves', 136, 46, passed);
 }
 
 // The ending
