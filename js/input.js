@@ -145,6 +145,7 @@ ui.settingsMenu.addEventListener('keydown', event => {
   ui.settingsMenu.open = false;
   ui.settingsSummary.focus({ preventScroll: true });
 });
+ui.languageButton.addEventListener('click', nextLanguage);
 ui.soundButton.addEventListener('click', toggleSound);
 ui.handButton.addEventListener('click', () => {
   leftHanded = !leftHanded;

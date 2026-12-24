@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The game is now in English, Brazilian Portuguese and Spanish, with menus, messages, level names and story. It opens in the language of the browser, and Options has a button to change it.
+
 ## 2.0.0
 
 The game becomes The Tallow King, a dark fantasy with its own story. Progress and high scores of earlier versions do not carry over, because every level is new. Sound, control side and drag sensitivity do.

@@ -18,6 +18,8 @@ The game uses plain scripts, loaded in order by `index.html`, so it still opens 
 | --- | --- |
 | `js/config.js` | Levels, sprite names and balance values |
 | `js/storage.js` | Saved progress and preferences |
+| `js/i18n.js` | The language in use and how to look up a text |
+| `js/texts/` | Every text the player reads, one file per language |
 | `js/state.js` | All shared mutable game state |
 | `js/animation.js` | Which frame of a sprite to show |
 | `js/silhouettes.js` | Solid pixels of each sprite, generated for collision |
@@ -36,7 +38,13 @@ The game uses plain scripts, loaded in order by `index.html`, so it still opens 
 | `js/input.js` | Mouse, touch, keyboard and button events |
 | `js/main.js` | Startup and animation loop |
 
-To add a level, append an entry to `LEVELS` in `js/config.js`. If it needs a new kind of target, add a file under `js/targets/` (the contract is described in `js/targets/common.js`), load it in `index.html` before `js/audio.js`, and add its sprites to `SPRITES` and `scripts/art/drawings.js`. Its `scene` is a drawing in `scripts/art/backgrounds.js`, and its `ride` an entry of `RIDES` in `js/rides.js`.
+To add a level, append an entry to `LEVELS` in `js/config.js` and its name and goal to every file in `js/texts/`. If it needs a new kind of target, add a file under `js/targets/` (the contract is described in `js/targets/common.js`), load it in `index.html` before `js/audio.js`, and add its sprites to `SPRITES` and `scripts/art/drawings.js`. Its `scene` is a drawing in `scripts/art/backgrounds.js`, and its `ride` an entry of `RIDES` in `js/rides.js`.
+
+## Languages
+
+The game is in English, Brazilian Portuguese and Spanish: menus, messages, level names and story. It opens in the first of the browser's languages that it has, or in English. The Language button in Options changes it at any moment, also during a level or a scene, and the choice is saved. The name The Tallow King is the same in all of them.
+
+To add a language, copy `js/texts/en.js`, translate it, load it in `index.html` and add its code to `LANGUAGES` in `js/i18n.js`, with a `language` text that names it in itself. Texts keep their `{names}`, which the game fills in. The words in `index.html` are the English ones, shown only until the scripts run. Tests check that no language lacks a text, and that each line of the story fits its shot: at most 85 characters, and time enough to read it.
 
 ## Branches (GitFlow)
 
@@ -78,7 +86,7 @@ Short synthesized effects signal shooting, reloading, hits, level completion, vi
 
 The story is told in short scenes of drawn pictures, with one line of text each: the opening, from the title screen; one before levels 4, 9 and 12; and the ending, after the king falls. They go on by themselves. A click, a tap, Space, Enter or the right arrow shows the next picture, and Skip or Escape ends the scene. Restart and retries do not repeat them, and opening the options makes a scene wait.
 
-`CUTSCENES` in `js/cutscenes.js` has the text, duration, camera, sounds and drawing of every shot. A scene named `before` plus the id of a level plays before that level. Scenes are drawn at twice the size of the game's pixels, 400x210 at a time between two black bars. Oswin has a drawing of his own in every shot he is in; those and the other sprites made only for the scenes are in `scripts/art/story.js`. Their pictures are drawn in `scripts/art/cutscenes.js` and written to `images/cutscenes/` by `node scripts/build-backgrounds.js`. The text is page text over the canvas, so it stays sharp on phones and screen readers can read it.
+`CUTSCENES` in `js/cutscenes.js` has the duration, camera, sounds and drawing of every shot; the lines are in `js/texts/`. A scene named `before` plus the id of a level plays before that level. Scenes are drawn at twice the size of the game's pixels, 400x210 at a time between two black bars. Oswin has a drawing of his own in every shot he is in; those and the other sprites made only for the scenes are in `scripts/art/story.js`. Their pictures are drawn in `scripts/art/cutscenes.js` and written to `images/cutscenes/` by `node scripts/build-backgrounds.js`. The text is page text over the canvas, so it stays sharp on phones and screen readers can read it.
 
 ## Rules
 
@@ -170,7 +178,7 @@ A slow finger moves the archer less than a fast one (`DRAG_PACE`), so fine aim a
 
 Drag sensitivity cycles through Normal (1x), Fast (1.5x), and Slow (0.65x) using the Drag button. It affects touch/pen relative movement and preserves mouse/keyboard behavior. The chosen preset is saved in browser storage; invalid preferences fall back to Normal. Changing sensitivity ends the current movement gesture; touch the canvas again to continue dragging.
 
-The Options menu groups sound, control side and drag sensitivity to reduce toolbar height on mobile. Opening it during play pauses the game. Closing it leaves the game paused; Resume closes the menu and continues. Escape closes the menu with keyboard focus restored to Options. The native details/summary control supports keyboard interaction.
+The Options menu groups language, sound, control side and drag sensitivity to reduce toolbar height on mobile. Opening it during play pauses the game. Closing it leaves the game paused; Resume closes the menu and continues. Escape closes the menu with keyboard focus restored to Options. The native details/summary control supports keyboard interaction.
 
 Native full screen requests landscape orientation through Screen Orientation API and releases the lock when leaving fullscreen. Browsers that do not support orientation locking keep fullscreen usable and display the portrait rotation hint; rotate the device manually there. The game retains its 800x600 simulation and 4:3 picture.
 

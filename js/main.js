@@ -13,10 +13,7 @@ function loop(timestamp) {
 }
 
 adaptToMissingFullscreen();
-updateFullscreen();
-updateHandPreference();
-updateSensitivity();
-updateInfo();
+updateLanguage();
 loadBackgrounds();
 loadShotPictures();
 preloadSprites().then(() => setState('idle')).catch(() => setState('error'));

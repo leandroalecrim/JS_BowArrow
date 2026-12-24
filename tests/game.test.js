@@ -14,7 +14,7 @@ const scripts = [...page.matchAll(/<script src="([^"]+)"/g)].map(([, src]) => {
   const filename = path.join(__dirname, '..', src);
   return new vm.Script(fs.readFileSync(filename, 'utf8'), { filename });
 });
-async function game({ blockedStorage = false, failImage = false, failScenes = false, savedCheckpoint = null, savedDragPreset = null, saved = {} } = {}) {
+async function game({ blockedStorage = false, failImage = false, failScenes = false, savedCheckpoint = null, savedDragPreset = null, saved = {}, languages = null } = {}) {
   const elements = {};
   const store = new Map(Object.entries(saved));
   if (savedDragPreset !== null) store.set('bowArrow.dragPreset', savedDragPreset);
@@ -23,9 +23,15 @@ async function game({ blockedStorage = false, failImage = false, failScenes = fa
   function element(id) {
     return elements[id] ||= { textContent: '', handlers: {}, addEventListener(type, fn) { this.handlers[type] = fn; }, setAttribute(name, value) { this[name] = value; }, getContext() { return context; }, focus() {}, setPointerCapture() {}, getBoundingClientRect() { return { top: 100, height: 300 }; } };
   }
+  // The elements with fixed words, as the page has them.
+  const fixed = [...page.matchAll(/<(\w+)([^>]*\sdata-(?:text|title|label)=[^>]*)>([^<]*)/g)].map(([, tag, attributes, textContent]) => ({
+    tag, textContent, ...Object.fromEntries([...attributes.matchAll(/([\w-]+)="([^"]*)"/g)].map(([, name, value]) => [name, value])),
+    dataset: Object.fromEntries([...attributes.matchAll(/data-(text|title|label)="([^"]*)"/g)].map(([, name, value]) => [name, value])),
+    setAttribute(name, value) { this[name] = value; },
+  }));
   const sandbox = {
-    document: { querySelector: () => element('game-area'), getElementById: element, handlers: {}, addEventListener(type, fn) { this.handlers[type] = fn; } },
-    window: { requestAnimationFrame() {}, addEventListener() {} },
+    document: { querySelectorAll: selector => fixed.filter(({ dataset }) => selector.slice(6, -1) in dataset), querySelector: () => element('game-area'), getElementById: element, handlers: {}, addEventListener(type, fn) { this.handlers[type] = fn; } },
+    window: { requestAnimationFrame() {}, addEventListener() {}, navigator: languages && { languages, language: languages[0] } },
     localStorage: { getItem(key) { if (blockedStorage) throw Error('blocked'); return store.get(key) ?? null; }, removeItem(key) { if (blockedStorage) throw Error('blocked'); store.delete(key); }, setItem(key, value) { if (blockedStorage) throw Error('blocked'); store.set(key, value); } },
     Image: class { set src(value) { this.path = value; queueMicrotask(() => failImage || (failScenes && value.includes('backgrounds/')) ? this.onerror() : this.onload()); } },
   };
@@ -33,7 +39,7 @@ async function game({ blockedStorage = false, failImage = false, failScenes = fa
   const run = code => vm.runInContext(code, sandbox);
   for (const script of scripts) script.runInContext(sandbox);
   await new Promise(resolve => setImmediate(resolve));
-  return { run, elements, store };
+  return { run, elements, store, fixed };
 }
 // Skips the scene on screen, if there is one.
 const SKIP = 'if (state === "cutscene") endCutscene();';
@@ -175,7 +181,7 @@ test('menu covers the canvas only while the game is not being played', async () 
   assert.equal(g.run('state'), 'playing');
   g.run('targets=[]; checkGameOver()');
   assert.ok(g.elements.overlayText.textContent.includes('Hitting a villager costs'));
-  g.run("nextLevel(); loseGame('Time ran out.')");
+  g.run("nextLevel(); loseGame('time')");
   assert.equal(g.elements.overlayText.textContent, 'Time ran out.');
 });
 test('HUD shows the level, its numbers and warns about low arrows and time', async () => {
@@ -913,7 +919,7 @@ test('screen wake lock is requested only during fullscreen play and releases on 
 });
 test('pending wake request is released if play ends before acquisition; denied API is harmless', async () => {
   const g=await game();
-  g.run("window.navigator={wakeLock:{request:()=>new Promise(resolve=>window.resolveWake=resolve)}}; start(); immersive=true; window.pendingWake=syncScreenWakeLock(); setState('lost'); window.resolveWake({release:async()=>{window.wakeReleased=true},addEventListener(){}})");
+  g.run("window.navigator={wakeLock:{request:()=>new Promise(resolve=>window.resolveWake=resolve)}}; start(); immersive=true; window.pendingWake=syncScreenWakeLock(); defeatReason='time'; setState('lost'); window.resolveWake({release:async()=>{window.wakeReleased=true},addEventListener(){}})");
   await g.run('window.pendingWake');
   assert.equal(g.run('screenWakeLock'),null);
   assert.equal(g.run('window.wakeReleased'),true);
@@ -924,15 +930,15 @@ test('pending wake request is released if play ends before acquisition; denied A
   assert.equal(g.elements.wakeStatus.textContent,'Screen awake: unavailable');
 });
 test('defeat reports timer, ammunition and unprotected enemy contact', async () => {
-  for(const [setup,reason] of [
-    ['remainingTime=0; checkGameOver()','Time ran out.'],
-    ['arrowsLeft=0; arrows=[]; checkGameOver()','No arrows left.'],
-    ['receivePlayerHit()','An enemy hit you with no crow feathers left.']
+  for(const [setup,reason,message] of [
+    ['remainingTime=0; checkGameOver()','time','Time ran out.'],
+    ['arrowsLeft=0; arrows=[]; checkGameOver()','arrows','No arrows left.'],
+    ['receivePlayerHit()','hit','An enemy hit you with no crow feathers left.']
   ]) {
     const g=await game();
     g.run('start(); '+setup);
     assert.equal(g.run('defeatReason'),reason);
-    assert.ok(g.elements.bowStatus.textContent.includes(reason));
+    assert.ok(g.elements.bowStatus.textContent.includes(message));
     assert.ok(g.elements.bowStatus.textContent.includes('Restart'));
     g.run('start()');
     assert.equal(g.run('defeatReason'),'');
@@ -945,13 +951,13 @@ test('the opening plays from the title, one picture at a time, and ends in level
   assert.equal(g.run('state'), 'cutscene');
   assert.equal(g.elements.cutscene.hidden, false);
   assert.equal(g.elements.overlay.hidden, true);
-  assert.equal(g.elements.cutsceneText.textContent, g.run('CUTSCENES.opening[0].text'));
+  assert.equal(g.elements.cutsceneText.textContent, g.run('TEXTS.en.scenes.opening[0]'));
   // A double click shows the second picture, not the third.
   g.run('update(1)');
   g.elements.cutscene.handlers.click();
   g.elements.cutscene.handlers.click();
   assert.equal(g.run('cutscene.shot'), 1);
-  assert.equal(g.elements.cutsceneText.textContent, g.run('CUTSCENES.opening[1].text'));
+  assert.equal(g.elements.cutsceneText.textContent, g.run('TEXTS.en.scenes.opening[1]'));
   // Left alone, it goes on by itself.
   g.run('for (let i = 0; i < 120 * 60 && state === "cutscene"; i++) update(1 / 120)');
   assert.ok(shots > 1);
@@ -1000,7 +1006,7 @@ test('the scene before level 4 plays on arrival and on Continue, not after a def
   assert.equal(g.run('cutscene.name'), 'before4');
   g.run('endCutscene()');
   assert.equal(g.run('currLevel.id'), 4);
-  g.run("loseGame('Time ran out.')");
+  g.run("loseGame('time')");
   g.elements.continueButton.handlers.click();
   assert.equal(g.run('state'), 'playing');
   const reloaded = await game({ savedCheckpoint: saved });
@@ -1024,9 +1030,15 @@ test('every scene draws valid frames, has its picture and sounds, and time to re
     assert.ok(encodeIndexedPng(picture).equals(fs.readFileSync(path.join(__dirname, '../images/cutscenes', name + '.png'))), name + ' is out of date');
   }
   const audio = fs.readFileSync(path.join(__dirname, '../js/audio.js'), 'utf8');
-  for (const { text, seconds, pan, sounds } of Object.values(scenes).flat()) {
-    assert.ok(text.length <= 85 && seconds >= 2 + text.length / 18, text);
-    assert.ok(pan.every(x => x >= 0 && x <= 40), text);
+  for (const texts of Object.values(JSON.parse(g.run('JSON.stringify(TEXTS)')))) {
+    assert.deepEqual(Object.keys(texts.scenes), Object.keys(scenes), texts.tag);
+    for (const [name, shots] of Object.entries(scenes)) {
+      assert.equal(texts.scenes[name].length, shots.length, texts.tag + ' ' + name);
+      texts.scenes[name].forEach((text, i) => assert.ok(text && text.length <= 85 && shots[i].seconds >= 2 + text.length / 18, text));
+    }
+  }
+  for (const { picture, seconds, pan, sounds } of Object.values(scenes).flat()) {
+    assert.ok(pan.every(x => x >= 0 && x <= 40), picture);
     for (const [at, sound] of sounds) assert.ok(at > 0 && at < seconds && audio.includes(sound + ': [['), sound);
   }
   g.run('for (const shots of Object.values(CUTSCENES)) for (const shot of shots) for (let i = 0; i <= 240; i++) drawShot(shot, shot.seconds * i / 240, 1)');
@@ -1035,6 +1047,65 @@ test('every scene draws valid frames, has its picture and sounds, and time to re
     assert.ok(Number.isInteger(frame) && frame >= 0 && frame < SPRITES[name].frames, name + ' ' + frame);
     assert.ok(alpha >= 0 && alpha <= 1 && Number.isFinite(x) && Number.isFinite(y), name + ' ' + alpha);
   }
+});
+test('every language has every text, with the same values to fill in', async () => {
+  const g = await game();
+  const all = JSON.parse(g.run('JSON.stringify(TEXTS)'));
+  assert.deepEqual(Object.keys(all), JSON.parse(g.run('JSON.stringify(LANGUAGES)')));
+  const holes = text => [...text.matchAll(/\{\w+\}/g)].map(String).sort();
+  const { LEVELS } = readConfig();
+  for (const { tag, ui, levels } of Object.values(all)) {
+    assert.deepEqual(Object.keys(ui), Object.keys(all.en.ui), tag);
+    for (const [key, text] of Object.entries(ui)) assert.ok(text && String(holes(text)) === String(holes(all.en.ui[key])), tag + ' ' + key);
+    assert.deepEqual(Object.keys(levels), Array.from(LEVELS, level => String(level.id)), tag);
+    assert.ok(Object.values(levels).every(({ name, goal }) => name && goal), tag);
+  }
+  // Every key the code and the page ask for exists.
+  const code = ['hud', 'ui', 'screen'].map(name => fs.readFileSync(path.join(__dirname, '../js', name + '.js'), 'utf8')).join('');
+  const asked = [...code.matchAll(/\btr\(([^)]*)\)/g)].flatMap(([, inside]) => [...inside.matchAll(/'(\w+)'(?! \+)/g)].map(match => match[1]));
+  assert.ok(asked.length > 30);
+  for (const key of asked) assert.ok(key in all.en.ui, key);
+  for (const { name } of JSON.parse(g.run('JSON.stringify(DRAG_PRESETS)'))) assert.ok(name in all.en.ui, name);
+  // The page itself is written in English, for before the scripts run.
+  const { fixed } = await game({ languages: ['en'] });
+  const source = [...page.matchAll(/data-text="(\w+)"[^>]*>([^<]*)/g)];
+  assert.ok(fixed.length > 20 && source.length > 15);
+  for (const [, key, text] of source) assert.equal(text, all.en.ui[key], key);
+  for (const [, key, text] of page.matchAll(/data-title="(\w+)" title="([^"]*)"/g)) assert.equal(text, all.en.ui[key], key);
+});
+test('the game opens in the language of the browser, or in English', async () => {
+  for (const [languages, expected] of [[['pt-BR', 'en'], 'pt'], [['es-419'], 'es'], [['fr-FR', 'pt-PT'], 'pt'], [['de'], 'en'], [['EN-us', 'es'], 'en'], [null, 'en']]) {
+    const g = await game({ languages });
+    assert.equal(g.run('language'), expected, String(languages));
+  }
+  const g = await game({ languages: ['pt-BR'] });
+  assert.equal(g.elements.startButton.textContent, 'Começar');
+  assert.equal(g.fixed.find(({ dataset }) => dataset.text === 'help').textContent, 'Como jogar');
+  assert.equal(g.fixed.find(({ dataset }) => dataset.title === 'pauseTitle').title, 'Pausar (P)');
+  assert.equal(g.elements.overlayTitle.textContent, 'The Tallow King');
+});
+test('the language can be changed at any moment, changes every text on screen and is remembered', async () => {
+  const g = await game({ languages: ['pt-BR'] });
+  const change = () => g.elements.languageButton.handlers.click();
+  g.elements.startButton.handlers.click();
+  assert.equal(g.elements.cutsceneText.textContent, g.run('TEXTS.pt.scenes.opening[0]'));
+  change();
+  assert.equal(g.elements.cutsceneText.textContent, g.run('TEXTS.es.scenes.opening[0]'));
+  assert.equal(g.store.get('tallowKing.language'), 'es');
+  g.run('endCutscene(); pauseOrResume()');
+  assert.deepEqual([g.elements.overlayTitle.textContent, g.elements.levelName.textContent, g.elements.startButton.textContent], ['Pausa', 'La vigilia', 'Reiniciar']);
+  change();
+  assert.deepEqual([g.elements.overlayTitle.textContent, g.elements.levelName.textContent, g.elements.languageButton.textContent], ['Paused', 'The Vigil', 'Language: English']);
+  assert.equal(g.run('state'), 'paused');
+  change();
+  g.run('pauseOrResume(); receivePlayerHit()');
+  assert.equal(g.elements.overlayText.textContent, g.run('TEXTS.pt.ui.lost_hit'));
+  const saved = { 'tallowKing.language': 'es' };
+  assert.equal((await game({ languages: ['pt-BR'], saved })).run('language'), 'es');
+  assert.equal((await game({ languages: ['pt-BR'], saved: { 'tallowKing.language': 'xx' } })).run('language'), 'pt');
+  const blocked = await game({ blockedStorage: true });
+  blocked.elements.languageButton.handlers.click();
+  assert.equal(blocked.run('language'), 'pt');
 });
 test('page has no duplicate element ids', () => {
   const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
@@ -1067,7 +1138,7 @@ test('every target type draws valid frames alive and through its whole hit anima
 });
 test('page loads every script and every level has a complete target type', async () => {
   const root = path.join(__dirname, '..');
-  const files = ['js', 'js/stages', 'js/targets'].flatMap(dir => fs.readdirSync(path.join(root, dir)).filter(name => name.endsWith('.js')).map(name => dir + '/' + name));
+  const files = ['js', 'js/stages', 'js/targets', 'js/texts'].flatMap(dir => fs.readdirSync(path.join(root, dir)).filter(name => name.endsWith('.js')).map(name => dir + '/' + name));
   const loaded = [...page.matchAll(/<script src="([^"]+)"/g)].map(match => match[1]);
   assert.deepEqual([...loaded].sort(), files.sort());
   assert.equal(loaded[loaded.length - 1], 'js/main.js');

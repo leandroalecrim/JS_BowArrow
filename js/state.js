@@ -2,6 +2,7 @@
 // state: loading, error, idle, ready, playing, paused, countdown, transition, cutscene, lost or won.
 let state = 'loading';
 let resumeCountdown = 0;
+// Why the last level was lost: time, arrows or hit. Empty before a defeat.
 let defeatReason = '';
 // The scene on screen (js/cutscenes.js): its name, shot, seconds of that shot and what comes after it.
 let cutscene = null;

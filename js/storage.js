@@ -6,6 +6,7 @@ const HIGH_SCORE_KEY = 'tallowKing.highScore';
 const SOUND_KEY = 'bowArrow.sound';
 const LEFT_HANDED_KEY = 'bowArrow.leftHanded';
 const DRAG_PRESET_KEY = 'bowArrow.dragPreset';
+const LANGUAGE_KEY = 'tallowKing.language';
 
 function readStored(key) {
   try { return localStorage.getItem(key); } catch { return null; }

@@ -8,10 +8,10 @@ const TARGET_ICONS = { drowned: 'candle', statue: 'statue_awake', crown: 'crown_
 let hudLevel = null;
 
 function bowStatusText() {
-  if (state === 'lost') return defeatReason + (checkpoint ? ' Use Continue to retry.' : ' Use Restart to try again.');
-  if (protectionTime > 0) return 'Crow feather absorbed the hit!';
-  if (feedbackTime > 0 && feedbackAction === 'reload') return 'Bow reloaded!';
-  return bow.empty ? 'Bow: click or press Space to reload' : '';
+  if (state === 'lost') return tr('lost_' + defeatReason) + ' ' + tr(checkpoint ? 'retryHint' : 'restartHint');
+  if (protectionTime > 0) return tr('featherUsed');
+  if (feedbackTime > 0 && feedbackAction === 'reload') return tr('reloaded');
+  return bow.empty ? tr('reloadHint') : '';
 }
 // The simulation calls this up to 120 times a second: touch the page only when something changed.
 function setText(element, value) {
@@ -31,9 +31,9 @@ function setFlag(element, name, on) {
   element.setAttribute('data-' + name, value);
 }
 function showLevelInHud() {
+  setText(ui.levelName, levelText(currLevel).name);
   if (hudLevel === currLevel) return;
   hudLevel = currLevel;
-  ui.levelName.textContent = currLevel.description.split(' — ')[0];
   ui.hud.style?.setProperty('--scene', currLevel.background);
   const name = TARGET_ICONS[currLevel.targetType] ?? currLevel.targetType;
   const { w, h, frames } = SPRITES[name];

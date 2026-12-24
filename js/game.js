@@ -38,7 +38,6 @@ function continueCheckpoint() {
   // Who lost has just seen the scene.
   if (retry) startLevel(checkpoint.levelIndex);
   else enterLevel(checkpoint.levelIndex);
-  ui.startButton.textContent = 'Restart';
   focusGame();
 }
 function updateHighScore() {
@@ -88,7 +87,6 @@ function start() {
   arrowsLeft = 0;
   magicFeathers = 0;
   startLevel(0);
-  ui.startButton.textContent = 'Restart';
   focusGame();
 }
 function nextLevel() {
@@ -128,7 +126,7 @@ function checkGameOver() {
   // Hits count immediately: the last hit at the deadline wins, even during its pop animation.
   if (targets.every(t => t.hit || t.friendly)) return finishLevel();
   if (remainingTime <= 0 || (arrowsLeft <= 0 && arrows.length === 0)) {
-    loseGame(remainingTime <= 0 ? 'Time ran out.' : 'No arrows left.');
+    loseGame(remainingTime <= 0 ? 'time' : 'arrows');
   }
 }
 function loseGame(reason) {
@@ -191,7 +189,7 @@ function receivePlayerHit() {
     updateInfo();
     return true;
   }
-  loseGame('An enemy hit you with no crow feathers left.');
+  loseGame('hit');
   return true;
 }
 

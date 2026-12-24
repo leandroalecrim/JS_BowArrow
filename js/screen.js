@@ -4,6 +4,13 @@ let immersive = false;
 let landscapeLocked = false;
 let screenWakeLock = null;
 let wakeRequestPending = false;
+// active, inactive or unavailable
+let wakeState = 'inactive';
+
+function updateWakeStatus(next = wakeState) {
+  wakeState = next;
+  ui.wakeStatus.textContent = tr('awake_' + wakeState);
+}
 
 function needsScreenAwake() {
   return immersive && !document.hidden && ['playing', 'countdown', 'cutscene'].includes(state);
@@ -12,12 +19,12 @@ async function syncScreenWakeLock() {
   if (!needsScreenAwake()) {
     const previous = screenWakeLock;
     screenWakeLock = null;
-    ui.wakeStatus.textContent = 'Screen awake: inactive';
+    updateWakeStatus('inactive');
     if (previous) { try { await previous.release(); } catch { /* Optional API. */ } }
     return;
   }
   const api = window.navigator?.wakeLock;
-  if (!api?.request) { ui.wakeStatus.textContent = 'Screen awake: unavailable'; return; }
+  if (!api?.request) { updateWakeStatus('unavailable'); return; }
   if (screenWakeLock || wakeRequestPending) return;
   wakeRequestPending = true;
   try {
@@ -27,18 +34,18 @@ async function syncScreenWakeLock() {
       return;
     }
     screenWakeLock = lock;
-    ui.wakeStatus.textContent = 'Screen awake: active';
+    updateWakeStatus('active');
     lock.addEventListener('release', () => {
       if (screenWakeLock !== lock) return;
       screenWakeLock = null;
-      ui.wakeStatus.textContent = 'Screen awake: inactive';
+      updateWakeStatus('inactive');
     });
-  } catch { ui.wakeStatus.textContent = 'Screen awake: unavailable'; }
+  } catch { updateWakeStatus('unavailable'); }
   finally { wakeRequestPending = false; }
 }
 function updateFullscreen() {
   document.documentElement?.classList.toggle('immersive', immersive);
-  ui.fullscreenButton.textContent = immersive ? 'Exit Full Screen' : 'Full Screen';
+  ui.fullscreenButton.textContent = tr(immersive ? 'exitFullscreen' : 'fullscreen');
   ui.fullscreenButton.setAttribute('aria-pressed', String(immersive));
   syncScreenWakeLock();
 }
