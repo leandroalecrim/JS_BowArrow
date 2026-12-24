@@ -71,7 +71,7 @@ The game preloads sprites and uses a fixed simulation step for consistent moveme
 
 ## Sprites
 
-All sprites are drawn in `scripts/art/drawings.js` in the style of the original Windows 3.x game: its 16 flat colors, black outlines and checkerboards for skin, cloth and fur. Shapes, proportions and poses follow the original's screens, and most sprites have the size they had there; the target is about twice as large, and the vultures are somewhat smaller, with colors and shape taken from a [playthrough of the original](https://www.youtube.com/watch?v=dcv-XKmUPjo). They are new drawings, not copies of the original's images. What is modern is the motion: 12 to 24 frames per animation, including the archer taking an arrow from the quiver, nocking and drawing it. `SPRITES` in `js/config.js` lists each sprite's size, number of frames and speed. The game loads `images/<name>.png`, a strip with every frame side by side. The canvas is enlarged by whole numbers on dense and full-screen displays, so the pixels stay crisp and even. Names ending in `_pop` play once after a hit.
+All sprites are drawn in `scripts/art/drawings.js` in the style of the original Windows 3.x game: its 16 flat colors, black outlines and checkerboards for skin, cloth and fur. Shapes, proportions and poses follow the original's screens, and most sprites have the size they had there; the vultures are somewhat smaller, with colors and shape taken from a [playthrough of the original](https://www.youtube.com/watch?v=dcv-XKmUPjo). They are new drawings, not copies of the original's images. What is modern is the motion: 12 to 24 frames per animation, including the archer taking an arrow from the quiver, nocking and drawing it. `SPRITES` in `js/config.js` lists each sprite's size, number of frames and speed. The game loads `images/<name>.png`, a strip with every frame side by side. The canvas is enlarged by whole numbers on dense and full-screen displays, so the pixels stay crisp and even. Names ending in `_pop` play once after a hit.
 
 After changing a drawing or `SPRITES`, run:
 
@@ -111,10 +111,9 @@ Completing a non-final level automatically saves the next level, score, unused a
 
 ## Level 5: Bulls Eye
 
-The fifth stage is an accuracy challenge inspired by the original requirement to score a bullseye: https://en.everybodywiki.com/Bow_and_Arrow_(pc_game). One 80-pixel target moves vertically at 70 pixels per second and reverses at the boundaries. Its concentric rings are drawn in an 80x80 sprite; the gold center has an 8-pixel radius. Aim a horizontal arrow through the gold center: aim is evaluated when the arrow tip reaches the gold center's column, so the front rim cannot block a correctly aligned shot. Outer-ring hits consume the fired arrow, briefly flash the rim and give no rewards. A bullseye completes the stage with normal hit and completion rewards.
+The first accuracy test. As in the original, it is the same test as stage 10, described there: same target, speed, rings and rules. Only the start differs: here the target begins near the top, moving up, as in the [full playthrough](https://www.youtube.com/watch?v=dcv-XKmUPjo) (3:56).
 
-The stage allows 75 seconds and supplies 20 arrows in addition to carried stock. No enemies attack here; feathers are preserved. Clearing level 4 saves a checkpoint for level 5. Continue restores that checkpoint after failure. Completing level 5 saves a checkpoint and unlocks level 6. Movement, sizes and timer are adaptation choices, not visually verified original values.
-The stage-5 target is tilted toward the archer on the left. Its 80x80 sprite contains an elliptical disk seen at an angle, with its rim on the right; collision ignores the transparent side margins. The gold scoring tolerance is the visible 8 pixels vertically.
+The stage allows 90 seconds and supplies 20 arrows in addition to carried stock. No enemies attack here; feathers are preserved. Clearing level 4 saves a checkpoint for level 5. Continue restores that checkpoint after failure. Completing level 5 saves a checkpoint and unlocks level 6.
 
 ## Level 6: FIREBALLS
 
@@ -150,11 +149,11 @@ Adaptation choices: seven trees instead of five, because this screen is taller (
 
 The second accuracy test. One small target slides up and down near the right edge, leaves the screen at both ends and comes back. The black, red and blue rings give 10, 20 and 30 points, keep the arrow stuck in the target and do not return it. The white center gives 200 points and ends the stage. Nothing attacks here. Stage 10 is currently the last implemented stage, so completing it wins and clears the checkpoint.
 
-Seen or measured on the original, from the [full playthrough](https://www.youtube.com/watch?v=dcv-XKmUPjo) (9:11 to 10:22): the plain green background, the target's size, colors and distance from the right edge, its constant speed of about 54 pixels per second, the turn only after leaving the screen, the start low on the screen moving down, the arrows that stay stuck and move with the target, the points of each ring (100, 200, 300 and 2000, in a game where a balloon gives 100; here everything is ten times smaller) and the center ending the stage. The original's stage 5 is the same test, with the same target and speed; stage 5 here is still an earlier, easier adaptation.
+Seen or measured on the original, from the [full playthrough](https://www.youtube.com/watch?v=dcv-XKmUPjo) (9:11 to 10:22): the plain green background, the target's size, colors and distance from the right edge, its constant speed of about 54 pixels per second, the turn only after leaving the screen, the start low on the screen moving down, the arrows that stay stuck and move with the target, the points of each ring (100, 200, 300 and 2000, in a game where a balloon gives 100; here everything is ten times smaller) and the center ending the stage. The original's stage 5 is the same test, with the same target and speed.
 
 Adaptation choices: the center accepts a shaft up to 3 pixels away, a little more than its drawing; the target quivers when struck; arrows are not returned by the outer rings, which the video does not make clear; the 20 arrows and the 90-second limit. This screen is taller than the original's, so each crossing takes longer.
 
-The sprite images/target_small.png is 20x40.
+The sprite images/target.png is 20x40.
 
 ## Mobile and full screen
 

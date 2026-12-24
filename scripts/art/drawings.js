@@ -256,14 +256,8 @@ function whirlArt(t) {
 function whirlPopArt(t) {
   return whirlBlades(-50 * t, { away: 2 + 6 * t, size: 0.8 - 0.5 * t });
 }
-// Twice the original's size, so its center stays large enough to aim at.
-function targetArt(lit) {
-  const ring = (rx, ry, fill) => ellipse(35, 40, rx, ry, fill);
-  return ellipse(44, 40, 13.5, 39.3, silver, black) + rect(35, 1, 9, 78, silver) + line([[35, 0.7], [44, 0.7]], black) + line([[35, 79.3], [44, 79.3]], black) +
-    ring(13, 39.7, lit ? gray : black) + ring(8.5, 26, lit ? white : red) + ring(5.7, 16, lit ? cyan : blue) + ring(3.2, 8, yellow);
-}
 // The original's target at its own size: a side view with a white center. swing turns the face a little.
-function targetSmallArt(swing) {
+function targetArt(swing) {
   const x = 7 + 1.4 * swing;
   const turn = 1 + 0.22 * swing;
   const ring = (rx, ry, fill) => ellipse(x, 20, rx * turn, ry, fill);
@@ -356,7 +350,6 @@ const DRAWINGS = {
   flame: flameArt,
   arrow_fire: arrowFireArt,
   dove: doveArt,
-  target: (t, frame) => targetArt(frame === 1),
-  target_small: (t, frame, frames) => targetSmallArt(Math.cos(t * TAU * 3) * (1 - frame / (frames - 1)) ** 1.5),
+  target: (t, frame, frames) => targetArt(Math.cos(t * TAU * 3) * (1 - frame / (frames - 1)) ** 1.5),
 };
 module.exports = { DRAWINGS, PALETTE, MIXES };

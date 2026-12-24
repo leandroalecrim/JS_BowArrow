@@ -31,8 +31,8 @@ const LEVELS = [
     targetType: 'slime', targets: 12, arrow: 20, time: 90, speed: 55, background: '#314b32',
   },
   {
-    id: 5, description: 'Bulls Eye — hit the gold center', goal: 'Aim through the gold center of the moving target.',
-    targetType: 'bullseye', targets: 1, arrow: 20, time: 75, speed: 70,
+    id: 5, description: 'Bulls Eye — hit the white center', goal: 'You need a bull\'s eye to continue: hit the white center of the moving target.',
+    targetType: 'bullseye', targets: 1, arrow: 20, time: 90, speed: 54, start: { y: 55, direction: -1 },
   },
   {
     id: 6, description: 'FIREBALLS — shoot or dodge the lava rocks', goal: 'Shoot or dodge the fireballs. Feathers protect against contact.',
@@ -52,7 +52,7 @@ const LEVELS = [
   },
   {
     id: 10, description: 'Bulls Eye — test your skill again', goal: 'You need a bull\'s eye to continue. The outer rings only give points.',
-    targetType: 'smallBullseye', targets: 1, arrow: 20, time: 90, speed: 54,
+    targetType: 'bullseye', targets: 1, arrow: 20, time: 90, speed: 54, start: { y: 390, direction: 1 },
   },
 ];
 
@@ -85,9 +85,8 @@ const SPRITES = {
   flame: { w: 22, h: 28, frames: 16, fps: 20 },
   arrow_fire: { w: 50, h: 13, frames: 12, fps: 24 },
   dove: { w: 28, h: 26, frames: 20, fps: 30 },
-  target: { w: 80, h: 80, frames: 2 },
   // Quivers when an arrow strikes; the last frame is the target at rest.
-  target_small: { w: 20, h: 40, frames: 16 },
+  target: { w: 20, h: 40, frames: 16 },
 };
 
 // Seconds to take an arrow and draw it, and for the string to settle after a shot.
