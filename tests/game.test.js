@@ -791,7 +791,8 @@ test('shot feedback expires and feather damage is announced', async () => {
   assert.equal(g.elements.bowStatus.textContent,'');
   g.run('shootOrReload()');
   assert.equal(g.elements.shootButton['data-feedback'],'shoot');
-  assert.ok(g.elements.bowStatus.textContent.includes('reload'));
+  assert.equal(g.elements.bowStatus.textContent,'');
+  assert.equal(g.elements.shootButton.textContent,'Reload');
   g.run('update(0.3)');
   assert.equal(g.elements.shootButton['data-feedback'],'');
   g.run('magicFeathers=1; receivePlayerHit()');

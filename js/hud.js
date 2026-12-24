@@ -11,7 +11,7 @@ function bowStatusText() {
   if (state === 'lost') return defeatReason + (checkpoint ? ' Use Continue to retry.' : ' Use Restart to try again.');
   if (protectionTime > 0) return 'Crow feather absorbed the hit!';
   if (feedbackTime > 0 && feedbackAction === 'reload') return 'Bow reloaded!';
-  return bow.empty ? 'Bow: click or press Space to reload' : '';
+  return '';
 }
 // The simulation calls this up to 120 times a second: touch the page only when something changed.
 function setText(element, value) {
