@@ -2,11 +2,45 @@
 
 JavaScript canvas game inspired by Bow and Arrow for Windows 95.
 
-Play: https://tjsp-lalecrim.github.io/JS_BowArrow/
+Play: https://leandroalecrim.github.io/JS_BowArrow/
 
 ## Run locally
 
 Open `index.html` in a modern browser. No dependencies or build step are required.
+
+## Project structure
+
+The game uses plain scripts, loaded in order by `index.html`, so it still opens by double-clicking the page. Scripts share one global scope: a script may use names from a later one inside functions, but not while loading.
+
+| File | Responsibility |
+| --- | --- |
+| `js/config.js` | Levels, sprite names and balance values |
+| `js/storage.js` | Saved progress and preferences |
+| `js/state.js` | All shared mutable game state |
+| `js/collision.js` | Geometry helpers |
+| `js/targets/` | One definition per target type: creation, movement, collision and drawing |
+| `js/messenger.js` | The white dove mission |
+| `js/audio.js` | Sound effects |
+| `js/ui.js` | HUD, buttons and status text |
+| `js/render.js` | Canvas drawing and sprite loading |
+| `js/screen.js` | Full screen, orientation and wake lock |
+| `js/game.js` | Rules, level flow, scoring and the simulation step |
+| `js/input.js` | Mouse, touch, keyboard and button events |
+| `js/main.js` | Startup and animation loop |
+
+To add a level, append an entry to `LEVELS` in `js/config.js`. If it needs a new kind of target, add a file under `js/targets/` (the contract is described in `js/targets/common.js`), load it in `index.html` before `js/messenger.js`, and list new sprites in `SPRITE_NAMES`.
+
+## Branches (GitFlow)
+
+| Branch | Starts from | Merges into | Purpose |
+| --- | --- | --- | --- |
+| `main` | | | Published version; each release is tagged, such as `v1.0.0` |
+| `develop` | `main` | | Integration of the next version |
+| `feature/<name>` | `develop` | `develop` | New levels, improvements and refactoring |
+| `release/<version>` | `develop` | `main` and `develop` | Final checks before publishing |
+| `hotfix/<version>` | `main` | `main` and `develop` | Urgent fixes to the published version |
+
+Merge with `--no-ff` so each feature, release and hotfix stays visible in the history. Run the tests before every merge.
 
 ## Controls
 
@@ -32,14 +66,13 @@ The game preloads sprites and uses a fixed simulation step for consistent moveme
 
 Sprites retain their original dimensions and exact transparency masks: bow frames 64x64, balloons 25x46, arrow 32x5. Refined colors improve contrast while preserving pixel art and animation alignment. Rendering uses native sprite sizes; arrow collision matches its visible 32x5 rectangle. Originals, generation prompts and a comparison image are preserved under `images/originals` and `images/source-art`.
 
-The third level adds a 32x32 bubble and two 18x18 butterfly wing frames. Their generated sources, exact prompts and visual preview are under `images/source-art` (see `bubble-prompts.md`). Yellow balloons use a canvas color filter on all existing balloon animation frames, preserving native dimensions, transparency and collision geometry. On Windows, run `./tests/sprites.test.ps1` to verify the 13 original sprites plus the dimensions and transparency of the three new assets.
+The third level adds a 32x32 bubble and two 18x18 butterfly wing frames. Their generated sources, exact prompts and visual preview are under `images/source-art` (see `bubble-prompts.md`). Yellow balloons use their own sprites (`images/baloon_yellow*.png`), recolored from the red balloon frames with the same dimensions, transparency and collision geometry. They do not rely on canvas filters, which Safari does not support by default. On Windows, run `./tests/sprites.test.ps1` to verify the 13 original sprites plus the dimensions and transparency of the three new assets.
 
 ## Verification
 
 With Node.js 16 or newer:
 
 ```sh
-node --check js/script.js
 node tests/game.test.js
 ```
 
