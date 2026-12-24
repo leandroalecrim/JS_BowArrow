@@ -162,6 +162,7 @@ canvas:focus-visible { outline: 2px solid var(--accent); }
 /* Short windows: the picture takes the height. */
 @media (max-height: 480px) and (orientation: landscape) {
     :root { --hud: 44px; }
+    .stats { gap: 6px; }
     .overlay { gap: 10px; }
 }
 /* Narrow windows have height to spare: the numbers get a row of their own. */
