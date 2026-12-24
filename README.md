@@ -44,7 +44,7 @@ To add a level, append an entry to `LEVELS` in `js/config.js`. If it needs a new
 | `release/<version>` | `develop` | `main` and `develop` | Final checks before publishing |
 | `hotfix/<version>` | `main` | `main` and `develop` | Urgent fixes to the published version |
 
-Merge with `--no-ff` so each feature, release and hotfix stays visible in the history. Run the tests before every merge.
+Merge with `--no-ff` so each feature, release and hotfix stays visible in the history. Run the tests before every merge. Each release lists its changes in `CHANGELOG.md`.
 
 ## Controls
 
@@ -98,7 +98,7 @@ Regression tests use simulated canvas, input, image loading, storage and animati
 
 The original help file describes carrying unused arrows forward, awarding arrows for targets, and granting protective magic feathers alongside target bonuses. The thresholds and quantities above are explicit adaptation choices. Timers remain part of this adaptation.
 
-Visual verification of stage 3 remains pending: the [original-game walkthrough](https://www.youtube.com/watch?v=dcv-XKmUPjo) could not be accessed because the organization network blocks video streaming. The current vertical-only movement has therefore been retained; it must not be described as visually verified against the original.
+Visual verification of stage 3 remains pending: it has not been compared with the [original-game walkthrough](https://www.youtube.com/watch?v=dcv-XKmUPjo) yet. The current vertical-only movement has therefore been retained; it must not be described as visually verified against the original.
 The Robin Hood inspired archer is drawn together with the bow, in three animations: drawing the string on reload, releasing it after a shot, and waiting with an empty bow.
 
 ## Level 4: SLIMED
