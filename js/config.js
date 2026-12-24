@@ -43,14 +43,35 @@ const LEVELS = [
   },
 ];
 
-const BOW_FRAMES = ['bow', 'bow_shoot_01', 'bow_shoot_02', 'bow_shoot_03', 'bow_shoot_04', 'bow_reload'];
-const POP_FRAMES = ['baloon', 'baloon_pop_01', 'baloon_pop_02', 'baloon_pop_03', 'baloon_pop_04', 'baloon_pop_05'];
-const YELLOW_POP_FRAMES = POP_FRAMES.map(name => name.replace('baloon', 'baloon_yellow'));
-const BUTTERFLY_FRAMES = ['butterfly_01', 'butterfly_02'];
-const SPRITE_NAMES = [
-  ...BOW_FRAMES, ...POP_FRAMES, ...YELLOW_POP_FRAMES, ...BUTTERFLY_FRAMES,
-  'bubble', 'arrow', 'archer', 'slime', 'target', 'fireball', 'vulture', 'dove',
-];
+// images/<name>.png holds the frames side by side. w and h are the size of a frame.
+// fps loops; sprites without it play once.
+const SPRITES = {
+  arrow: { w: 50, h: 5, frames: 1 },
+  archer_draw: { w: 132, h: 112, frames: 24 },
+  archer_release: { w: 132, h: 112, frames: 16 },
+  archer_empty: { w: 132, h: 112, frames: 16, fps: 12 },
+  balloon_red: { w: 25, h: 46, frames: 16, fps: 16 },
+  balloon_yellow: { w: 25, h: 46, frames: 16, fps: 16 },
+  balloon_red_pop: { w: 25, h: 46, frames: 16 },
+  balloon_yellow_pop: { w: 25, h: 46, frames: 16 },
+  bubble: { w: 32, h: 32, frames: 16, fps: 14 },
+  bubble_pop: { w: 32, h: 32, frames: 12 },
+  butterfly: { w: 19, h: 19, frames: 16, fps: 30 },
+  slime: { w: 40, h: 49, frames: 20, fps: 20 },
+  slime_pop: { w: 40, h: 49, frames: 16 },
+  fireball: { w: 50, h: 22, frames: 16, fps: 30 },
+  fireball_pop: { w: 50, h: 22, frames: 16 },
+  vulture: { w: 40, h: 28, frames: 20, fps: 26 },
+  vulture_pop: { w: 40, h: 28, frames: 16 },
+  dove: { w: 28, h: 26, frames: 20, fps: 30 },
+  target: { w: 80, h: 80, frames: 2 },
+};
+
+// Seconds to take an arrow and draw it, and for the string to settle after a shot.
+const BOW_DRAW_TIME = 0.5;
+const BOW_RELEASE_TIME = 0.3;
+// The archer's drawing around the 64x64 box that moves and gets hit.
+const ARCHER_OFFSET = { x: -24, y: -16 };
 
 const DRAG_PRESETS = [
   { label: 'Slow', multiplier: 0.65 },

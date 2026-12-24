@@ -2,6 +2,9 @@ const assert = require('assert/strict');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
+const { PALETTE } = require('../scripts/art/drawings.js');
+const { readPng } = require('../scripts/png.js');
+const { readConfig, buildSilhouettes } = require('../scripts/build-silhouettes.js');
 // Load the same scripts, in the same order, as the page does.
 const page = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
 const scripts = [...page.matchAll(/<script src="([^"]+)"/g)].map(([, src]) => {
@@ -36,10 +39,45 @@ test('initial screen and preload failure', async () => {
   const g = await game();
   assert.equal(g.run('state'), 'idle');
   assert.equal(g.elements.level.textContent, '0');
-  assert.equal(g.run('images.size'), 28);
+  assert.equal(g.run('images.size'), g.run('Object.keys(SPRITES).length'));
   const failed = await game({ failImage: true });
   assert.equal(failed.run('state'), 'error');
   assert.equal(failed.elements.startButton.disabled, true);
+});
+test('every sprite strip has the size and number of frames in the config', async () => {
+  const g = await game();
+  const { SPRITES } = readConfig();
+  const used = Object.keys(SPRITES);
+  for (const [name, { w, h, frames }] of Object.entries(SPRITES)) {
+    const { width, height, data } = readPng(path.join(__dirname, '../images', name + '.png'));
+    assert.deepEqual([width, height], [w * frames, h], name);
+    // The original's look: hard edges and only its 16 colors.
+    const palette = new Set(Object.values(PALETTE).map(hex => parseInt(hex.slice(1) + 'ff', 16)));
+    for (let i = 0; i < data.length; i += 4) assert.ok(data[i + 3] === 0 || palette.has(data.readUInt32BE(i)), name + ' leaves the palette');
+    for (let frame = 0; frame < frames; frame++) {
+      let visible = 0;
+      for (let y = 0; y < height; y++) for (let x = 0; x < w; x++) visible += data[(y * width + frame * w + x) * 4 + 3] > 0;
+      assert.ok(visible > 0, name + ' frame ' + frame + ' is empty');
+    }
+  }
+  const files = fs.readdirSync(path.join(__dirname, '../images')).filter(file => file.endsWith('.png'));
+  assert.deepEqual(files.sort(), used.map(name => name + '.png').sort());
+});
+test('the archer releases the string after a shot and draws it on reload', async () => {
+  const g = await game();
+  const frame = () => { const f = JSON.parse(g.run('JSON.stringify(archerFrame())')); return f.name + ' ' + f.frame; };
+  g.run('start()');
+  assert.equal(frame(), 'archer_draw 23');
+  g.run('shootOrReload()');
+  assert.equal(frame(), 'archer_release 0');
+  g.run('update(0.29)');
+  assert.equal(frame(), 'archer_release 15');
+  g.run('update(0.1)');
+  assert.ok(frame().startsWith('archer_empty'));
+  g.run('shootOrReload()');
+  assert.equal(frame(), 'archer_draw 0');
+  g.run('update(0.5)');
+  assert.equal(frame(), 'archer_draw 23');
 });
 test('pause freezes time, pop, bow and shooting', async () => {
   const g = await game();
@@ -129,7 +167,7 @@ test('storage unavailable does not prevent playing', async () => {
 });
 test('adjacent expired arrows are all removed', async () => {
   const g = await game();
-  g.run('start(); arrows=[{x:801,y:0,w:32,h:5},{x:802,y:0,w:32,h:5}]; update(1/120)');
+  g.run('start(); arrows=[{x:801,y:0,w:50,h:5},{x:802,y:0,w:50,h:5}]; update(1/120)');
   assert.equal(g.run('arrows.length'), 0);
 });
 test('scaled pointer coordinates clamp to canvas bounds', async () => {
@@ -142,7 +180,7 @@ test('scaled pointer coordinates clamp to canvas bounds', async () => {
 test('collision covers lower balloon and scores each target once', async () => {
   const g = await game();
   assert.equal(g.run('collision({x:0,y:35,w:20,h:4},{x:10,y:0,w:25,h:46})'), true);
-  g.run('start(); targets=[{x:100,y:100,w:25,h:46,hit:false,popTime:0}]; arrows=[{x:90,y:110,w:32,h:5}]; update(1/120); checkGameOver()');
+  g.run('start(); targets=[{x:100,y:100,w:25,h:46,hit:false,popTime:0}]; arrows=[{x:90,y:110,w:50,h:5}]; update(1/120); checkGameOver()');
   assert.equal(g.run('score'), 820); // 10 hit + 600 time + 210 unused/rewarded arrows.
   g.run('checkGameOver()');
   assert.equal(g.run('score'), 820);
@@ -235,15 +273,42 @@ test('audio starts on user action, mute stops active effects', async () => {
   g.run('shootOrReload()');
   assert.equal(g.run('activeSounds.size'), 0);
 });
-test('arrow collision matches the visible 32x5 sprite', async () => {
+test('arrows have the size of their sprite', async () => {
   const g = await game();
   g.run('start(); shootOrReload()');
-  assert.equal(g.run('arrows[0].w'), 32);
+  assert.equal(g.run('arrows[0].w'), 50);
   assert.equal(g.run('arrows[0].h'), 5);
   assert.equal(g.run('bow.w'), 64);
   assert.equal(g.run('bow.h'), 64);
-  assert.equal(g.run('collision(arrowHitbox({x:100,y:100,w:32,h:5}), {x:110,y:104,w:25,h:46})'), true);
-  assert.equal(g.run('collision(arrowHitbox({x:100,y:100,w:32,h:5}), {x:110,y:110,w:25,h:46})'), false);
+});
+test('silhouettes are up to date with the sprites', () => {
+  const saved = fs.readFileSync(path.join(__dirname, '../js/silhouettes.js'), 'utf8').replace(/\r\n/g, '\n');
+  assert.equal(saved, buildSilhouettes(), 'Run node scripts/build-silhouettes.js');
+});
+test('arrows hit only where the target is visible', async () => {
+  const g = await game();
+  const hits = (type, x, y) => g.run(`targetCollision({x:${x},y:${y},w:50,h:5},{type:'${type}',x:300,y:300})`);
+  assert.equal(hits('balloon', 285, 310), true);
+  assert.equal(hits('balloon', 285, 330), false, 'balloon string');
+  assert.equal(hits('balloon', 252, 298), false, 'transparent corner beside the balloon');
+  assert.equal(hits('slime', 254, 302), false, 'transparent corner above the slime');
+  assert.equal(hits('slime', 285, 312), true);
+  assert.equal(hits('fireball', 254, 300), false, 'transparent corner above the fireball');
+  assert.equal(hits('fireball', 285, 310), true);
+  assert.equal(hits('vulture', 254, 302), false, 'empty space above the beak');
+  assert.equal(hits('vulture', 285, 316), true);
+});
+test('arrows cannot hit enemies that are still off screen', async () => {
+  const g = await game();
+  g.run('startLevel(3); targets[0].x=802; targets[0].y=100; arrows=[{x:785,y:110,w:50,h:5}]; update(1/120)');
+  assert.equal(g.run('targets[0].hit'), false);
+  g.run('targets[0].x=780; arrows=[{x:760,y:110,w:50,h:5}]; update(1/120)');
+  assert.equal(g.run('targets[0].hit'), true);
+});
+test('an arrow passing over the dove without touching it is harmless', async () => {
+  const g = await game();
+  g.run('startLevel(6); arrows=[{x:98,y:278,w:50,h:5}]; dove.x=128; update(1/120)');
+  assert.equal(g.run('state'), 'playing');
 });
 test('level 2 stays active while time, ammunition and targets remain', async () => {
   const g = await game();
@@ -281,7 +346,7 @@ test('clearing level 2 waits for Next Level and preserves score', async () => {
 });
 test('level 2 waits for last arrow and loses only when ammunition is exhausted', async () => {
   const g = await game();
-  g.run('startLevel(1); arrowsLeft=0; arrows=[{x:700,y:-100,w:32,h:5}]; update(1/120)');
+  g.run('startLevel(1); arrowsLeft=0; arrows=[{x:700,y:-100,w:50,h:5}]; update(1/120)');
   assert.equal(g.run('state'), 'playing');
   g.run('arrows[0].x=801; update(1/120)');
   assert.equal(g.run('state'), 'lost');
@@ -310,13 +375,13 @@ test('bubbles reverse at both vertical edges without teleporting', async () => {
 });
 test('bubble collision accepts its center and rejects transparent corners', async () => {
   const g = await game();
-  assert.equal(g.run('targetCollision({x:85,y:114,w:32,h:5},{type:\'bubble\',x:100,y:100,w:32,h:32})'), true);
-  assert.equal(g.run('targetCollision({x:72,y:100,w:32,h:5},{type:\'bubble\',x:100,y:100,w:32,h:32})'), false);
-  assert.equal(g.run('targetCollision({x:85,y:135,w:32,h:5},{type:\'bubble\',x:100,y:100,w:32,h:32})'), false);
+  assert.equal(g.run('targetCollision({x:85,y:114,w:50,h:5},{type:\'bubble\',x:100,y:100,w:32,h:32})'), true);
+  assert.equal(g.run('targetCollision({x:54,y:100,w:50,h:5},{type:\'bubble\',x:100,y:100,w:32,h:32})'), false);
+  assert.equal(g.run('targetCollision({x:85,y:135,w:50,h:5},{type:\'bubble\',x:100,y:100,w:32,h:32})'), false);
 });
 test('bubble hit scores once, releases butterfly and pauses its animation', async () => {
   const g = await game();
-  g.run('startLevel(2); targets[0].x=100; targets[0].y=100; targets[0].speed=0; arrows=[{x:90,y:114,w:32,h:5}]; update(1/120)');
+  g.run('startLevel(2); targets[0].x=100; targets[0].y=100; targets[0].speed=0; arrows=[{x:90,y:114,w:50,h:5}]; update(1/120)');
   assert.equal(g.run('targets[0].hit'), true);
   assert.equal(g.run('score'), 10);
   g.run('update(0.2)');
@@ -342,7 +407,7 @@ test('yellow balloons penalize once without rewarding ammunition or blocking com
   g.run('startLevel(1)');
   assert.equal(g.run('targets.filter(t=>t.friendly).length'), 5);
   assert.equal(g.elements.targetsLeft.textContent, '15');
-  g.run('score=25; targets[15].x=100; targets[15].y=100; targets[15].speed=0; targets[15].baseX=100; arrows=[{x:90,y:110,w:32,h:5}]; update(1/120); update(1/120)');
+  g.run('score=25; targets[15].x=100; targets[15].y=100; targets[15].speed=0; targets[15].baseX=100; arrows=[{x:90,y:110,w:50,h:5}]; update(1/120); update(1/120)');
   assert.equal(g.run('score'), 15);
   assert.equal(g.run('arrowsLeft'), 20);
   assert.equal(g.run('levelHits'), 0);
@@ -387,7 +452,7 @@ test('level 3 now advances to the swamp with accumulated supplies', async () => 
   assert.equal(g.run('magicFeathers'),2);
   assert.equal(g.run('remainingTime'),90);
   assert.equal(g.run('targets.length'),12);
-  assert.ok(g.run("targets.every(t=>t.type==='slime' && t.w===32 && t.h===24)"));
+  assert.ok(g.run("targets.every(t=>t.type==='slime' && t.w===40 && t.h===49)"));
 });
 test('slime motion pauses and enemy contact consumes a feather or defeats the player', async () => {
   const g=await game();
@@ -404,10 +469,10 @@ test('slime motion pauses and enemy contact consumes a feather or defeats the pl
 });
 test('shooting and dodging resolve enemies and swamp completion advances', async () => {
   const g=await game();
-  g.run('startLevel(3); targets[0].x=100; targets[0].y=100; arrows=[{x:90,y:110,w:32,h:5}]; update(1/120)');
+  g.run('startLevel(3); targets[0].x=100; targets[0].y=100; arrows=[{x:90,y:110,w:50,h:5}]; update(1/120)');
   assert.equal(g.run('score'),10);
   assert.equal(g.run('arrowsLeft'),21);
-  g.run('targets[1].x=-33; targets[1].y=0; update(1/120)');
+  g.run('targets[1].x=-41; targets[1].y=0; update(1/120)');
   assert.equal(g.run('targets[1].hit'),true);
   assert.equal(g.run('score'),10);
   g.run('targets.forEach(t=>t.hit=true); checkGameOver()');
@@ -472,20 +537,23 @@ test('bullseye moves vertically, reflects at edges and freezes on pause', async 
 });
 test('outer rings absorb arrows without reward and gold center advances', async () => {
   const g=await game();
-  g.run('startLevel(4); targets[0].speed=0; arrowsLeft=3; arrows=[{x:672,y:280,w:32,h:5}]; update(1/120)');
+  g.run('startLevel(4); targets[0].speed=0; arrowsLeft=3; arrows=[{x:666,y:280,w:50,h:5}]; update(1/120)');
   assert.equal(g.run('arrows.length'),0);
   assert.equal(g.run('score'),0);
   assert.equal(g.run('arrowsLeft'),3);
   assert.equal(g.run('state'),'playing');
-  // Evaluate a centered shot at first contact with the disk, before it reaches the gold ring.
-  g.run('arrows=[{x:669,y:298,w:32,h:5}]; update(1/120)');
+  // The front rim does not block a centered shot: it strikes at the gold's column.
+  g.run('arrows=[{x:656,y:298,w:50,h:5}]; update(1/120)');
+  assert.equal(g.run('state'),'playing');
+  assert.equal(g.run('arrows.length'),1);
+  g.run('arrows=[{x:666,y:298,w:50,h:5}]; update(1/120)');
   assert.equal(g.run('state'),'transition');
   assert.equal(g.run('arrowsLeft'),4);
   assert.equal(g.run('checkpoint.levelIndex'),5);
 });
 test('bullseye deadline and last missed arrow lose; checkpoint restores stage 5', async () => {
   const g=await game();
-  g.run('startLevel(3); arrowsLeft=5; magicFeathers=2; targets=[]; checkGameOver(); nextLevel(); targets[0].speed=0; arrowsLeft=0; arrows=[{x:672,y:280,w:32,h:5}]; update(1/120)');
+  g.run('startLevel(3); arrowsLeft=5; magicFeathers=2; targets=[]; checkGameOver(); nextLevel(); targets[0].speed=0; arrowsLeft=0; arrows=[{x:666,y:280,w:50,h:5}]; update(1/120)');
   assert.equal(g.run('state'),'lost');
   g.run('continueCheckpoint()');
   assert.equal(g.run('currLevel.id'),5);
@@ -506,7 +574,7 @@ test('fireballs advance left, pause, reward hits and activate feather protection
   assert.equal(g.run('targets[0].y'),100);
   g.run('pauseOrResume(); update(2)');
   assert.equal(g.run('targets[0].x'),305);
-  g.run('pauseOrResume(); targets[0].x=100; arrows=[{x:90,y:110,w:32,h:5}]; update(1/120)');
+  g.run('pauseOrResume(); targets[0].x=100; arrows=[{x:90,y:110,w:50,h:5}]; update(1/120)');
   assert.equal(g.run('score'),10);
   assert.equal(g.run('arrowsLeft'),21);
   g.run('magicFeathers=1; targets[1].x=60; targets[1].y=bow.y+20; update(1/120)');
@@ -525,7 +593,7 @@ test('phase 6 checkpoint restores supplies and completion advances', async () =>
   assert.equal(g.run('remainingTime'),90);
   assert.equal(g.run('arrowsLeft'),26);
   assert.equal(g.run('magicFeathers'),2);
-  g.run('targets[0].x=-41; targets[0].y=0; update(1/120)');
+  g.run('targets[0].x=-51; targets[0].y=0; update(1/120)');
   assert.equal(g.run('targets[0].hit'),true);
   g.run('targets.forEach(t=>t.hit=true); checkGameOver()');
   assert.equal(g.run('state'),'transition');
@@ -538,10 +606,10 @@ test('stage 7 vultures approach the protected dove and pause freezes them', asyn
   assert.equal(g.run('targets[0].y'),125);
   g.run('pauseOrResume(); update(2)');
   assert.equal(g.run('targets[0].x'),320);
-  assert.equal(g.run('dove.x'),100);
+  assert.equal(g.run('dove.x'),150);
 });
 test('hitting the dove or allowing a vulture through loses regardless of feathers', async () => {
-  for (const attack of ["arrows=[{x:90,y:290,w:32,h:5}]", "targets[0].x=-41"]) {
+  for (const attack of ["arrows=[{x:120,y:290,w:50,h:5}]", "targets[0].x=-41"]) {
     const g=await game();
     g.run('startLevel(6); magicFeathers=5; '+attack+'; update(1/120)');
     assert.equal(g.run('state'),'lost');
@@ -816,7 +884,7 @@ test('defeat reports timer, ammunition and unprotected enemy contact', async () 
 });
 test('messenger failure identifies friendly fire, capture and escaped enemies', async () => {
   for(const [setup,reason] of [
-    ['arrows=[{x:90,y:290,w:32,h:5}]','Your arrow hit the messenger dove.'],
+    ['arrows=[{x:120,y:290,w:50,h:5}]','Your arrow hit the messenger dove.'],
     ['targets[0].x=dove.x; targets[0].y=dove.y','A vulture caught the messenger dove.'],
     ['targets[0].x=-41','A vulture escaped. The message is unsafe.']
   ]) {
@@ -833,15 +901,22 @@ test('page has no duplicate element ids', () => {
   const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map(match => match[1]);
   assert.deepEqual(ids.filter((id, index) => ids.indexOf(id) !== index), []);
 });
-test('yellow balloons use dedicated sprites in every frame', async () => {
+test('every target type draws valid frames alive and through its whole hit animation', async () => {
   const g = await game();
-  g.run('var drawn=[]; drawSprite=name=>drawn.push(name)');
-  g.run('for (const friendly of [false,true]) { renderTarget({type:"balloon",friendly,hit:false,popTime:0}); for (let i=0;i<6;i++) renderTarget({type:"balloon",friendly,hit:true,popTime:i*0.075+0.001}); }');
-  const drawn = JSON.parse(g.run('JSON.stringify(drawn)'));
-  assert.equal(drawn.length, 14);
-  assert.ok(drawn.slice(0, 7).every(name => !name.includes('yellow')));
-  assert.ok(drawn.slice(7).every(name => name.startsWith('baloon_yellow')));
-  for (const name of drawn) assert.ok(fs.existsSync(path.join(__dirname, '../images', name + '.png')), name);
+  g.run('var drawn=[]; drawSprite=(name,box,frame=0)=>drawn.push([name,frame])');
+  g.run(`for (const level of LEVELS) for (const target of createTargets(level)) {
+    for (let i=0;i<60;i++) { target.motionTime=i/30; renderTarget(target); }
+    target.hit=true;
+    for (let i=0;i<60;i++) { target.popTime=i/60*targetTypeOf(target).popDuration; renderTarget(target); }
+  }`);
+  const { SPRITES } = readConfig();
+  const seen = new Map();
+  for (const [name, frame] of JSON.parse(g.run('JSON.stringify(drawn)'))) seen.set(name, (seen.get(name) ?? new Set()).add(frame));
+  for (const [name, frames] of seen) {
+    assert.ok(SPRITES[name], name);
+    assert.deepEqual([...frames].sort((a, b) => a - b), Array.from({ length: SPRITES[name].frames }, (_, i) => i), name);
+  }
+  for (const name of ['balloon_red', 'balloon_yellow', 'balloon_yellow_pop', 'bubble_pop', 'butterfly', 'slime_pop', 'fireball_pop', 'vulture_pop', 'target']) assert.ok(seen.has(name), name);
 });
 test('page loads every script and every level has a complete target type', async () => {
   const root = path.join(__dirname, '..');

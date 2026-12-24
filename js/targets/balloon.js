@@ -20,9 +20,8 @@ TARGET_TYPES.balloon = {
     }
     if (target.y + target.h <= 0) target.y = HEIGHT;
   },
+  sprite: target => (target.friendly ? 'balloon_yellow' : 'balloon_red'),
   draw(target) {
-    // Dedicated yellow sprites: Safari does not support canvas filters by default.
-    const frames = target.friendly ? YELLOW_POP_FRAMES : POP_FRAMES;
-    drawSprite(frames[target.hit ? Math.min(5, Math.floor(target.popTime / 0.075)) : 0], target);
+    drawTarget(target, this.popDuration);
   },
 };

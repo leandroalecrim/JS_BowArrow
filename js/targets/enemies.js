@@ -5,18 +5,18 @@ function defineEnemy(type, { w, h, gap, speedStep, top = 24, bottom = 48, ...ove
     hostile: true,
     create(index, level) {
       return baseTarget(type, {
-        x: WIDTH + index * gap, y: top + Math.random() * (HEIGHT - top - bottom), w, h,
+        x: WIDTH + index * gap, y: top + Math.random() * (HEIGHT - top - bottom), w, h, phase: index * 0.17,
         speed: level.speed + (index % 3) * speedStep,
       });
     },
     move(target, dt) { target.x -= target.speed * dt; },
-    draw(target) { drawSprite(type, target, hitFade(target, this.popDuration)); },
+    draw(target) { drawTarget(target, this.popDuration); },
     ...overrides,
   };
 }
 
-defineEnemy('slime', { w: 32, h: 24, gap: 100, speedStep: 5 });
-defineEnemy('fireball', { w: 40, h: 24, gap: 120, speedStep: 10 });
+defineEnemy('slime', { w: 40, h: 49, bottom: 73, gap: 100, speedStep: 5 });
+defineEnemy('fireball', { w: 50, h: 22, gap: 120, speedStep: 10 });
 defineEnemy('vulture', {
   w: 40, h: 28, gap: 140, speedStep: 5, top: 32, bottom: 60,
   huntsMessenger: true,

@@ -13,7 +13,7 @@ let arrows = [];
 let targets = [];
 let dove = null;
 let messageDelivered = false;
-const bow = { x: 0, y: 268, w: 64, h: 64, empty: false, animationTime: null };
+const bow = { x: 24, y: 268, w: 64, h: 64, empty: false, animationTime: null };
 
 // Progress carried between levels
 let score = 0;

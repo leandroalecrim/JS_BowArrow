@@ -1,39 +1,58 @@
 // Canvas drawing of the scene; the menu shown over it lives in ui.js. Reads the game state, never changes it.
 const ctx = cnv.getContext('2d');
-cnv.width = WIDTH;
-cnv.height = HEIGHT;
+const MAX_CANVAS_SCALE = 4;
 const images = new Map();
 
+// Whole scales keep every sprite pixel the same size; the browser then fits the canvas to the page.
+// Everything else keeps using 800x600 coordinates.
+function fitCanvas() {
+  const wanted = (cnv.clientWidth || WIDTH) * (window.devicePixelRatio || 1) / WIDTH;
+  const scale = Math.max(1, Math.min(MAX_CANVAS_SCALE, Math.ceil(wanted - 0.01)));
+  if (cnv.width !== WIDTH * scale) {
+    cnv.width = WIDTH * scale;
+    cnv.height = HEIGHT * scale;
+  }
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  ctx.imageSmoothingEnabled = false;
+}
+
 function preloadSprites() {
-  return Promise.all(SPRITE_NAMES.map(name => new Promise((resolve, reject) => {
+  return Promise.all(Object.keys(SPRITES).map(name => new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => { images.set(name, img); resolve(); };
     img.onerror = () => reject(new Error('Unable to load ' + name));
     img.src = 'images/' + name + '.png';
   })));
 }
-function drawSprite(name, box, alpha = 1, filter = null) {
+function drawSprite(name, { x, y }, frame = 0, alpha = 1) {
   const img = images.get(name);
   if (!img) return;
+  const { w, h } = SPRITES[name];
   ctx.save();
   ctx.globalAlpha = alpha;
-  if (filter) ctx.filter = filter;
-  ctx.drawImage(img, box.x, box.y, box.w, box.h);
+  ctx.drawImage(img, frame * w, 0, w, h, Math.round(x), Math.round(y), w, h);
   ctx.restore();
 }
 function drawArcher() {
-  const frame = bow.animationTime === null ? 0 : Math.min(5, 1 + Math.floor((bow.animationTime + 1e-9) / 0.1));
   const alpha = protectionTime > 0 ? 0.45 + 0.55 * (Math.floor(protectionTime * 12) % 2) : 1;
-  drawSprite('archer', bow, alpha);
-  // Fit the bow to the character; keep the grip and arrow origin centered.
-  drawSprite(BOW_FRAMES[frame], { x: bow.x, y: bow.y + 10, w: bow.w, h: 44 }, alpha);
+  const { name, frame } = archerFrame();
+  drawSprite(name, { x: bow.x + ARCHER_OFFSET.x, y: bow.y + ARCHER_OFFSET.y }, frame, alpha);
+}
+// Reloading draws the string and holds the last frame; a shot releases it, then the archer waits.
+function archerFrame() {
+  const time = bow.animationTime ?? BOW_DRAW_TIME;
+  if (!bow.empty) return { name: 'archer_draw', frame: onceFrame('archer_draw', time, BOW_DRAW_TIME) };
+  if (time < BOW_RELEASE_TIME) return { name: 'archer_release', frame: onceFrame('archer_release', time, BOW_RELEASE_TIME) };
+  return { name: 'archer_empty', frame: loopFrame('archer_empty', currLevel.time - remainingTime) };
 }
 function render() {
+  fitCanvas();
   ctx.clearRect(0, 0, WIDTH, HEIGHT);
   ctx.fillStyle = currLevel?.background ?? DEFAULT_BACKGROUND;
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
   drawArcher();
-  arrows.forEach(a => drawSprite('arrow', a));
   targets.forEach(renderTarget);
-  if (dove && !dove.hit) drawSprite('dove', dove);
+  // In front of the targets, so the tip is visible where it strikes.
+  arrows.forEach(a => drawSprite('arrow', a));
+  if (dove && !dove.hit) drawSprite('dove', dove, loopFrame('dove', dove.motionTime));
 }

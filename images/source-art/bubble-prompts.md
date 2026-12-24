@@ -1,6 +1,6 @@
 ﻿# Third-level artwork
 
-Created with the built-in ImageGen tool. Generated sources are retained alongside the runtime sprites. `scripts/build-bubble-sprites.ps1` crops transparent padding, normalizes the bubble to 32x32 (14px collision radius) and both butterfly frames to 18x18 with consistent center anchors. It preserves alpha during resizing; the bubble's outer mask matches the collision circle and its center is transparent.
+Created with the built-in ImageGen tool. Generated sources are retained alongside the runtime sprites. `scripts/build-sprites.js` crops transparent padding, normalizes the bubble to 32x32 (14px collision radius) and both butterfly frames to 18x18 with consistent center anchors. It preserves alpha during resizing; the bubble's outer mask matches the collision circle and its center is transparent.
 
 Runtime assets: `images/bubble.png`, `images/butterfly_01.png`, `images/butterfly_02.png`.
 
