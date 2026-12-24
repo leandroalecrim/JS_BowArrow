@@ -2,7 +2,12 @@ const assert = require('assert/strict');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
-const source = fs.readFileSync(path.join(__dirname, '../js/script.js'), 'utf8');
+// Load the same scripts, in the same order, as the page does.
+const page = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+const scripts = [...page.matchAll(/<script src="([^"]+)"/g)].map(([, src]) => {
+  const filename = path.join(__dirname, '..', src);
+  return new vm.Script(fs.readFileSync(filename, 'utf8'), { filename });
+});
 async function game({ blockedStorage = false, failImage = false, savedCheckpoint = null, savedDragPreset = null } = {}) {
   const elements = {};
   const store = new Map();
@@ -20,7 +25,7 @@ async function game({ blockedStorage = false, failImage = false, savedCheckpoint
   };
   vm.createContext(sandbox);
   const run = code => vm.runInContext(code, sandbox);
-  run(source);
+  for (const script of scripts) script.runInContext(sandbox);
   await new Promise(resolve => setImmediate(resolve));
   return { run, elements, store };
 }
@@ -799,6 +804,15 @@ test('yellow balloons use dedicated sprites in every frame', async () => {
   assert.ok(drawn.slice(0, 7).every(name => !name.includes('yellow')));
   assert.ok(drawn.slice(7).every(name => name.startsWith('baloon_yellow')));
   for (const name of drawn) assert.ok(fs.existsSync(path.join(__dirname, '../images', name + '.png')), name);
+});
+test('page loads every script and every level has a complete target type', async () => {
+  const root = path.join(__dirname, '..');
+  const files = ['js', 'js/targets'].flatMap(dir => fs.readdirSync(path.join(root, dir)).filter(name => name.endsWith('.js')).map(name => dir + '/' + name));
+  const loaded = [...page.matchAll(/<script src="([^"]+)"/g)].map(match => match[1]);
+  assert.deepEqual([...loaded].sort(), files.sort());
+  assert.equal(loaded[loaded.length - 1], 'js/main.js');
+  const g = await game();
+  assert.equal(g.run('LEVELS.every(level => { const type = TARGET_TYPES[level.targetType]; return type && type.popDuration > 0 && [type.create, type.move, type.draw].every(fn => typeof fn === "function"); })'), true);
 });
 (async () => {
   let failures=0;
