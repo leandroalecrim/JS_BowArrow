@@ -45,6 +45,15 @@ function archerFrame() {
   if (time < BOW_RELEASE_TIME) return { name: 'archer_release', frame: onceFrame('archer_release', time, BOW_RELEASE_TIME) };
   return { name: 'archer_empty', frame: loopFrame('archer_empty', currLevel.time - remainingTime) };
 }
+function drawArrow(arrow) {
+  if (!arrow.lit) return drawSprite('arrow', arrow);
+  const y = arrow.y - (SPRITES.arrow_fire.h - SPRITES.arrow.h) / 2;
+  drawSprite('arrow_fire', { x: arrow.x, y }, loopFrame('arrow_fire', flame.motionTime));
+}
+function drawForest() {
+  if (flame) drawSprite('flame', flame, loopFrame('flame', flame.motionTime));
+  apples.forEach(apple => drawSprite('apple', apple, loopFrame('apple', apple.motionTime)));
+}
 function render() {
   fitCanvas();
   ctx.clearRect(0, 0, WIDTH, HEIGHT);
@@ -53,6 +62,7 @@ function render() {
   drawArcher();
   targets.forEach(renderTarget);
   // In front of the targets, so the tip is visible where it strikes.
-  arrows.forEach(a => drawSprite('arrow', a));
+  arrows.forEach(drawArrow);
+  drawForest();
   if (dove && !dove.hit) drawSprite('dove', dove, loopFrame('dove', dove.motionTime));
 }

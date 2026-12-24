@@ -22,6 +22,7 @@ The game uses plain scripts, loaded in order by `index.html`, so it still opens 
 | `js/collision.js` | Geometry helpers |
 | `js/targets/` | One definition per target type: creation, movement, collision and drawing |
 | `js/messenger.js` | The white dove mission |
+| `js/forest.js` | The flame and the thrown apples of the forest |
 | `js/audio.js` | Sound effects |
 | `js/ui.js` | HUD, menu over the canvas, buttons and status text |
 | `js/render.js` | Canvas drawing and sprite loading |
@@ -129,13 +130,22 @@ The stage grants 20 arrows on top of carried stock and lasts 90 seconds. Continu
 The bird sprites are images/vulture.png (40x28, facing LEFT toward the archer) and images/dove.png (28x26, facing RIGHT toward its delivery destination). The dove carries the message.
 ## Level 8: Whrrrrrrrrr
 
-Seventy-five whirling blades cross the screen from right to left. Shoot them for the standard rewards or dodge vertically; passed blades give no rewards. Contact consumes a feather and grants one second of protection; without feathers it ends the game. The stage ends when the whole wave has been shot or has passed. Stage 8 is currently the last implemented stage, so completing it wins and clears the checkpoint.
+Seventy-five whirling blades cross the screen from right to left. Shoot them for the standard rewards or dodge vertically; passed blades give no rewards. Contact consumes a feather and grants one second of protection; without feathers it ends the game. The stage ends when the whole wave has been shot or has passed, and unlocks stage 9.
 
 Measured on the original, from a [screenshot](https://www.myabandonware.com/game/bow-and-arrow-qg2) and a [full playthrough](https://www.youtube.com/watch?v=dcv-XKmUPjo): the three white blades with a pink outline and their size, the plain green background, the straight horizontal flight at random heights, one blade every 80 pixels, a speed of about 165 pixels per second, about 75 blades, a rotation of about a third of a turn every 0.17 seconds, and a hit that breaks the hub and stops the blades where they are.
 
 Adaptation choices: the direction of rotation (the original alternates two frames, which does not show it), the blades drifting apart after a hit, the rewards, the feather rule on contact, the 20 arrows and the 75-second limit. In the original an arrow disappears when it hits; here it flies on, as in the other stages. The original's screen is also narrower and lower, so blades there leave less room to dodge.
 
 The sprite images/whirl.png is 32x32.
+
+## Level 9: Dark Forest
+
+Seven angry trees line the right edge and take turns throwing apples straight at the archer's side. A plain arrow is lost against the bark. An arrow that crosses the flame rising through the middle of the screen catches fire, and a burning arrow destroys a tree. An apple consumes a feather and grants one second of protection; without feathers it ends the game. The stage ends when every tree has burned. Stage 9 is currently the last implemented stage, so completing it wins and clears the checkpoint.
+
+Seen or measured on the original, from the [full playthrough](https://www.youtube.com/watch?v=dcv-XKmUPjo) (8:25 to 8:51): the plain green background, the trees' two poses, size and spacing, the two alternating groups that each throw about every 3 seconds, the apples' straight flight at about 125 pixels per second, the flame a little right of the center and its 9.1-second cycle from bottom to top, plain arrows stopping at the trees, burning arrows destroying them, and the charred snag left for an instant.
+
+Adaptation choices: seven trees instead of five, because this screen is taller (the original's five also fill its edge); a flame faster than the original's 56 pixels per second, to keep its cycle on the taller screen; arrows passing through apples, and the penalty for being hit by one, neither of which the video shows; the frames between the two poses; the rewards; the 20 arrows and the 120-second limit.
+
 ## Mobile and full screen
 
 The layout always fills the browser window. Full Screen uses native browser fullscreen; the button is hidden where it is not supported, such as on iPhone. The HUD and controls remain visible and the game preserves its 4:3 aspect ratio. The layout uses dynamic viewport height and safe-area padding. Touch and pen input on the canvas never fires: movement and shooting are separate, so dragging cannot spend arrows. Mouse clicks and Space retain their existing behavior. The Shoot/Reload button has a larger touch target. Native fullscreen availability depends on the browser; real-device visual verification is still pending.
