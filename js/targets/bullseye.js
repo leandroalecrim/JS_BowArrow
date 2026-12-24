@@ -1,6 +1,6 @@
 // Level 5: one moving target. Only the gold center scores; the outer rings absorb the arrow.
 // Center and radius of the gold inside the 80px sprite. The tilt shifts it to the left.
-const GOLD = { x: 35, y: 40, radius: 7 };
+const GOLD = { x: 37, y: 40, radius: 8 };
 
 function arrowTip(box) {
   return { x: box.x + box.w - 2, y: box.y, w: 2, h: box.h };
@@ -40,6 +40,7 @@ TARGET_TYPES.bullseye = {
     target.missTime = 0.2;
   },
   draw(target) {
-    drawSprite('target', target, hitFade(target, this.popDuration), target.missTime > 0 ? 'brightness(1.4)' : null);
+    // The second frame is lit up, after any hit.
+    drawSprite('target', target, target.hit || target.missTime > 0 ? 1 : 0, hitFade(target, this.popDuration));
   },
 };
