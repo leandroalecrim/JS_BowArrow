@@ -41,6 +41,10 @@ const LEVELS = [
     id: 7, description: 'Unfriendly Skies — protect the white dove', goal: 'Shoot every vulture. Protect the white dove and let none pass.',
     targetType: 'vulture', targets: 12, arrow: 20, time: 90, speed: 80, background: '#688c9d', messenger: true,
   },
+  {
+    id: 8, description: 'Whrrrrrrrrr — survive the whirling blades', goal: 'Shoot or dodge the whirling blades. Feathers protect against contact.',
+    targetType: 'whirl', targets: 75, arrow: 20, time: 75, speed: 165,
+  },
 ];
 
 // images/<name>.png holds the frames side by side. w and h are the size of a frame.
@@ -63,6 +67,8 @@ const SPRITES = {
   fireball_pop: { w: 50, h: 22, frames: 16 },
   vulture: { w: 40, h: 28, frames: 20, fps: 26 },
   vulture_pop: { w: 40, h: 28, frames: 16 },
+  whirl: { w: 32, h: 32, frames: 10, fps: 60 },
+  whirl_pop: { w: 32, h: 32, frames: 12 },
   dove: { w: 28, h: 26, frames: 20, fps: 30 },
   target: { w: 80, h: 80, frames: 2 },
 };

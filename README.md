@@ -122,11 +122,20 @@ Inspired by the original erupting hillside and incoming flaming lava rocks (http
 The fireball sprite is 50x22. Its rock leads on the LEFT and flames trail on the RIGHT, facing the archer's side of the screen. Clearing stage 6 saves a checkpoint and unlocks stage 7.
 ## Level 7: Unfriendly Skies
 
-Protect the white messenger dove and shoot all twelve hostile vultures. The vultures fly leftward at 80–90 pixels per second and approach the dove vertically. The dove waits near the archer and flies to the right once every vulture has been shot. A friendly hit, an enemy reaching the dove, a vulture passing the archer (including contact), timeout or exhausted ammunition ends the attempt. Feathers cannot restore a failed messenger mission. Successful delivery sets messageDelivered for subsequent story stages. Stage 7 is currently the last implemented stage, so delivery wins and clears the checkpoint.
+Protect the white messenger dove and shoot all twelve hostile vultures. The vultures fly leftward at 80–90 pixels per second and approach the dove vertically. The dove waits near the archer and flies to the right once every vulture has been shot. A friendly hit, an enemy reaching the dove, a vulture passing the archer (including contact), timeout or exhausted ammunition ends the attempt. Feathers cannot restore a failed messenger mission. Successful delivery sets messageDelivered for subsequent story stages. Delivery completes the stage, saves a checkpoint and unlocks stage 8.
 
 The stage grants 20 arrows on top of carried stock and lasts 90 seconds. Continue restores the stage-7 checkpoint with fresh enemies and a healthy dove. Restart resets the messenger. Movement and quantities are adaptation choices. Theme reference: https://en.everybodywiki.com/Bow_and_Arrow_(pc_game). The original help file specifically requires saving the dove and stopping all vultures.
 
 The bird sprites are images/vulture.png (40x28, facing LEFT toward the archer) and images/dove.png (28x26, facing RIGHT toward its delivery destination). The dove carries the message.
+## Level 8: Whrrrrrrrrr
+
+Seventy-five whirling blades cross the screen from right to left. Shoot them for the standard rewards or dodge vertically; passed blades give no rewards. Contact consumes a feather and grants one second of protection; without feathers it ends the game. The stage ends when the whole wave has been shot or has passed. Stage 8 is currently the last implemented stage, so completing it wins and clears the checkpoint.
+
+Measured on the original, from a [screenshot](https://www.myabandonware.com/game/bow-and-arrow-qg2) and a [full playthrough](https://www.youtube.com/watch?v=dcv-XKmUPjo): the three white blades with a pink outline and their size, the plain green background, the straight horizontal flight at random heights, one blade every 80 pixels, a speed of about 165 pixels per second, about 75 blades, a rotation of about a third of a turn every 0.17 seconds, and a hit that breaks the hub and stops the blades where they are.
+
+Adaptation choices: the direction of rotation (the original alternates two frames, which does not show it), the blades drifting apart after a hit, the rewards, the feather rule on contact, the 20 arrows and the 75-second limit. In the original an arrow disappears when it hits; here it flies on, as in the other stages. The original's screen is also narrower and lower, so blades there leave less room to dodge.
+
+The sprite images/whirl.png is 32x32.
 ## Mobile and full screen
 
 The layout always fills the browser window. Full Screen uses native browser fullscreen; the button is hidden where it is not supported, such as on iPhone. The HUD and controls remain visible and the game preserves its 4:3 aspect ratio. The layout uses dynamic viewport height and safe-area padding. Touch and pen input on the canvas never fires: movement and shooting are separate, so dragging cannot spend arrows. Mouse clicks and Space retain their existing behavior. The Shoot/Reload button has a larger touch target. Native fullscreen availability depends on the browser; real-device visual verification is still pending.
