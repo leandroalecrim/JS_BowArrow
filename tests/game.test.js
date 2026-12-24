@@ -94,6 +94,33 @@ test('a level shows its scene, or its plain color when the picture is missing', 
   assert.equal(await drawn(), 'images/backgrounds/swamp.png');
   assert.equal(await drawn({ failScenes: true }), '#5c5b77');
 });
+test('every level has a ride that follows the archer and changes nothing in the game', async () => {
+  const g = await game();
+  g.run('var drawn=[]; drawSprite=(name,box,frame=0)=>drawn.push([name,frame,box.y])');
+  const { SPRITES } = readConfig();
+  const seen = new Set();
+  for (let level = 0; level < g.run('LEVELS.length'); level++) {
+    g.run(`startLevel(${level})`);
+    const ys = [];
+    for (const y of [0, 100, 268, 400, 536]) {
+      const [before, after, drawn] = JSON.parse(g.run(`bow.y=${y}; drawn=[]; var snapshot=()=>JSON.stringify([bow, targets, arrows, apples, clouds, dove, score, arrowsLeft, remainingTime]);
+        var before=snapshot(); var ride=currentRide(); ride.draw(ride); ride.drawFront?.(ride); JSON.stringify([before, snapshot(), drawn])`));
+      assert.equal(before, after);
+      assert.ok(drawn.length > 0 && drawn.length < 70, 'level ' + (level + 1) + ' draws ' + drawn.length);
+      for (const [name, frame] of drawn) {
+        assert.ok(SPRITES[name] && Number.isInteger(frame) && frame >= 0 && frame < SPRITES[name].frames, name + ' ' + frame);
+        seen.add(name);
+      }
+      // The last part drawn is the one under the feet.
+      ys.push(drawn[drawn.length - 1][2] - y);
+    }
+    assert.equal(new Set(ys).size, 1, 'level ' + (level + 1) + ' leaves the archer behind');
+  }
+  for (const name of ['lift_timber', 'lift_cloth', 'lift_iron', 'chain', 'rope', 'vine', 'vine_dry', 'perch_vine', 'perch_dry', 'perch_rope', 'airship', 'basket', 'eagle']) assert.ok(seen.has(name), name);
+  // Before the first level the menu already shows the archer in the first scene.
+  g.run('currLevel=null');
+  assert.equal(g.run('currentRide() === RIDES.castle_lift'), true);
+});
 test('the archer releases the string after a shot and draws it on reload', async () => {
   const g = await game();
   const frame = () => { const f = JSON.parse(g.run('JSON.stringify(archerFrame())')); return f.name + ' ' + f.frame; };
