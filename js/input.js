@@ -46,7 +46,7 @@ cnv.addEventListener('pointerup', endMovement);
 cnv.addEventListener('pointercancel', endMovement);
 cnv.addEventListener('lostpointercapture', endMovement);
 window.addEventListener('resize', () => { movementPointer = null; });
-cnv.addEventListener('keydown', event => {
+function handleKeyDown(event) {
   if (!['ArrowUp', 'ArrowDown', 'Space', 'KeyP', 'Escape'].includes(event.code)) return;
   event.preventDefault();
   if (event.code === 'KeyP' || event.code === 'Escape') {
@@ -55,7 +55,16 @@ cnv.addEventListener('keydown', event => {
     if (event.code === 'Space') { if (!event.repeat) shootOrReload(); }
     else keys.add(event.code);
   }
+}
+cnv.addEventListener('keydown', handleKeyDown);
+// Keys also work when the focus is outside the canvas, except where a control already uses them.
+document.addEventListener('keydown', event => {
+  if (event.defaultPrevented || event.target === cnv || event.ctrlKey || event.altKey || event.metaKey) return;
+  if (event.code === 'Space' && event.target?.closest?.('button, summary')) return;
+  if (['ArrowUp', 'ArrowDown', 'Space'].includes(event.code) && state !== 'playing') return;
+  handleKeyDown(event);
 });
+document.addEventListener('keyup', event => keys.delete(event.code));
 cnv.addEventListener('keyup', event => {
   keys.delete(event.code);
   if (['ArrowUp', 'ArrowDown', 'Space'].includes(event.code)) event.preventDefault();
@@ -78,6 +87,7 @@ ui.continueButton.addEventListener('click', continueCheckpoint);
 ui.nextLevelButton.addEventListener('click', nextLevel);
 ui.startButton.addEventListener('click', start);
 ui.pauseButton.addEventListener('click', pauseOrResume);
+ui.resumeButton.addEventListener('click', pauseOrResume);
 ui.shootButton.addEventListener('pointerdown', event => {
   suppressShootClick = false;
   if (!['touch', 'pen'].includes(event.pointerType) || event.button !== 0 || ui.shootButton.disabled) return;

@@ -1,91 +1,116 @@
-:root { --game-area-width: 800px; }
+/* The game is the page: HUD, canvas and footer fill the window, and the canvas takes all the space it can at 4:3. */
+:root {
+    --hud: 48px;
+    --footer: 28px;
+    --gutter: 0px;
+    --view-height: 100vh;
+    --safe-y: calc(env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px));
+    --game-width: min(100vw - 2 * var(--gutter), (var(--view-height) - var(--hud) - var(--footer) - var(--safe-y)) * 4 / 3);
+    --text: #f1f4ec;
+    --muted: #a3af9b;
+    --accent: #ffd451;
+}
+@supports (height: 100dvh) { :root { --view-height: 100dvh; } }
 * { margin: 0; padding: 0; box-sizing: border-box; }
-body { min-height: 100vh; font-family: Arial, sans-serif; background: #eee; }
-header { width: 100%; min-height: 100px; padding: 20px; background: #000; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
-header h1 { color: #fff; font-size: 2rem; }
-.header-buttons { display: flex; gap: 10px; }
-button { padding: 10px 16px; border: 1px solid #aaa; border-radius: 5px; background: #fff; color: #000; font: inherit; cursor: pointer; }
-button:disabled { opacity: .6; cursor: default; }
-button:focus-visible, canvas:focus-visible { outline: 3px solid #216bff; outline-offset: 3px; }
-.wrapper { width: min(100%, var(--game-area-width)); margin: 24px auto; }
-.game-info { width: 100%; min-height: 100px; padding: 12px; background: #ccc; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.info-column { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 6px; text-align: center; overflow-wrap: anywhere; }
-.info-item { font-size: 1.05rem; }
-canvas { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; touch-action: none; }
-.game-controls { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px; flex-wrap: wrap; }
-#instructions { padding: 0 12px 16px; line-height: 1.5; }
 [hidden] { display: none !important; }
-@media (max-width: 480px) {
-    header { justify-content: center; }
-    header h1 { font-size: 1.6rem; }
-    .wrapper { margin-top: 12px; }
-    .game-info { grid-template-columns: 1fr; gap: 10px; }
-    .info-column { flex-direction: row; flex-wrap: wrap; gap: 8px 16px; }
-}
+html, body { height: 100%; overflow: hidden; }
+body { background: #10150f; color: var(--text); font-family: system-ui, "Segoe UI", Arial, sans-serif; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-.header-buttons { flex-wrap: wrap; justify-content: center; }
-button { min-height: 44px; touch-action: manipulation; }
-#shootButton { min-width: 110px; }
-html.immersive, .immersive body { width: 100%; height: 100%; overflow: hidden; }
-.immersive body {
-    height: 100vh; height: 100dvh;
-    display: grid; grid-template-rows: auto minmax(0, 1fr);
-    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-    background: #111;
+button, summary {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 6px 12px; border: 1px solid #ffffff2e; border-radius: 6px;
+    background: #ffffff14; color: var(--text); font: inherit; font-size: .875rem;
+    cursor: pointer; list-style: none; touch-action: manipulation; white-space: nowrap;
 }
-.immersive header { min-height: 0; padding: 6px; gap: 6px; }
-.immersive header h1 { display: none; }
-.immersive .header-buttons { width: 100%; gap: 6px; }
-.immersive button { padding: 6px 10px; }
-.immersive .wrapper {
-    width: 100%; min-height: 0; margin: 0;
-    display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
+summary::-webkit-details-marker { display: none; }
+button:hover:enabled, summary:hover { background: #ffffff29; }
+button:disabled { opacity: .5; cursor: default; }
+button:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.primary { border-color: var(--accent); background: var(--accent); color: #1c1a08; font-weight: 600; }
+.primary:hover:enabled { background: #ffe080; }
+
+.stage {
+    position: relative; height: var(--view-height);
+    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
 }
-.immersive .game-info { min-height: 0; padding: 5px; gap: 4px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.immersive .info-column { gap: 2px; flex-direction: column; }
-.immersive .info-item { font-size: .8rem; }
-.immersive canvas { width: 100%; height: 100%; min-height: 0; object-fit: contain; background: #111; }
-.immersive .game-controls { background: #eee; padding: 5px 10px; flex-wrap: nowrap; }
-.immersive #instructions { display: none; }
-@media (pointer: coarse) {
-    #shootButton { min-height: 52px; min-width: 120px; }
-    .wrapper { margin: 8px auto; }
+.hud, .footer { width: max(var(--game-width), min(100vw, 640px)); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex: none; }
+.hud { height: var(--hud); padding: 0 4px; }
+.stats { display: flex; gap: clamp(8px, 2vw, 22px); }
+.stat { display: flex; flex-direction: column; line-height: 1.15; }
+.stat span { color: var(--muted); font-size: .7rem; }
+.stat strong { font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+.tools { display: flex; gap: 6px; }
+
+.playfield { position: relative; width: var(--game-width); aspect-ratio: 4 / 3; flex: none; }
+canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+canvas:focus { outline: none; }
+canvas:focus-visible { outline: 2px solid var(--accent); }
+
+.overlay {
+    position: absolute; inset: 0; padding: 16px; overflow-y: auto;
+    display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 14px;
+    background: #0a0f0acc; text-align: center;
 }
-.wrapper { position: relative; }
-#stageIntro { position: absolute; inset: 0; z-index: 2; background: rgba(0,0,0,.9); color: white; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; padding: 24px; text-align: center; }
-#stageBrief { max-width: 35ch; font-size: 1.2rem; line-height: 1.5; }
-#orientationHint { display: none; }
-.left-handed .game-controls { flex-direction: row-reverse; }
-#shootButton:active, #shootButton[data-feedback="shoot"] { background: #ffd451; transform: translateY(1px); }
-#shootButton[data-feedback="reload"] { background: #a8e6bf; }
-@media (pointer: coarse) and (orientation: portrait) {
-    #orientationHint { display: block; padding: 6px; text-align: center; background: #fff3cd; font-size: .85rem; }
-    .immersive #orientationHint { position: absolute; bottom: 62px; left: 0; right: 0; pointer-events: none; }
-}
-@media (pointer: coarse) and (orientation: landscape) {
-    header { min-height: 0; padding: 5px; }
-    header h1 { display: none; }
-    .game-info { min-height: 0; padding: 5px; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
-    .info-item { font-size: .8rem; }
-    .info-column { gap: 2px; flex-direction: column; }
-    .immersive .game-controls { padding: 4px 12px; }
-    #shootButton { min-width: 140px; }
-}
+.overlay[data-state="countdown"] { background: #0a0f0a66; }
+.overlay:is([data-state="countdown"], [data-state="ready"], [data-state="loading"], [data-state="error"]) :is(#highScore, #helpMenu) { display: none; }
+#overlayTitle { font-size: clamp(1.6rem, 6vmin, 3rem); line-height: 1.1; }
+#overlayText, #stageBrief { max-width: 40ch; font-size: 1.05rem; line-height: 1.45; }
+#stageIntro { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.overlay-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.overlay-actions button, #beginButton { min-height: 44px; padding: 8px 22px; font-size: 1rem; }
+/* Start is the main action when there is nothing to continue. */
+.overlay-actions:not(:has(.primary:not([hidden]))) #startButton { border-color: var(--accent); background: var(--accent); color: #1c1a08; font-weight: 600; }
+#highScore, #orientationHint { color: var(--muted); }
+#orientationHint { display: none; font-size: .85rem; }
+#helpMenu { max-width: 56ch; }
+#helpMenu summary { border-color: transparent; background: none; color: var(--muted); text-decoration: underline; }
+#instructions { padding: 8px 0 0 20px; text-align: left; font-size: .9rem; line-height: 1.5; }
+
+.footer { height: var(--footer); padding: 0 4px; color: var(--muted); font-size: .8rem; }
+#shootButton { display: none; min-width: 104px; min-height: 60px; font-size: 1.05rem; font-weight: 600; }
+#shootButton:active, #shootButton[data-feedback="shoot"] { background: var(--accent); color: #1c1a08; }
+#shootButton[data-feedback="reload"] { background: #a8e6bf; color: #10291a; }
+
 #settingsMenu { position: relative; }
-#settingsSummary {
-    display: flex; align-items: center; justify-content: center; min-height: 44px;
-    padding: 10px 16px; border: 1px solid #aaa; border-radius: 5px;
-    background: #fff; color: #000; cursor: pointer; list-style: none; touch-action: manipulation;
-}
-#settingsSummary::-webkit-details-marker { display: none; }
-#settingsSummary:focus-visible { outline: 3px solid #216bff; outline-offset: 3px; }
-#settingsMenu[open] #settingsSummary { background: #dbe7ff; }
+#settingsMenu[open] #settingsSummary { background: #ffffff33; }
 .settings-panel {
-    position: absolute; top: calc(100% + 6px); left: 0; z-index: 5;
-    display: flex; flex-direction: column; gap: 8px; width: min(240px, 85vw);
-    max-height: calc(100dvh - 70px); overflow-y: auto;
-    padding: 12px; border: 1px solid #aaa; border-radius: 6px;
-    background: #fff; color: #222; box-shadow: 0 4px 16px #0004;
+    position: absolute; top: calc(100% + 6px); right: 0; z-index: 5;
+    display: flex; flex-direction: column; gap: 8px; width: 210px; padding: 12px;
+    max-height: calc(var(--view-height) - 70px); overflow-y: auto;
+    border: 1px solid #ffffff2e; border-radius: 8px; background: #1d251b; box-shadow: 0 8px 24px #0008;
 }
-.settings-panel p { font-size: .85rem; line-height: 1.4; }
-.immersive #settingsSummary { padding: 6px 10px; }
+.settings-panel button { min-height: 40px; }
+.settings-panel p { color: var(--muted); font-size: .8rem; }
+
+/* Any touch screen gets the Shoot button, even when a mouse is also present. */
+@media (any-pointer: coarse) {
+    #shootButton { display: inline-flex; }
+    .hud button, .hud summary { min-height: 44px; }
+}
+/* Landscape: the button sits beside the picture, so it neither covers the game nor costs height. */
+@media (any-pointer: coarse) and (orientation: landscape) {
+    :root { --gutter: calc(120px + max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px))); }
+    #shootButton { position: absolute; right: calc(8px + env(safe-area-inset-right, 0px)); bottom: calc(24px + env(safe-area-inset-bottom, 0px)); min-height: 96px; }
+    .left-handed #shootButton { right: auto; left: calc(8px + env(safe-area-inset-left, 0px)); }
+}
+@media (any-pointer: coarse) and (orientation: portrait) {
+    :root { --footer: 84px; }
+    .footer { padding: 0 12px; }
+    #orientationHint { display: block; }
+    .left-handed .footer { flex-direction: row-reverse; }
+}
+/* Short windows: only the HUD and the picture; the status stays available to screen readers. */
+@media (max-height: 480px) and (orientation: landscape) {
+    :root { --footer: 0px; }
+    #description, #bowStatus { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .overlay { gap: 10px; }
+}
+/* Narrow windows: numbers above, buttons below. */
+@media (max-width: 600px) {
+    :root { --hud: 104px; }
+    .hud { flex-direction: column; justify-content: center; gap: 8px; }
+    .stats { width: 100%; justify-content: space-between; padding: 0 8px; }
+    .overlay { gap: 8px; padding: 8px; }
+}
