@@ -48,6 +48,15 @@ const CHAR = ['#332d3d', '#565062', '#8d879a'];
 // Outline, shadow, middle tone, light and cracks.
 const COAL = [INK, '#3f1024', '#66182c', '#8c2a38', '#d8482c'];
 const BLAZE = ['#fff08a', '#e8371f', '#ff6a26', '#ffb03a'];
+// What carries the archer. Quieter than the archer and the targets, so it does not draw the eye.
+const HEMP = ['#6b5140', '#a5835c', '#d0b183'];
+const IRON = ['#3b4252', '#667085', '#9aa6ba'];
+const GRANITE = ['#4f566b', '#7b8398', '#a5adbf'];
+const TIMBER = ['#5a4038', '#8a6650', '#b8926c'];
+const LEAF = ['#2f6b34', '#55a045', '#9ad468'];
+const MOSS = ['#3f4a48', '#66735a', '#8f9b76'];
+const HERALDRY = ['#2f4a86', '#4f78c0', '#e9e2cc'];
+const PLUMAGE = ['#46506e', '#6f7f9f', '#a9b8cc', '#eef2f8'];
 
 const n = value => Number(value.toFixed(2));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -611,7 +620,124 @@ function pyronianPopArt(t) {
   return inside(shape, pyronianBody(parts, t < 0.15 ? BLAZE : [INK, ...CHAR])) + (t > 0.15 ? sparks : '');
 }
 
+// The floor of a lift: planks on a beam, with a bracket on each guide post. trim hangs below the beam.
+function platformArt([dark, base, light], metal, trim = '') {
+  const planks = Array.from({ length: 6 }, (_, i) => rect(3 + i * 15, 1, 14, 4, base) + rect(3 + i * 15, 1, 14, 1, light) + rect(17 + i * 15, 1, 1, 4, dark)).join('');
+  const bracket = x => rect(x, 3, 9, 13, INK) + rect(x + 1, 4, 7, 11, metal[1]) + rect(x + 1, 4, 7, 2, metal[2]) + rect(x + 1, 13, 7, 2, metal[0]) + rect(x + 3, 8, 3, 3, INK);
+  return trim + rect(2, 0, 92, 6, INK) + planks + rect(93, 1, 1, 4, dark) + rect(10, 6, 76, 6, INK) + rect(11, 6, 74, 5, dark) + rect(11, 7, 74, 1, base) + bracket(4) + bracket(83);
+}
+// Cloth in the colors of the tournament, cut in points.
+function clothTrim() {
+  return Array.from({ length: 6 }, (_, i) => {
+    const x = 14 + i * 11.4;
+    return polygon([[x, 11], [x + 11.4, 11], [x + 11.4, 18], [x + 5.7, 24.5], [x, 18]], HERALDRY[i % 2 ? 2 : 1]);
+  }).join('') + rect(14, 11, 68, 2, HERALDRY[0]);
+}
+function grateTrim() {
+  return Array.from({ length: 5 }, (_, i) => line([[18 + i * 15, 11], [18 + i * 15, 20]], INK, 3) + line([[18 + i * 15, 11], [18 + i * 15, 19]], IRON[1], 1)).join('') + line([[14, 20], [82, 20]], INK, 4) + line([[14, 20], [82, 20]], IRON[2], 1.4);
+}
+// The wheel at the top of a lift, below the beam that holds it. It turns a quarter per loop: it has four spokes.
+function pulleyArt([dark, base, light], t) {
+  const spokes = [0, 1].map(i => {
+    const [x, y] = [Math.cos((t / 4 + i / 4) * TAU) * 10, Math.sin((t / 4 + i / 4) * TAU) * 10];
+    return line([[20 - x, 20 - y], [20 + x, 20 + y]], INK, 4) + line([[20 - x, 20 - y], [20 + x, 20 + y]], base, 2);
+  }).join('');
+  return ellipse(20, 20, 13, 13, 'none', INK, 5) + ellipse(20, 20, 13, 13, 'none', dark, 3) + ellipse(19.6, 19.6, 13, 13, 'none', light, 1.2) + spokes +
+    polygon([[16, 0], [24, 0], [22.5, 22], [17.5, 22]], base) + rect(17, 0, 2, 18, light) + ellipse(20, 20, 2, 2, INK);
+}
+// A piece of rope or chain; pieces are stacked, so each one ends where the next begins.
+function ropeArt() {
+  return rect(2, 0, 4, 24, HEMP[1]) + rect(5, 0, 1, 24, HEMP[0]) + Array.from({ length: 6 }, (_, i) => rect(2, i * 4, 1, 2, HEMP[2]) + rect(3, i * 4 + 1, 1, 1, HEMP[0]) + rect(4, i * 4 + 2, 1, 1, HEMP[0])).join('');
+}
+function chainArt() {
+  return [0, 12].map(y => rect(3, y + 7, 2, 6, IRON[0]) + rect(3, y + 7, 1, 5, IRON[2])).join('') + rect(3, 0, 2, 1, IRON[0]) +
+    [0, 12].map(y => rect(1, y + 1, 6, 7, IRON[0]) + rect(1, y + 1, 5, 6, IRON[1]) + rect(2, y + 1, 3, 1, IRON[2]) + rect(3, y + 3, 2, 3, IRON[0])).join('');
+}
+function vineArt([dark, base, light], leaves) {
+  const stem = Array.from({ length: 24 }, (_, y) => {
+    const x = Math.round(8 + 1.6 * wave(y / 24));
+    return rect(x, y, 4, 1, base) + rect(x + 3, y, 1, 1, dark) + (y % 6 < 3 ? rect(x, y, 1, 1, light) : '');
+  }).join('');
+  const leaf = (x, y, side) => shaded(`M ${x} ${y} Q ${x + side * 3} ${y - 5} ${x + side * 8} ${y - 2} Q ${x + side * 5} ${y + 3} ${x} ${y} Z`, base, [[`M ${x} ${y} L ${x + side * 8} ${y - 2} L ${x + side * 4} ${y - 6} Z`, light]], 0.8, dark);
+  return stem + (leaves ? leaf(11, 8, 1) + leaf(9, 19, -1) : rect(6, 5, 2, 6, dark) + rect(12, 14, 1, 7, dark) + rect(7, 5, 1, 3, base));
+}
+// A log tied to the vine for the feet, with the loose end below. The end sways; the log does not.
+function perchArt(tones, t, { leaves = false, wood = TIMBER } = {}) {
+  const [dark, base, light] = tones;
+  const tail = Array.from({ length: 13 }, (_, i) => [35 + 0.045 * i * i * wave(t, -i / 16), 10 + i * 4]);
+  const end = tail[tail.length - 1];
+  const side = (i, reach) => polygon([tail[i], [tail[i][0] + reach, tail[i][1] - 3], [tail[i][0] + reach * 0.7, tail[i][1] + 3]], light, dark, 0.8);
+  return line(tail, INK, 5) + line(tail, dark, 3.4) + line(tail.map(([x, y]) => [x - 0.6, y]), base, 1.8) +
+    (leaves ? side(4, 9) + side(7, -9) + side(10, 8) : line([end, [end[0] - 2.5, end[1] + 5]], dark, 1.4) + line([end, [end[0] + 2.5, end[1] + 5]], base, 1.4)) +
+    shaded('M 4 1 L 66 1 Q 69 5 66 9.5 L 4 9.5 Q 1 5 4 1 Z', wood[1], [['M 0 6.5 L 70 6.5 L 70 11 L 0 11 Z', wood[0]], ['M 0 0 L 70 0 L 70 3 L 0 3 Z', wood[2]]]) +
+    ellipse(65, 5.2, 2.4, 3.8, wood[2], INK) + line([[14, 5], [24, 5]], wood[0]) + line([[46, 6], [57, 6]], wood[0]) +
+    [29, 33, 37].map(x => rect(x, 0, 4, 11, dark) + rect(x, 1, 3, 9, base) + rect(x, 1, 1, 8, light)).join('');
+}
+function weightArt(kind) {
+  const hook = line([[12, 0], [12, 8]], INK, 4) + line([[12, 0], [12, 8]], IRON[2], 1.6);
+  if (kind === 'sack') {
+    return hook + shaded('M 8 7 L 16 7 L 15 11 Q 23 15 22 27 Q 21 33 12 33 Q 3 33 2 27 Q 1 15 9 11 Z', HEMP[1], [['M 14 12 Q 21 20 16 34 L 26 34 L 26 10 Z', HEMP[0]], ['M 8 13 Q 3 18 4.5 26 L 7 26 Q 6 19 10 13 Z', HEMP[2]]]) + rect(8, 10, 8, 2, STRAP);
+  }
+  const tones = kind === 'iron' ? IRON : GRANITE;
+  return hook + shaded('M 5 8 L 19 8 L 22.5 13 L 22.5 32.5 L 1.5 32.5 L 1.5 13 Z', tones[1], [['M 17 6 L 24 6 L 24 34 L 0 34 L 0 28 L 17 28 Z', tones[0]], ['M 5 8 L 17 8 L 15 11 L 5 13 L 5 26 L 2 26 L 2 13 Z', tones[2]]]) + rect(1, 19, 22, 3, INK) + rect(2, 20, 20, 1, kind === 'iron' ? GRANITE[2] : IRON[1]);
+}
+// The balloon's cloth and ropes, all behind the archer. The basket goes in front of the legs.
+function airshipArt(t) {
+  const sway = 1.5 * wave(t);
+  const cloth = 'M 54 2 Q 104 4 105 50 Q 104 82 72 116 L 36 116 Q 4 82 3 50 Q 4 4 54 2 Z';
+  const gore = (a, b, color) => [`M 54 0 Q ${54 + a * 1.1} 4 ${54 + a} 50 Q ${54 + a * 0.95} 82 ${54 + a * 0.36} 118 L ${54 + b * 0.36} 118 Q ${54 + b * 0.95} 82 ${54 + b} 50 Q ${54 + b * 1.1} 4 54 0 Z`, color];
+  const rope = (x1, x2) => line([[x1, 118], [x2, 206]], INK, 2.4) + line([[x1, 118], [x2, 206]], HEMP[1], 1.1);
+  return rope(38, 24) + rope(70, 84) +
+    shaded(cloth, CLOTH[0], [gore(-51, -33, CLOTH[1]), gore(-33, -12, HEMP[2]), gore(-12, 12, CLOTH[1]), gore(12, 33, HEMP[1]), ['M 20 20 Q 9 34 9 52 L 14 54 Q 14 36 25 20 Z', CLOTH[2]]]) +
+    line([[4, 58], [30, 64], [54, 66], [78, 64], [104, 58]], INK, 6) + line([[4, 58], [30, 64], [54, 66], [78, 64], [104, 58]], GOLD[1], 3.6) + line([[5, 57], [30, 63], [54, 65]], GOLD[2], 1) +
+    polygon([[35, 114], [73, 114], [70, 121], [38, 121]], LEATHER[1]) + rect(37, 115, 33, 1, LEATHER[2]) +
+    [18, 90].map((x, i) => shaded(oval(x + sway * (i ? 1 : -1) * 0.4, 222, 4.5, 6), HEMP[1], [[oval(x + 2, 225, 4, 6), HEMP[0]]]) + line([[x, 210], [x + sway * (i ? 1 : -1) * 0.4, 217]], INK, 1.4)).join('');
+}
+function basketArt() {
+  const weave = Array.from({ length: 5 }, (_, row) => Array.from({ length: 11 }, (_, i) => rect(4 + i * 6 + row % 2 * 3, 7 + row * 5, 4, 3, row < 2 ? HEMP[2] : HEMP[1]) + rect(4 + i * 6 + row % 2 * 3, 10 + row * 5, 4, 1, HEMP[0])).join('')).join('');
+  const body = 'M 3 4 L 69 4 L 65 31 Q 64 33.5 61 33.5 L 11 33.5 Q 8 33.5 7 31 Z';
+  return path(body, HEMP[0]) + inside(`<path d="${body}" fill="#ffffff"/>`, weave + polygon([[56, 0], [74, 0], [74, 36], [52, 36]], HEMP[0], 'none')) + path(body, 'none') +
+    path('M 3 0.8 L 69 0.8 L 71 3.5 L 69 6.5 L 3 6.5 L 1 3.5 Z', LEATHER[1]) + rect(3, 2, 65, 1, LEATHER[2]) + rect(30, 7, 3, 26, LEATHER[0]) + rect(41, 7, 3, 26, LEATHER[0]);
+}
+// A great gray eagle, seen from its right side. The archer stands on the saddlecloth.
+function eagleArt(t) {
+  const flap = 0.08 + 0.92 * wave(t);
+  const wing = (dx, far) => {
+    const up = (x, y) => [x + dx, 51 - y * flap + (1 - Math.abs(flap)) * (72 - x) * 0.14];
+    const edge = [[76 + dx, 53], up(70, 22), up(50, 40), up(24, 50)];
+    const back = [up(8, 49), up(13, 41), up(3, 38), up(10, 30), up(2, 25), up(13, 19), up(9, 13), up(22, 9), [36 + dx, 55]];
+    const [dark, base, light] = far ? [PLUMAGE[0], PLUMAGE[0], PLUMAGE[1]] : PLUMAGE;
+    return polygon([...edge, ...back], base) + polygon([up(66, 10), up(48, 34), up(26, 46), up(20, 34), up(28, 14)], far ? base : light, 'none') +
+      [[12, 43], [8, 32], [9, 21]].map(([x, y]) => line([up(x + 24, y * 0.78), up(x, y)], dark)).join('') + (far ? '' : line([[74, 51], up(68, 21), up(49, 38.5), up(26, 48.5)], PLUMAGE[3], 1.4));
+  };
+  return wing(9, true) + shaded('M 34 53 L 6 55 L 1 60 L 8 61 L 3 65 L 11 66 L 9 70 L 36 65 Z', PLUMAGE[1], [['M 0 62 L 36 60 L 36 72 L 0 72 Z', PLUMAGE[0]], ['M 8 55.5 L 34 53.5 L 34 56 L 6 58 Z', PLUMAGE[2]]]) +
+    line([[56, 68], [48, 75], [42, 75]], INK, 4) + line([[56, 68], [48, 75], [42, 75]], BEAK[0], 2) + line([[64, 68], [56, 76], [50, 76]], INK, 4) + line([[64, 68], [56, 76], [50, 76]], BEAK[1], 2) +
+    shaded('M 28 56 Q 40 48 70 48 Q 86 47 94 41 L 104 52 Q 96 68 76 71 Q 44 75 28 62 Z', PLUMAGE[1], [['M 26 62 Q 60 68 98 54 L 104 74 L 26 76 Z', PLUMAGE[0]], ['M 74 47 Q 88 46 96 40 L 106 52 Q 98 62 86 64 Q 90 54 74 47 Z', PLUMAGE[2]]]) +
+    shaded('M 91 45 Q 90 33 101 32 Q 110 32.5 112 40 Q 111 49 103 53 L 98 50 L 95 55 L 92 50 L 88 51 Z', PLUMAGE[3], [['M 90 47 Q 102 50 112 42 L 112 56 L 86 56 Z', PLUMAGE[2]]]) +
+    shaded('M 109.5 37 Q 118 36 119.5 45 Q 115 43 110 44 Z', BEAK[1], [['M 108 41 L 120 41 L 120 47 L 108 47 Z', BEAK[0]]]) + rect(103, 38, 4, 1, INK) + rect(104, 39, 2, 2, BEAK[1]) + rect(105, 39, 1, 2, INK) +
+    wing(0, false) +
+    shaded('M 32 49.5 L 82 46.5 L 81 57 Q 56 63 34 59.5 Z', CLOTH[1], [['M 30 55 L 84 52 L 84 64 L 30 64 Z', CLOTH[0]], ['M 32 49 L 84 46 L 84 48.4 L 32 51.6 Z', CLOTH[2]]]) + line([[34, 58], [56, 58.8], [80, 55.4]], GOLD[1], 1.4);
+}
+
 const DRAWINGS = {
+  lift_timber: () => platformArt(TIMBER, IRON),
+  lift_cloth: () => platformArt(TIMBER, GOLD, clothTrim()),
+  lift_iron: () => platformArt(IRON, GRANITE, grateTrim()),
+  pulley_wood: t => pulleyArt(TIMBER, t),
+  pulley_iron: t => pulleyArt(IRON, t),
+  weight_stone: () => weightArt('stone'),
+  weight_sack: () => weightArt('sack'),
+  weight_iron: () => weightArt('iron'),
+  rope: ropeArt,
+  chain: chainArt,
+  vine: () => vineArt(LEAF, true),
+  vine_dry: () => vineArt(MOSS, false),
+  perch_vine: t => perchArt(LEAF, t, { leaves: true }),
+  perch_dry: t => perchArt(MOSS, t),
+  perch_rope: t => perchArt(HEMP, t),
+  airship: airshipArt,
+  basket: basketArt,
+  eagle: eagleArt,
   arrow: () => arrowArt(0, 0),
   archer_draw: (t, frame, frames) => archerDrawArt(frame / (frames - 1)),
   archer_release: t => archerArt({ string: 80.5 + 4.5 * Math.cos(t * TAU * 2) * (1 - t) ** 1.6, loose: t < 0.4, pose: poseBetween({ hand: [50, 45], elbow: [25, 47] }, CHIN, t) }),
@@ -661,6 +787,24 @@ const PALETTES = {
   tree: [BARK, CHAR, FIRE, RED_SKIN, DOWN, FEATHER],
   apple: [RED_SKIN],
   flame: [FIRE, GAS],
+  lift_timber: [TIMBER, IRON],
+  lift_cloth: [TIMBER, GOLD, HERALDRY],
+  lift_iron: [IRON, GRANITE],
+  pulley_wood: [TIMBER],
+  pulley_iron: [IRON],
+  weight_stone: [GRANITE, IRON],
+  weight_sack: [HEMP, IRON, STRAP],
+  weight_iron: [IRON, GRANITE],
+  rope: [HEMP],
+  chain: [IRON],
+  vine: [LEAF],
+  vine_dry: [MOSS],
+  perch_vine: [LEAF, TIMBER],
+  perch_dry: [MOSS, TIMBER],
+  perch_rope: [HEMP, TIMBER],
+  airship: [CLOTH, GOLD, LEATHER, HEMP],
+  basket: [HEMP, LEATHER],
+  eagle: [PLUMAGE, BEAK, CLOTH, GOLD],
   target: [WOOD, SLATE, FEATHER, RING_BLUE, white],
 };
 function paletteOf(name) {

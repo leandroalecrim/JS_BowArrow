@@ -174,6 +174,25 @@ function createPicture(seed) {
       tower(80, 15, 62, 20);
       picture.fill(join(rect(x + 44 * u, y - 14 * u, 12 * u, 44 * u), disk(x + 50 * u, y - 14 * u, 6 * u)), tones[0]);
     },
+    // The guide posts of the archer's lift, on the left edge. js/rides.js draws the parts that move.
+    liftPosts(tones, brace) {
+      if (brace === 'cross') {
+        for (let y = 14; y < HEIGHT; y += 118) {
+          picture.fill(join(line(10, y, 90, y + 110, 5), line(90, y, 10, y + 110, 5)), tones[0]);
+          picture.shade(rect(10, y + 110, 80, 7), tones, 2);
+        }
+      }
+      if (brace === 'rungs') for (let y = 30; y < HEIGHT; y += 44) picture.shade(rect(10, y, 80, 5), tones, 2);
+      for (const x of [6, 85]) {
+        picture.shade(rect(x, 0, 9, HEIGHT), tones, 2);
+        if (brace === 'rails') for (let y = 26; y < HEIGHT; y += 62) picture.shade(rect(x - 3, y, 15, 7), tones, 2);
+      }
+      picture.shade(rect(0, 0, 104, 9), tones, 2);
+    },
+    // A branch that comes in from the left, high enough to hold the archer's vine.
+    bough(tones) {
+      picture.shade(join(polygon([0, 0], [0, 26], [44, 17], [96, 12], [150, 2], [150, 0]), line(60, 10, 104, 34, 6, 2), line(20, 18, 34, 44, 5, 1.5), line(112, 6, 168, 14, 5, 1.5)), tones, 3);
+    },
     windmill(x, y, size, tones, turn) {
       const top = y - size;
       picture.shade(polygon([x - size * 0.11, top], [x + size * 0.11, top], [x + size * 0.17, y + 60], [x - size * 0.17, y + 60]), tones, 3);
@@ -203,6 +222,7 @@ function meadow(p) {
   p.below(near, '#4a8a5e', '#5a9a68', 4);
   p.below(ridge(p.random, 530, 14, 300), '#417f56', '#4d8c5f', 4);
   p.grass(near, ['#5a9a68', '#3b754f', '#64a36e'], 330);
+  p.liftPosts(['#4b7a80', '#5f8f90', '#7aa6a2'], 'cross');
 }
 function village(p) {
   p.sky(['#4a7fa8', '#558ab0', '#6195b6', '#6fa0ba'], 380);
@@ -226,6 +246,7 @@ function village(p) {
   for (const y of [526, 541]) p.shade(rect(0, y, WIDTH, 5), ['#4e7f78', '#5e8f84', '#70a092'], 2);
   p.below(ridge(p.random, 552, 5, 200), '#3d7a5e', '#498768', 4);
   p.grass(near, ['#559577', '#3a7159', '#5f9f7f'], 260);
+  p.liftPosts(['#4a7480', '#5e8a90', '#7ba3a2'], 'rungs');
 }
 function garden(p) {
   p.sky(['#3f7a5c', '#458162', '#4c8867', '#54906c'], 420, 14);
@@ -246,6 +267,7 @@ function garden(p) {
     p.fill(join(rect(x - 2, y - 2, 6, 2), rect(x, y - 4, 2, 6)), color);
     p.fill(rect(x, y - 2, 2, 2), '#b9c4b4');
   }
+  p.bough(['#33664f', '#3c7359', '#4c8768']);
 }
 function swamp(p) {
   p.sky(['#545470', '#5c5b77', '#66647e', '#716e86'], 430);
@@ -270,6 +292,7 @@ function swamp(p) {
     p.fill(line(x, y, x + p.random(-8, 8), top, 3, 1.5), ['#485566', '#526071'][i % 2]);
     if (i % 3 === 0) p.fill(disk(x, top + 6, 3, 9), '#5f5a72');
   }
+  p.bough(['#4c4b64', '#5a5973', '#6d6b84']);
 }
 function tournament(colors) {
   return p => {
@@ -292,17 +315,18 @@ function tournament(colors) {
     // Mown stripes that meet at the horizon.
     for (let i = -9; i < 10; i++) p.fill(polygon([400 + i * 48, 447], [424 + i * 48, 447], [450 + i * 150, 600], [375 + i * 150, 600]), colors.field[2]);
     p.grass(near, colors.blades, 210, 6);
+    p.liftPosts(colors.tower, 'cross');
   };
 }
 const tournamentDay = tournament({
   sky: ['#4a86a0', '#548fa6', '#6099ab', '#6da4b0'], cloud: ['#669eaf', '#77aab7', '#86b5be'],
-  far: ['#5a9396', '#669d9d'], castle: ['#4e848f', '#5f9499', '#73a4a4'], roof: '#4a7990',
+  far: ['#5a9396', '#669d9d'], castle: ['#4e848f', '#5f9499', '#73a4a4'], roof: '#4a7990', tower: ['#4e7f88', '#648f94', '#80aaa8'],
   trees: ['#3c746c', '#457e74', '#548b7e'], tent: ['#5d8f98', '#77a6a8', '#90b8b4'],
   field: ['#4a8a62', '#5a9a6e', '#458259'], blades: ['#5a9a6e', '#3b744e'],
 });
 const tournamentDusk = tournament({
   sky: ['#575a86', '#64638d', '#706990', '#7c7296'], cloud: ['#6a658e', '#78719a', '#867ca2'],
-  far: ['#686789', '#747194'], castle: ['#54567c', '#626389', '#767499'], roof: '#4f5279',
+  far: ['#686789', '#747194'], castle: ['#54567c', '#626389', '#767499'], roof: '#4f5279', tower: ['#54567c', '#6b6a8e', '#8682a3'],
   trees: ['#464f70', '#505a79', '#5e6785'], tent: ['#65668c', '#7a799c', '#918dab'],
   field: ['#526a78', '#617986', '#4c6371'], blades: ['#617986', '#445a69'],
 });
@@ -327,6 +351,11 @@ function volcano(p) {
     const r = p.random(8, 24);
     p.shade(polygon([x - r, y], [x - r * 0.7, y - r * 0.6], [x - r * 0.1, y - r * 0.9], [x + r * 0.6, y - r * 0.6], [x + r, y]), ['#435060', '#546171', '#657382'], 3);
   }
+  // The mine shaft, cut in the rock.
+  const rock = Array.from({ length: 21 }, (_, i) => [104 + p.random(-7, 9), i * 30]);
+  p.shade(polygon([-9, -9], [104, -9], ...rock, [104, 609], [-9, 609]), ['#435060', '#4d5a6a', '#5e6c7b'], 5);
+  for (let i = 0; i < 26; i++) p.shade(rect(p.random(-10, 84), p.random(0, 590), p.random(12, 30), p.random(5, 12)), ['#435060', '#526070', '#5a6877'], 2);
+  p.liftPosts(['#4a5768', '#667583', '#7f8c98'], 'rails');
 }
 function skies(p) {
   p.sky(['#4b7ea3', '#5487aa', '#5f91b0', '#6b9bb5', '#78a5ba'], 520);
@@ -361,6 +390,10 @@ function windmills(p) {
     p.fill(line(x, y, x - 5, y - 12, 2, 1.5), color);
     p.fill(line(x - 5, y - 12, x - 13, y - 15, 3, 2), color);
   }
+  // The wall of a mill, with the hoist that takes its sacks up.
+  p.shade(rect(-9, -9, 113, 620), ['#437d79', '#4f8a83', '#5a958b'], 4);
+  for (let row = 0; row < 25; row++) for (let i = 0; i < 4; i++) if (p.random() < 0.45) p.shade(rect(i * 28 - row % 2 * 14, row * 24 + 3, 24, 18), ['#437d79', '#548f87', '#5f9a90'], 2);
+  p.liftPosts(['#437d79', '#6aa195', '#82b3a5'], 'rungs');
 }
 function darkForest(p) {
   p.sky(['#3e5f6e', '#456876', '#4d717d', '#567b84'], 440, 12);
@@ -376,6 +409,7 @@ function darkForest(p) {
   p.below(near, '#3e636a', '#4a7076', 4);
   p.below(ridge(p.random, 562, 8, 200), '#385b62', '#44696f', 4);
   p.grass(near, ['#4a7076', '#325259', '#527a7e'], 280, 9);
+  p.bough(['#35535f', '#3f606d', '#517681']);
 }
 function ashValley(p) {
   p.sky(['#627c83', '#6a848b', '#738c91', '#7d9597'], 400);
@@ -428,6 +462,8 @@ function dungeon(p) {
   p.below(() => 540, '#5a5a69', '#73737f', 4);
   for (let i = -9; i < 10; i++) p.fill(line(400 + i * 74, 544, 400 + i * 120, 602, 2), joint);
   p.fill(rect(0, 566, WIDTH, 2), joint);
+  p.fill(rect(15, 0, 70, HEIGHT), '#565666');
+  p.liftPosts(['#4d4d5e', '#6d6d7c', '#838391'], 'rails');
 }
 
 // Named by the scene of each level in js/config.js. The number seeds the random details.

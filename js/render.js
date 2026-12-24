@@ -74,7 +74,10 @@ function drawForest() {
 function render() {
   fitCanvas();
   drawBackground();
+  const ride = currentRide();
+  ride.draw(ride);
   drawArcher();
+  ride.drawFront?.(ride);
   targets.forEach(renderTarget);
   // In front of the targets, so the tip is visible where it strikes.
   arrows.forEach(drawArrow);

@@ -12,69 +12,70 @@ const MAX_CARRIED_ARROWS = 10;
 
 // targetType names an entry of TARGET_TYPES (js/targets/). messenger adds the dove that must not be hit,
 // forest the flame that lights arrows and the apples the trees throw, clouds the ones that hide arrows.
+// ride names what carries the archer up and down (js/rides.js); it is only seen, never hit.
 // scene names the picture in images/backgrounds/; background is its main color, used by the HUD and until it loads.
 const LEVELS = [
   {
     id: 1, description: 'Practice', goal: 'Shoot all red balloons.',
     targetType: 'balloon', targets: 15, arrow: 20, time: 60, speed: 60,
     firstColumn: 400, spawnType: 'line', sway: 0, swayRate: 0,
-    scene: 'meadow', background: '#5698ad',
+    scene: 'meadow', ride: 'castle_lift', background: '#5698ad',
   },
   {
     id: 2, description: 'Avoid the yellow balloons', goal: 'Shoot red balloons. Avoid yellow balloons.',
     targetType: 'balloon', targets: 15, friendlyTargets: 5, arrow: 20, time: 90, speed: 80,
     firstColumn: 290, spawnType: 'random', sway: 10, swayRate: 1.0,
-    scene: 'village', background: '#558ab0',
+    scene: 'village', ride: 'barn_lift', background: '#558ab0',
   },
   {
     id: 3, description: 'Butterflies in bubbles', goal: 'Pop the bubbles to free every butterfly.',
     targetType: 'bubble', targets: 15, arrow: 20, time: 75, speed: 75,
-    scene: 'garden', background: '#458162',
+    scene: 'garden', ride: 'vine', background: '#458162',
   },
   {
     id: 4, description: 'SLIMED — survive the swamp', goal: 'Shoot or dodge the slimes. Feathers protect against contact.',
     targetType: 'slime', targets: 12, arrow: 20, time: 90, speed: 55,
-    scene: 'swamp', background: '#5c5b77',
+    scene: 'swamp', ride: 'dry_vine', background: '#5c5b77',
   },
   {
     id: 5, description: 'Bulls Eye — hit the white center', goal: 'You need a bull\'s eye to continue: hit the white center of the moving target.',
     targetType: 'bullseye', targets: 1, arrow: 20, time: 90, speed: 54, start: { y: 55, direction: -1 },
-    scene: 'tournament_day', background: '#548fa6',
+    scene: 'tournament_day', ride: 'tournament_lift', background: '#548fa6',
   },
   {
     id: 6, description: 'FIREBALLS — shoot or dodge the lava rocks', goal: 'Shoot or dodge the fireballs. Feathers protect against contact.',
     targetType: 'fireball', targets: 18, arrow: 20, time: 90, speed: 95,
-    scene: 'volcano', background: '#536375',
+    scene: 'volcano', ride: 'mine_lift', background: '#536375',
   },
   {
     id: 7, description: 'Unfriendly Skies — protect the white dove', goal: 'Shoot every vulture. Protect the white dove and let none pass.',
     targetType: 'vulture', targets: 12, arrow: 20, time: 90, speed: 60, messenger: true,
-    scene: 'skies', background: '#5487aa',
+    scene: 'skies', ride: 'airship', background: '#5487aa',
   },
   {
     id: 8, description: 'Whrrrrrrrrr — survive the whirling blades', goal: 'Shoot or dodge the whirling blades. Feathers protect against contact.',
     targetType: 'whirl', targets: 75, arrow: 20, time: 75, speed: 165,
-    scene: 'windmills', background: '#478883',
+    scene: 'windmills', ride: 'mill_lift', background: '#478883',
   },
   {
     id: 9, description: 'Dark Forest — burn the angry trees', goal: 'Shoot through the rising flame to light your arrow and burn every tree. Dodge the apples.',
     targetType: 'tree', targets: 7, arrow: 20, time: 120, speed: 0, forest: true,
-    scene: 'dark_forest', background: '#456876',
+    scene: 'dark_forest', ride: 'rope', background: '#456876',
   },
   {
     id: 10, description: 'Bulls Eye — test your skill again', goal: 'You need a bull\'s eye to continue. The outer rings only give points.',
     targetType: 'bullseye', targets: 1, arrow: 20, time: 90, speed: 54, start: { y: 390, direction: 1 },
-    scene: 'tournament_dusk', background: '#64638d',
+    scene: 'tournament_dusk', ride: 'tournament_lift', background: '#64638d',
   },
   {
     id: 11, description: 'Marching Pyronians — shoot them while they are dark', goal: 'Bright Pyronians burn your arrows. Shoot them while they are dark, or get out of their way.',
     targetType: 'pyronian', targets: 100, arrow: 20, time: 90, speed: 127,
-    scene: 'ash_valley', background: '#6a848b',
+    scene: 'ash_valley', ride: 'eagle', background: '#6a848b',
   },
   {
     id: 12, description: 'Imprisoned — free the fairies', goal: 'Pop the bubbles to free every fairy. The strange clouds hide your arrows.',
     targetType: 'fairy', targets: 10, arrow: 20, time: 90, speed: 54, clouds: true,
-    scene: 'dungeon', background: '#646474',
+    scene: 'dungeon', ride: 'dungeon_lift', background: '#646474',
   },
 ];
 
@@ -114,6 +115,25 @@ const SPRITES = {
   dove: { w: 28, h: 26, frames: 20, fps: 30 },
   // Quivers when an arrow strikes; the last frame is the target at rest.
   target: { w: 20, h: 40, frames: 16 },
+  // What carries the archer. A pulley shows a quarter of a turn; ropes are pieces to stack.
+  lift_timber: { w: 96, h: 17, frames: 1 },
+  lift_cloth: { w: 96, h: 26, frames: 1 },
+  lift_iron: { w: 96, h: 23, frames: 1 },
+  pulley_wood: { w: 40, h: 37, frames: 8 },
+  pulley_iron: { w: 40, h: 37, frames: 8 },
+  weight_stone: { w: 24, h: 34, frames: 1 },
+  weight_sack: { w: 24, h: 34, frames: 1 },
+  weight_iron: { w: 24, h: 34, frames: 1 },
+  rope: { w: 8, h: 24, frames: 1 },
+  chain: { w: 8, h: 24, frames: 1 },
+  vine: { w: 20, h: 24, frames: 1 },
+  vine_dry: { w: 20, h: 24, frames: 1 },
+  perch_vine: { w: 70, h: 66, frames: 16, fps: 8 },
+  perch_dry: { w: 70, h: 66, frames: 16, fps: 6 },
+  perch_rope: { w: 70, h: 66, frames: 16, fps: 7 },
+  airship: { w: 108, h: 230, frames: 16, fps: 8 },
+  basket: { w: 72, h: 35, frames: 1 },
+  eagle: { w: 122, h: 104, frames: 16, fps: 16 },
 };
 
 // Seconds to take an arrow and draw it, and for the string to settle after a shot.
