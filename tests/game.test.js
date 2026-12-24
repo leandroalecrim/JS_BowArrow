@@ -14,11 +14,11 @@ const scripts = [...page.matchAll(/<script src="([^"]+)"/g)].map(([, src]) => {
   const filename = path.join(__dirname, '..', src);
   return new vm.Script(fs.readFileSync(filename, 'utf8'), { filename });
 });
-async function game({ blockedStorage = false, failImage = false, failScenes = false, savedCheckpoint = null, savedDragPreset = null } = {}) {
+async function game({ blockedStorage = false, failImage = false, failScenes = false, savedCheckpoint = null, savedDragPreset = null, saved = {} } = {}) {
   const elements = {};
-  const store = new Map();
+  const store = new Map(Object.entries(saved));
   if (savedDragPreset !== null) store.set('bowArrow.dragPreset', savedDragPreset);
-  if (savedCheckpoint !== null) store.set('bowArrow.checkpoint', savedCheckpoint);
+  if (savedCheckpoint !== null) store.set('tallowKing.checkpoint', savedCheckpoint);
   const context = new Proxy({}, { get: (target, name) => target[name] ?? (() => {}) });
   function element(id) {
     return elements[id] ||= { textContent: '', handlers: {}, addEventListener(type, fn) { this.handlers[type] = fn; }, setAttribute(name, value) { this[name] = value; }, getContext() { return context; }, focus() {}, setPointerCapture() {}, getBoundingClientRect() { return { top: 100, height: 300 }; } };
@@ -238,7 +238,7 @@ test('last hit wins before pop finishes and final bonus persists', async () => {
   assert.equal(g.run('score'), 220);
   assert.equal(g.elements.score.textContent, '220');
   assert.equal(g.elements.highScore.textContent, 'High Score: 220');
-  assert.equal(g.store.get('bowArrow.highScore'), '220');
+  assert.equal(g.store.get('tallowKing.highScore'), '220');
   g.run('shootOrReload(); update(10)');
   assert.equal(g.run('score'), 220);
 });
@@ -635,7 +635,7 @@ test('feathers absorb damage once with paused invulnerability and defeat without
 test('checkpoint persists between levels and survives page reload without doubling resources', async () => {
   const g=await game();
   g.run('start(); score=100; arrowsLeft=7; magicFeathers=2; remainingTime=10; targets=[]; checkGameOver()');
-  const saved=g.store.get('bowArrow.checkpoint');
+  const saved=g.store.get('tallowKing.checkpoint');
   assert.equal(JSON.parse(saved).score,270);
   const reloaded=await game({savedCheckpoint:saved});
   assert.equal(reloaded.elements.continueButton.hidden,false);
@@ -651,6 +651,18 @@ test('checkpoint persists between levels and survives page reload without doubli
   assert.equal(reloaded.run('levelHits'),0);
   assert.equal(reloaded.run('protectionTime'),0);
 });
+test('progress saved before 2.0.0 is not continued, but preferences are kept', async () => {
+  const g=await game({saved:{
+    'bowArrow.checkpoint':JSON.stringify({version:1,levelIndex:6,score:900,arrowsLeft:12,magicFeathers:5}),
+    'bowArrow.highScore':'5000','bowArrow.sound':'off','bowArrow.leftHanded':'yes','bowArrow.dragPreset':'2',
+  }});
+  assert.equal(g.run('checkpoint'),null);
+  assert.equal(g.run('highScore'),0);
+  assert.equal(g.run('soundEnabled'),false);
+  assert.equal(g.run('leftHanded'),true);
+  assert.equal(g.run('dragPreset'),2);
+});
+
 test('invalid checkpoints are ignored and unavailable storage keeps an in-memory retry', async () => {
   for (const value of ['invalid', '{}', '{"version":1,"levelIndex":99,"score":0,"arrowsLeft":0,"magicFeathers":0}', '{"version":1,"levelIndex":1,"score":-1,"arrowsLeft":0,"magicFeathers":0}']) {
     const g=await game({savedCheckpoint:value});
@@ -666,13 +678,13 @@ test('invalid checkpoints are ignored and unavailable storage keeps an in-memory
 test('new checkpoints replace previous progress and final victory removes the save', async () => {
   const g=await game();
   g.run('start(); targets=[]; checkGameOver(); nextLevel(); targets=[]; checkGameOver()');
-  assert.equal(JSON.parse(g.store.get('bowArrow.checkpoint')).levelIndex,2);
+  assert.equal(JSON.parse(g.store.get('tallowKing.checkpoint')).levelIndex,2);
   for (let level=2; level<12; level++) g.run('nextLevel(); '+SKIP+' targets=[]; checkGameOver()');
   assert.equal(g.run('cutscene.name'),'ending');
   g.run('endCutscene()');
   assert.equal(g.run('state'),'won');
   assert.equal(g.run('checkpoint'),null);
-  assert.equal(g.store.has('bowArrow.checkpoint'),false);
+  assert.equal(g.store.has('tallowKing.checkpoint'),false);
 });
 test('touch and pen move without firing; mouse and shoot button still fire', async () => {
   const g=await game();
@@ -983,7 +995,7 @@ test('a scene waits while the options are open, and a click closes them first', 
 test('the scene before level 4 plays on arrival and on Continue, not after a defeat', async () => {
   const g = await game();
   g.run('startLevel(2); score=50; targets=[]; checkGameOver()');
-  const saved = g.store.get('bowArrow.checkpoint');
+  const saved = g.store.get('tallowKing.checkpoint');
   g.elements.nextLevelButton.handlers.click();
   assert.equal(g.run('cutscene.name'), 'before4');
   g.run('endCutscene()');
