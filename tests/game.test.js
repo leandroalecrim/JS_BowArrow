@@ -843,12 +843,12 @@ test('stage 11 bright Pyronians burn the arrow; dark ones fall and let it fly on
   assert.equal(g.run('targets[0].hit'),false);
   assert.equal(g.run('arrows.length'),0);
   assert.equal(g.run('score'),0);
-  assert.equal(g.run('arrowsLeft'),20);
+  assert.equal(g.run('arrowsLeft'),30);
   g.run('shot(0.1)');
   assert.equal(g.run('targets[0].hit'),true);
   assert.equal(g.run('arrows.length'),1);
   assert.equal(g.run('score'),20);
-  assert.equal(g.run('arrowsLeft'),21);
+  assert.equal(g.run('arrowsLeft'),31);
 });
 test('stage 11 contact costs a feather or the game, whether dark or bright', async () => {
   for (const time of [0.1,0.4]) {
@@ -860,6 +860,12 @@ test('stage 11 contact costs a feather or the game, whether dark or bright', asy
     g.run('startLevel(10); '+touch);
     assert.equal(g.run('state'),'lost');
   }
+});
+test('stage 11 supplies ten more arrows than the other levels', async () => {
+  const g=await game();
+  g.run('startLevel(10)');
+  assert.equal(g.run('arrowsLeft'),30);
+  assert.ok(g.run('LEVELS.every(l=>l.arrow===(l.id===11?30:20))'));
 });
 test('stage 12 bubbles and clouds share evenly spaced columns, leave the screen at both ends and keep their speed', async () => {
   const g=await game();
@@ -1022,8 +1028,11 @@ test('mobile briefing freezes stage until Begin and returns for checkpoints', as
 });
 test('shot feedback expires and feather damage is announced', async () => {
   const g=await game();
-  g.run('start(); shootOrReload()');
-  assert.equal(g.elements.bowStatus.textContent,'Arrow fired!');
+  g.run('start(); update(1/120)');
+  assert.equal(g.elements.bowStatus.textContent,'');
+  g.run('shootOrReload()');
+  assert.equal(g.elements.shootButton['data-feedback'],'shoot');
+  assert.ok(g.elements.bowStatus.textContent.includes('reload'));
   g.run('update(0.3)');
   assert.equal(g.elements.shootButton['data-feedback'],'');
   g.run('magicFeathers=1; receivePlayerHit()');
