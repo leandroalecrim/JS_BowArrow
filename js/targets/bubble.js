@@ -14,10 +14,6 @@ TARGET_TYPES.bubble = {
     });
   },
   move: moveBetweenEdges,
-  collides(box, target) {
-    // 32px bubble has a 2px transparent margin and a 14px radius.
-    return circleCollision(box, target.x + target.w / 2, target.y + target.h / 2, target.w / 2 - 2);
-  },
   draw(target) {
     drawSprite('bubble', target, hitFade(target, 0.18));
     const frame = Math.floor((target.motionTime + target.popTime + target.phase) / 0.12) % BUTTERFLY_FRAMES.length;

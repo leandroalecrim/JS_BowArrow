@@ -17,6 +17,7 @@ The game uses plain scripts, loaded in order by `index.html`, so it still opens 
 | `js/config.js` | Levels, sprite names and balance values |
 | `js/storage.js` | Saved progress and preferences |
 | `js/state.js` | All shared mutable game state |
+| `js/silhouettes.js` | Solid pixels of each sprite, generated for collision |
 | `js/collision.js` | Geometry helpers |
 | `js/targets/` | One definition per target type: creation, movement, collision and drawing |
 | `js/messenger.js` | The white dove mission |
@@ -52,7 +53,7 @@ Merge with `--no-ff` so each feature, release and hotfix stays visible in the hi
 
 ## Gameplay improvements
 
-The practice level has straight-moving balloons. Level 2 allows 75 seconds, with balloons rising at 80 pixels per second and a gentle horizontal drift. Level 3 recreates the described butterfly-in-bubble scene: 15 bubbles move up and down in fixed columns, reverse direction at the edges and contain butterflies with animated wings. The third level allows 75 seconds and adds 20 arrows to the remaining stock. Hitting a bubble fades its rim and releases the butterfly upward; each target scores once. Bubble collision uses the circular outline rather than transparent sprite corners.
+The practice level has straight-moving balloons. Level 2 allows 75 seconds, with balloons rising at 80 pixels per second and a gentle horizontal drift. Level 3 recreates the described butterfly-in-bubble scene: 15 bubbles move up and down in fixed columns, reverse direction at the edges and contain butterflies with animated wings. The third level allows 75 seconds and adds 20 arrows to the remaining stock. Hitting a bubble fades its rim and releases the butterfly upward; each target scores once. Arrow collision compares the visible pixels of the arrow and the target, so transparent corners and a balloon's string do not count, and neither does anything outside the screen. A bubble counts as a full disk.
 
 Short synthesized effects signal shooting, reloading, hits, level completion, victory and defeat. Use Sound: On/Off to toggle them; the preference is saved when storage is available. Audio begins after a user action and is optional in browsers without Web Audio support.
 
@@ -64,7 +65,7 @@ The game preloads sprites and uses a fixed simulation step for consistent moveme
 
 ## Sprites
 
-Sprites retain their original dimensions and exact transparency masks: balloons 25x46, arrow 32x5. Refined colors improve contrast while preserving pixel art and animation alignment. All sprites follow the style of those originals: pixels are either opaque or transparent, each sprite uses at most 16 colors, and it is drawn at its native size on whole pixels without smoothing. `node scripts/build-sprites.js` builds every other sprite (archer, enemies, birds, target, bubble, butterflies) from `images/source-art` in that style, and shortens the straight grip of the 64x64 bow frames so the bow fits the archer without being scaled. A shot empties the bow at once; reloading nocks an arrow and draws the string. Arrow collision matches its visible 32x5 rectangle. Originals, generation prompts and a comparison image are preserved under `images/originals` and `images/source-art`.
+Sprites retain their original dimensions and exact transparency masks: balloons 25x46, arrow 32x5. Refined colors improve contrast while preserving pixel art and animation alignment. All sprites follow the style of those originals: pixels are either opaque or transparent, each sprite uses at most 16 colors, and it is drawn at its native size on whole pixels without smoothing. `node scripts/build-sprites.js` builds every other sprite (archer, enemies, birds, target, bubble, butterflies) from `images/source-art` in that style, and shortens the straight grip of the 64x64 bow frames so the bow fits the archer without being scaled. A shot empties the bow at once; reloading nocks an arrow and draws the string. After changing a sprite that arrows can hit, run `node scripts/build-silhouettes.js`; a test fails if the collision data is out of date. Originals, generation prompts and a comparison image are preserved under `images/originals` and `images/source-art`.
 
 The third level adds a 32x32 bubble and two 18x18 butterfly wing frames. Their generated sources, exact prompts and visual preview are under `images/source-art` (see `bubble-prompts.md`). Yellow balloons use their own sprites (`images/baloon_yellow*.png`), recolored from the red balloon frames with the same dimensions, transparency and collision geometry. They do not rely on canvas filters, which Safari does not support by default. On Windows, run `./tests/sprites.test.ps1` to verify the 13 original sprites plus the dimensions and transparency of the others.
 
@@ -96,10 +97,10 @@ Completing a non-final level automatically saves the next level, score, unused a
 
 ## Level 5: Bulls Eye
 
-The fifth stage is an accuracy challenge inspired by the original requirement to score a bullseye: https://en.everybodywiki.com/Bow_and_Arrow_(pc_game). One 80-pixel target moves vertically at 70 pixels per second and reverses at the boundaries. Its concentric rings use the transparent ImageGen sprite images/target.png, normalized to 80x80; the gold center has an 8-pixel radius. Aim a horizontal arrow through the gold center: aim is evaluated at the arrow tip's first contact with the target, so the front rim cannot block a correctly aligned shot. Outer-ring hits consume the fired arrow, briefly flash the rim and give no rewards. A bullseye completes the stage with normal hit and completion rewards.
+The fifth stage is an accuracy challenge inspired by the original requirement to score a bullseye: https://en.everybodywiki.com/Bow_and_Arrow_(pc_game). One 80-pixel target moves vertically at 70 pixels per second and reverses at the boundaries. Its concentric rings use the transparent ImageGen sprite images/target.png, normalized to 80x80; the gold center has a 7-pixel radius. Aim a horizontal arrow through the gold center: aim is evaluated when the arrow tip reaches the gold center's column, so the front rim cannot block a correctly aligned shot. Outer-ring hits consume the fired arrow, briefly flash the rim and give no rewards. A bullseye completes the stage with normal hit and completion rewards.
 
 The stage allows 75 seconds and supplies 20 arrows in addition to carried stock. No enemies attack here; feathers are preserved. Clearing level 4 saves a checkpoint for level 5. Continue restores that checkpoint after failure. Completing level 5 saves a checkpoint and unlocks level 6. Movement, sizes and timer are adaptation choices, not visually verified original values.
-The stage-5 target is tilted toward the archer on the left. Its 80x80 sprite contains a centered 40x80 elliptical disk; collision ignores the transparent side margins. The gold scoring tolerance remains 8 pixels vertically. The edited ImageGen source and exact prompt are target-angled-reference.png and target-angled-prompt.md under images/source-art.
+The stage-5 target is tilted toward the archer on the left. Its 80x80 sprite contains a centered 40x80 elliptical disk; collision ignores the transparent side margins. The gold scoring tolerance is the visible 7 pixels vertically. The edited ImageGen source and exact prompt are target-angled-reference.png and target-angled-prompt.md under images/source-art.
 
 ## Level 6: FIREBALLS
 

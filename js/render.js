@@ -63,8 +63,9 @@ function render() {
   ctx.fillStyle = currLevel?.background ?? DEFAULT_BACKGROUND;
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
   drawArcher();
-  arrows.forEach(a => drawSprite('arrow', a));
   targets.forEach(renderTarget);
+  // In front of the targets, so the tip is visible where it strikes.
+  arrows.forEach(a => drawSprite('arrow', a));
   if (dove && !dove.hit) drawSprite('dove', dove);
   drawOverlay();
 }
