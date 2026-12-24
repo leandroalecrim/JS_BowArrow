@@ -133,7 +133,8 @@ function shootOrReload() {
     bow.animationTime = 0;
   } else {
     playSound('shoot');
-    arrows.push({ x: bow.x + bow.w - 14, y: bow.y + bow.h / 2 - 2, w: 32, h: 5 });
+    // The arrow leaves from the resting string.
+    arrows.push({ x: bow.x + 56, y: bow.y + bow.h / 2 - 2, w: SPRITES.arrow.w, h: SPRITES.arrow.h });
     arrowsLeft--;
     bow.empty = true;
     bow.animationTime = 0;
@@ -179,7 +180,7 @@ function updateTimers(dt) {
 function updateBow(dt) {
   const direction = (keys.has('ArrowDown') ? 1 : 0) - (keys.has('ArrowUp') ? 1 : 0);
   moveBowTo(bow.y + direction * BOW_SPEED * dt);
-  if (bow.animationTime !== null) bow.animationTime = Math.min(BOW_ANIMATION_TIME, bow.animationTime + dt);
+  if (bow.animationTime !== null) bow.animationTime = Math.min(BOW_DRAW_TIME, bow.animationTime + dt);
 }
 function updateTargets(dt) {
   for (const t of targets) {

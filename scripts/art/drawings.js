@@ -11,16 +11,18 @@ const PALETTE = {
 // Colors the palette lacks are checkerboards of two palette colors. Keys are placeholders in the drawings.
 const MIXES = {
   '#ffd0a0': ['yellow', 'white'],
-  '#a06060': ['maroon', 'gray'],
+  '#a06060': ['maroon', 'olive'],
   '#ff8020': ['red', 'yellow'],
   '#604010': ['maroon', 'olive'],
 };
-const { black, maroon, silver, gray, red, lime, yellow, blue, cyan, white } = PALETTE;
+const { black, maroon, green, silver, gray, red, lime, yellow, blue, cyan, white } = PALETTE;
 const [SKIN, TUNIC, ORANGE, BROWN] = Object.keys(MIXES);
 
 const n = value => Number(value.toFixed(2));
 const lerp = (a, b, t) => a + (b - a) * t;
 const wave = (t, offset = 0) => Math.sin((t + offset) * TAU);
+const ease = t => t * t * (3 - 2 * t);
+const mix = (a, b, t) => a.map((value, i) => lerp(value, b[i], t));
 const points = list => list.map(([x, y]) => n(x) + ' ' + n(y)).join(' L ');
 
 function path(d, fill, stroke = black, width = 1) {
@@ -31,6 +33,12 @@ function ellipse(x, y, rx, ry, fill, stroke = 'none', width = 1) {
 }
 function line(list, color, width = 1) {
   return path('M ' + points(list), 'none', color, width);
+}
+function polygon(list, fill, stroke = black, width = 1) {
+  return path('M ' + points(list) + ' Z', fill, stroke, width);
+}
+function rect(x, y, width, height, fill) {
+  return `<rect x="${n(x)}" y="${n(y)}" width="${n(width)}" height="${n(height)}" fill="${fill}"/>`;
 }
 // A limb is a thick line with an outline around it.
 function limb(list, color, width) {
@@ -48,57 +56,87 @@ function burst(t, { x, y, count, from, to, size, colors, stroke = black }) {
 }
 
 function arrowArt(x, y) {
-  return `<g transform="translate(${n(x)} ${n(y)})"><path d="M 0 0 H 6 V 5 H 0 Z" fill="${red}"/><path d="M 0 2 H 30 V 3 H 0 Z" fill="${black}"/>` +
-    `<path d="M 28 1 H 30 V 2 H 32 V 3 H 30 V 4 H 28 Z" fill="${silver}"/></g>`;
+  return `<g transform="translate(${Math.round(x)} ${Math.round(y)})">` + rect(0, 0, 8, 5, red) + rect(0, 2, 48, 1, black) + rect(48, 2, 2, 1, silver) + '</g>';
 }
-// pull: 0 is a resting string, 1 is fully drawn. shake bends a resting string after a shot.
-function archerArt({ pull, armed, shake = 0, breath = 0 }) {
-  const tipX = lerp(32.5, 29.5, pull);
-  const tipY = lerp(11.5, 13.5, pull);
-  const string = lerp(32.5, 18.5, pull) + shake;
-  const hand = armed ? [string, 32.5] : [20, 31.5 + 0.6 * wave(breath)];
-  const elbow = armed ? [lerp(23, 9, pull), lerp(37, 34, pull)] : [9.5, 34.5 + 0.6 * wave(breath)];
-  const head = 0.7 * wave(breath);
-  const flutter = 1.2 * wave(breath, 0.2);
-  const limbEnd = side => {
-    const at = y => n(32.5 + side * (32.5 - y));
-    return `M 43.5 ${at(28)} C 43 ${at(22)} ${n(tipX + 1)} ${at(tipY + 6)} ${n(tipX + 0.5)} ${at(tipY)} Q ${n(tipX + 1)} ${at(tipY - 3)} ${n(tipX + 5)} ${at(tipY - 4)}`;
+// The archer's arm holding the string: where the hand and the elbow are in each key pose.
+const CHIN = { hand: [53, 45], elbow: [28, 47] };
+const QUIVER = { hand: [36, 29], elbow: [25, 41] };
+const STRING = { hand: [77, 43.5], elbow: [47, 47] };
+function poseBetween(a, b, t) {
+  return { hand: mix(a.hand, b.hand, ease(t)), elbow: mix(a.elbow, b.elbow, ease(t)) };
+}
+// string is the x of the string's middle, 80.5 at rest. arrow is the x of its tail, or null.
+function archerArt({ pose = CHIN, string = 80.5, arrow = null, breath = 0, loose = false }) {
+  const bend = Math.max(0, 80.5 - string) / 26;
+  const tip = [80.5 - 2 * bend, 5.5 + 3 * bend];
+  const flutter = 1.3 * wave(breath, 0.2);
+  const head = Math.round(0.8 * wave(breath));
+  const limbOf = side => {
+    const at = (x, y) => [x - (y < 20 ? 2 * bend : 0), 46 - side * (46 - y - (y < 20 ? 3 * bend : 0))];
+    return line([at(92.5, 42), at(92.5, 35), at(90, 26), at(84.5, 16)], black, 2.6) + line([at(84.5, 16), at(82, 10), at(82.2, 4.5)], black, 1.8) + line([at(82.2, 4.5), at(84.5, 0), at(89, -1.5)], black, 1.1);
   };
-  return [
-    // Quiver
-    line([[11, 26], [11, 20]], red, 2) + line([[14, 26], [14, 19]], red, 2) + path('M 9 26 H 16 L 18 40 H 14 Z', gray),
-    // Legs, torn shorts and pointed shoes
-    limb([[18, 48], [16.5, 56]], SKIN, 3) + limb([[26, 48], [27, 56]], SKIN, 3),
-    path('M 13.5 55.5 L 20 57 Q 20 61.5 14 61.5 H 4.5 Q 5 59.5 11 59 Z', lime),
-    path('M 24.5 57 L 30.5 55.5 L 32 59 Q 39 59.5 39.5 61.5 H 27 Q 24.5 61 24.5 57 Z', lime),
-    path('M 14.5 43 H 29.5 L 30 51 L 27.5 49.5 L 25.5 51.5 L 23.5 49 L 22 45.5 L 21 51 L 18.5 49.5 L 16.5 51.5 L 14 49.5 Z', lime),
-    // Bow arm and tunic
-    limb([[29, 32.5], [41, 32.5]], SKIN, 3),
-    path('M 15 29.5 Q 20 27.5 27 28.5 L 32.5 30 L 32 35.5 L 28.5 36 L 28.5 45 H 14 Z', TUNIC),
-    line([[23, 30], [23, 44]], black) + line([[15.5, 31], [27, 43]], black, 1.6),
-    // Head
-    `<g transform="translate(0 ${n(head)})">`,
-    path('M 16.5 15 H 31 L 31.5 19 L 33.5 22.5 L 31 24 L 30 27.5 Q 24 30 19 27 Q 16.5 24 16.5 15 Z', SKIN),
-    path('M 16.5 14.5 H 31 V 17 L 22 17.5 L 20.5 23 L 18.5 25.5 Q 16 21 16.5 14.5 Z', yellow, black, 0.8),
-    path('M 20.5 22.5 L 18 18.5 L 22.5 20.5 Z', SKIN, black, 0.8),
-    line([[27, 20], [27, 21]], blue, 1.4) + line([[30, 20], [30, 21]], blue, 1.4) + line([[27.5, 25.5], [30.5, 25]], black),
-    path('M 14.5 14.5 L 15.5 3.5 Q 22 8.5 35.5 14.5 Z', lime),
-    path(`M 19 12.5 Q 9 12 1.5 ${n(3.5 + flutter)} Q 12 ${n(3 + flutter * 0.5)} 19 12.5 Z`, red) + line([[4, 5 + flutter * 0.8], [18, 11.5]], black, 0.8),
+  const { hand, elbow } = pose;
+  return '<g transform="translate(0 6)">' + [
+    // Quiver on the back, with spare arrows
+    rect(31, 28, 5, 8, red) + rect(37, 28, 3, 8, red) + rect(41, 32, 3, 5, red) + line([[33.5, 27.5], [33.5, 38]], black) + line([[38.5, 27.5], [38.5, 38]], black),
+    polygon([[32.5, 40.5], [35, 38], [43.5, 37.5], [43.5, 41], [33, 41]], gray, black, 0.8),
+    // Shins and pointed shoes
+    polygon([[39.5, 80], [45.5, 82], [43.5, 90], [37, 93], [35.5, 90]], SKIN),
+    polygon([[52.5, 82], [59, 82], [59, 93.5], [52.5, 93.5]], SKIN),
+    polygon([[33.5, 89], [33.5, 95], [20.5, 97], [15, 99.5], [18.5, 101.5], [34.5, 101.5], [41.5, 99], [43.5, 93], [45, 90], [41, 92], [36.5, 92.5]], lime),
+    polygon([[49.5, 91], [49, 100], [51.5, 102.5], [57.5, 103.4], [70.5, 103.5], [75.5, 101.5], [72, 99], [61, 97], [60, 90.5], [58.5, 93.5], [52.5, 93.5]], lime),
+    // Torn shorts with a patch
+    polygon([[40, 68], [50.5, 70], [49.5, 82], [46.5, 82.5], [44.5, 79.5], [42.5, 81.5], [40.5, 79.5], [36.5, 82], [35.5, 79], [38.5, 74]], lime),
+    polygon([[51, 72], [62, 72], [59.8, 84.5], [56.5, 82.5], [55, 84.5], [53, 82], [51, 83.5]], lime),
+    rect(40, 73, 4, 4, TUNIC),
+    // Tunic, pockets, seam with buttons and quiver strap
+    polygon([[43, 42], [55, 39.5], [60, 41.5], [70.5, 41.5], [70.5, 53.5], [62.5, 53.5], [62.5, 66.5], [59.5, 73.5], [51.5, 73.5], [49.5, 71], [42.5, 70], [36.5, 68.5], [35, 61], [34.8, 49]], TUNIC),
+    polygon([[41, 61.5], [48.3, 61.5], [48.3, 64.5], [46.5, 66.8], [42.8, 66.8], [41, 64.5]], green),
+    polygon([[56.5, 62.5], [62.5, 62.5], [62.5, 66.8], [59, 66.8], [56.5, 64.5]], green),
+    line([[51.5, 45], [51.5, 58], [53.5, 61], [53.5, 73]], black) + [[50, 48.5], [50, 52.5], [50.5, 56.5], [52, 67.5], [52, 71.5]].map(([x, y]) => line([[x, y], [x + 4, y]], black)).join(''),
+    line([[39.5, 48.5], [63, 71.5]], black, 2.2) + polygon([[62, 69], [66.5, 70.5], [66, 73.5], [62.5, 73]], 'none', black, 1.4),
+    // Bow arm
+    polygon([[70.5, 43.5], [91, 43.5], [91, 51], [80, 51], [78, 51.8], [70.5, 51.8]], SKIN),
+    // Neck and head
+    `<g transform="translate(0 ${head})">`,
+    polygon([[47, 30], [47.5, 36], [50, 40], [58, 40], [60, 36]], SKIN),
+    polygon([[46.5, 25], [67.5, 25], [67.5, 30.5], [69.5, 33.5], [69.5, 36], [67.5, 38.2], [58, 39], [52, 38], [46.5, 35]], SKIN),
+    polygon([[40, 21.5], [69.5, 21.5], [69.5, 25], [53, 25], [52, 31], [49.5, 32], [44, 26], [44, 33.5], [41.5, 33], [40, 30]], yellow),
+    polygon([[43.8, 25.5], [50.5, 31.8], [49, 35.5], [46.5, 36], [44.5, 32.5]], SKIN) + line([[46.5, 32], [48, 33.5]], black),
+    // Eyes under slanted brows, nose and mouth, pixel by pixel
+    rect(58, 29, 1, 2, black) + rect(59, 28, 2, 1, black) + rect(59, 29, 1, 2, white) + rect(60, 29, 1, 2, blue) +
+    rect(62, 28, 1, 3, black) + rect(63, 27, 2, 1, black) + rect(65, 26, 2, 1, black) + rect(63, 28, 1, 2, white) + rect(64, 28, 1, 1, white) + rect(65, 27, 1, 2, blue),
+    rect(65, 31, 3, 1, black) + rect(63, 33, 4, 1, black) + rect(63, 34, 1, 1, black) + rect(63, 35, 5, 1, black) + rect(59, 37, 4, 1, black),
+    polygon([[37, 2.5], [38.2, 9], [38.8, 21.5], [72.5, 21.5], [72.5, 20.8], [58, 14.5]], lime) + line([[38.5, 21.7], [72.5, 21.7]], black, 1.4),
+    polygon([[4.5, -0.5 + flutter], [15.5, 0.8 + flutter * 0.8], [24, 3.8 + flutter * 0.5], [36, 8.5], [45, 15.5], [36, 15.2], [24, 13 + flutter * 0.4], [15.5, 9.5 + flutter * 0.7], [9.5, 5 + flutter * 0.9]], red),
+    line([[7, 1.5 + flutter], [22, 7.5 + flutter * 0.5], [42, 14]], black) + line([[44, 15.5], [47.5, 17.5]], black) + line([[16, 6.2 + flutter * 0.7], [24, 10.8 + flutter * 0.4], [32, 12.8]], black, 0.8),
     '</g>',
-    // Bow, string and arrow
-    path(limbEnd(1), 'none', black, 1.7) + path(limbEnd(-1), 'none', black, 1.7) + line([[43.5, 28], [43.5, 37]], maroon, 2.6),
-    line([[tipX, tipY], [string, 32.5], [tipX, 65 - tipY]], white),
-    armed ? arrowArt(string - 0.5, 30) : '',
-    ellipse(43.5, 32.5, 2.2, 2.2, SKIN, black),
-    // Drawing arm, bare like the original's
-    limb([[17, 31.5], elbow, hand], SKIN, 3),
-    ellipse(hand[0], hand[1], 2.2, 2.2, SKIN, black),
-  ].join('');
+    // Bow, string, arrow and the hand on the grip
+    limbOf(1) + limbOf(-1) + rect(90, 41, 5, 11, maroon),
+    line([tip, [string, 42.5], [tip[0], 92 - tip[1]]], white),
+    arrow === null ? '' : arrowArt(arrow, 40),
+    rect(91, 43, 5, 6, white) + rect(91, 42, 5, 1, black) + rect(90, 43, 1, 6, black) + rect(96, 44, 1, 4, black) + rect(91, 49, 4, 1, black) + rect(95, 48, 1, 1, black) + rect(92, 45, 1, 2, black) + rect(93, 44, 1, 2, black) + rect(93, 47, 2, 1, black),
+    // Drawing arm and its fingers
+    limb([elbow, mix(elbow, hand, 0.5)], SKIN, 8) + limb([mix(elbow, hand, 0.3), hand], SKIN, 5.6) + line([elbow, mix(elbow, hand, 0.5)], SKIN, 8),
+    loose ? line([[hand[0] + 1, hand[1] - 3], [hand[0] + 4, hand[1] - 5]], black) + line([[hand[0] + 2, hand[1] + 1], [hand[0] + 5, hand[1] + 2]], black)
+      : [-3, -1, 1].map(dy => rect(Math.round(hand[0]) - 3, Math.round(hand[1]) + dy, 5, 1, black)).join(''),
+  ].join('') + '</g>';
+}
+// Reload: reach back to the quiver, bring an arrow to the string and draw it to the chin.
+function archerDrawArt(t) {
+  if (t < 0.2) return archerArt({ pose: poseBetween(CHIN, QUIVER, t / 0.2) });
+  if (t < 0.5) {
+    const pose = poseBetween(QUIVER, STRING, (t - 0.2) / 0.3);
+    return archerArt({ pose, arrow: Math.min(80, pose.hand[0] + 3) });
+  }
+  const pose = poseBetween(STRING, { hand: [54, 43.5], elbow: [27, 45] }, (t - 0.5) / 0.5);
+  return archerArt({ pose, string: pose.hand[0] + 3, arrow: pose.hand[0] + 3 });
 }
 function balloonArt(fill, t) {
-  const string = Array.from({ length: 13 }, (_, i) => [12.5 + wave(t, -i / 10) * 0.17 * i, 26 + i * 1.5]);
-  return line(string, black) + line([[11, 26.5], [14, 26.5]], black) +
-    path('M 12.5 25 L 5.5 19 C 0.5 13.5 1 1.5 12.5 1.5 C 24 1.5 24.5 13.5 19.5 19 Z', fill);
+  const sway = i => wave(t, -i / 14) * 0.012 * i * i;
+  const rest = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.6, 1, 1, 1, 1, 1.4, 2, 2.6];
+  return line(rest.map((x, i) => [12.5 + x + sway(i), 26 + i * 1.12]), black) + line([[11, 26.5], [14, 26.5]], black) +
+    polygon([[9.5, 0.5], [15.5, 0.5], [19.5, 2], [22.5, 4.8], [24.5, 8.5], [24.5, 13.5], [22.5, 17.5], [18.5, 20.2], [14, 24.5], [11, 24.5], [6.5, 20.5], [2.5, 17.5], [0.5, 13.5], [0.5, 8.5], [2.5, 4.8], [5.5, 2]], fill);
 }
 function balloonPopArt(fill, t) {
   const shards = Array.from({ length: 7 }, (_, i) => {
@@ -112,9 +150,11 @@ function balloonPopArt(fill, t) {
   return line(Array.from({ length }, (_, i) => [12.5 + wave(t, -i / 7) * (0.5 + i * 0.12), 27 + 5 * t + i * 1.5]), black) + shards;
 }
 function bubbleArt(t) {
-  const [rx, ry] = [13.5 + 0.8 * wave(t), 13.5 - 0.8 * wave(t)];
-  const shift = wave(t, 0.25);
-  return ellipse(16, 16, rx, ry, cyan, white) + line([[19 + shift, 6.5], [22 + shift, 8.5], [24 + shift, 11.5]], white, 1.8) + line([[8 - shift, 22], [10 - shift, 24.5]], white, 1.4);
+  const [rx, ry] = [14.4 + 0.6 * wave(t), 15.3 - 0.6 * wave(t)];
+  const glint = Math.round(0.8 * wave(t, 0.25));
+  return ellipse(16, 16, rx, ry, cyan, white) +
+    `<g transform="translate(${glint} 0)">` + rect(18, 7, 3, 1, white) + rect(20, 8, 3, 1, white) + rect(19, 9, 5, 1, white) + rect(16, 10, 4, 1, white) + rect(21, 10, 4, 1, white) + rect(20, 11, 2, 1, white) +
+    rect(20, 24, 3, 2, white) + rect(19, 26, 3, 1, white) + rect(17, 27, 3, 1, white) + '</g>';
 }
 function bubblePopArt(t) {
   const reach = 13.5 + 1.5 * t;
@@ -125,80 +165,96 @@ function bubblePopArt(t) {
   });
   return drops.filter((_, i) => i % 2 || t < 0.7).join('');
 }
+// Seen from the side, like the original: the wings close toward the body and open again.
 function butterflyArt(t) {
-  const open = 0.68 + 0.32 * Math.cos(t * TAU);
-  const wing = side => `<g transform="translate(9 9) scale(${n(side * open)} 1)">` +
-    path('M 0.5 -1 C 2 -7 7.5 -8 7.5 -5 C 8 -2 5 0.4 0.5 0.6 Z', ORANGE) + path('M 0.5 0.5 C 4 0 6.5 2 5.8 4.6 C 5 7.4 1.8 6 0.5 1.6 Z', ORANGE) + '</g>';
-  return wing(-1) + wing(1) + line([[8.5, 6], [6.5, 2.5]], black) + line([[9.5, 6], [11.5, 2.5]], black) + line([[9, 6], [9, 14]], black, 2);
+  const open = 0.62 + 0.38 * Math.cos(t * TAU);
+  const spot = (x, y) => rect(x - 1.5, y - 0.5, 3, 1, black) + rect(x - 0.5, y - 1.5, 1, 3, black);
+  return `<g transform="translate(9 10) rotate(${n((1 - open) * -28)}) scale(${n(open)} 1) translate(-9 -10)">` +
+    polygon([[8.5, 9.5], [8.5, 6.5], [13, 1.8], [15.5, 0.8], [17.5, 2], [17.5, 5], [16.5, 8.5]], ORANGE) + polygon([[9, 9.5], [16.5, 9], [18, 11], [17.8, 14], [15.8, 15.5], [12, 15.5]], ORANGE) +
+    spot(14, 5.5) + ellipse(14, 12, 1.2, 1.2, black) + '</g>' +
+    line([[0.8, 4.5 + 0.6 * wave(t)], [5.5, 9.5]], black) + line([[6.5, 2.5 - 0.6 * wave(t)], [6.5, 9]], black) +
+    line([[6.5, 10.5], [9.5, 14]], black, 2.6) + line([[9.5, 14], [11.5, 18]], black, 1.6) + line([[4.5, 12.5], [6.5, 12.5]], black) + line([[6.5, 13], [6.5, 15]], black);
 }
 function slimeArt(t) {
-  const sway = wave(t);
-  const top = 2 + 0.9 * wave(t, 0.25);
-  const puff = (x, y, r, k) => ellipse(x, y + 0.7 * wave(t, k), r, r, lime, black);
-  return puff(24, 27, 4.5, 0.1) + puff(27, 32, 4, 0.4) +
-    path(`M 2.5 36 L 3 ${n(top + 12)} C ${n(3 + sway)} ${n(top + 2)} ${n(6 + sway)} ${n(top)} ${n(11 + sway)} ${n(top)} C ${n(17 + sway)} ${n(top)} ${n(19 + sway)} ${n(top + 5)} 20.5 ${n(top + 15)} L 22 36 Z`, lime) +
-    puff(6.5, 34.5, 4, 0.7) + puff(26.5, 35, 3.5, 0.9) + puff(13.5, 35, 4.2, 0.2) + puff(20.5, 34.8, 4, 0.55) +
-    // Hide the outlines where the puffs meet the body
-    path('M 5 28 H 20 V 34 H 5 Z', lime, 'none') + line([[7, 31], [9, 30]], black) + line([[12, 32], [14, 33]], black) +
-    line([[7.5 + sway, top + 8], [7.5 + sway, top + 12]], black, 2) + line([[12.5 + sway, top + 8], [12.5 + sway, top + 12]], black, 2) +
-    ellipse(10.5 + sway * 0.7, top + 19, 4, 1.9 + 0.7 * wave(t, 0.5), black);
+  const sway = 0.9 * wave(t);
+  const lift = 0.7 * wave(t, 0.25);
+  const puff = (x, y, rx, ry, k) => ellipse(x, y + 0.6 * wave(t, k), rx + 0.4 * wave(t, k), ry, lime, black);
+  const mark = (list, k) => line(list.map(([x, y]) => [x, y + 0.6 * wave(t, k)]), black);
+  return puff(27.5, 29, 6, 5.3, 0.1) + puff(31, 36, 7.6, 6, 0.25) + puff(31, 43, 7.5, 4.8, 0.45) +
+    puff(5.7, 43.3, 5.2, 4.7, 0.65) + puff(22.5, 43.7, 5, 4.4, 0.55) + puff(14, 43.3, 6, 5, 0.8) +
+    path(`M 1.5 40 L 1.5 28 L 0.6 25 L 0.6 14 C 0.6 ${n(6 + lift)} ${n(5 + sway)} ${n(1.2 + lift)} ${n(12.5 + sway)} ${n(1.2 + lift)} C ${n(20 + sway)} ${n(1.2 + lift)} ${n(22.5 + sway)} ${n(6 + lift)} 24 13 L 26 22 L 27 38`, lime) +
+    // The body runs into the puffs: only a few creases remain of the outlines between them.
+    polygon([[3, 34], [30, 34], [34, 38], [30, 41], [20, 43], [4, 42], [2, 38]], lime, 'none') +
+    mark([[2.5, 34], [5, 32.5]], 0.65) + mark([[2.5, 38.5], [6.5, 36.5]], 0.7) + mark([[9, 37.5], [11, 39], [12.5, 37.5]], 0.8) + mark([[14.5, 33.5], [16.5, 32.5]], 0.85) + mark([[23.5, 37], [23.8, 38.8], [25.5, 39.2]], 0.5) + mark([[28.5, 30], [34, 30.5]], 0.2) + mark([[33, 40.5], [38, 40.5]], 0.4) +
+    [6.6, 12.8].map(x => rect(x - 1.5 + sway, 9.5 + lift, 3, 8.5, black) + rect(x - 0.5 + sway, 8.5 + lift, 1, 10.5, black)).join('') +
+    ellipse(11 + sway * 0.6, 26 + lift * 0.6, 7, 3.3 + 0.9 * wave(t, 0.5), black);
 }
 function fireballArt(t) {
-  // Streaks that slide to the right along the tail, from one frame to the next.
-  const streaks = Array.from({ length: 11 }, (_, i) => {
-    const y = 4.5 + i * 1.5;
-    const reach = 37 - Math.abs(y - 12) * 0.9 + 1.6 * wave(t, i * 0.37);
-    const start = 9 + ((i * 7.3 + t * 12) % 12);
-    const next = start + 12;
-    return line([[start, y], [Math.min(reach, start + 6), y + 0.3]], i % 2 ? red : yellow, 1.2) + (next < reach - 2 ? line([[next, y], [Math.min(reach, next + 6), y + 0.3]], i % 2 ? red : yellow, 1.2) : '');
+  // One-pixel rows of red and yellow slide along the tail; every row moves a whole pattern per loop.
+  const rows = Array.from({ length: 18 }, (_, i) => {
+    const y = i + 2;
+    const start = 9 + Math.abs(i - 8.5) * 0.4;
+    const end = Math.round(47 - Math.abs(i - 6.5) * 0.9 - (i * 7 % 5) - (i > 13 ? 3 : 0) + 1.6 * wave(t, i * 0.31));
+    const pattern = 16;
+    const slide = (i * 5 + (i % 3) * 3 + t * pattern) % pattern;
+    let row = rect(start, y, end - start, 1, yellow);
+    for (let x = start - pattern + slide; x < end; x += pattern) {
+      const [from, to] = [Math.max(14, x), Math.min(end, x + 8 + (i % 4))];
+      if (to > from) row += rect(from, y, to - from, 1, red);
+    }
+    return row;
   }).join('');
-  const edge = Array.from({ length: 9 }, (_, i) => [lerp(37, 39, i % 2 ? 0 : 1) - Math.abs(i - 4) * 1.1 - (i % 2 ? 4 : 0) + 1.4 * wave(t, i * 0.29), 4 + i * 2]);
-  return path(`M 10 3 Q 22 2.5 ${points(edge)} Q 22 21.5 10 21 Z`, ORANGE, 'none') + path(`M 8 3 H 22 L 28 7 L 25 10 L 31 13 L 24 16 L 27 19 L 20 21 H 8 Z`, yellow, 'none') + streaks +
-    // Glowing head with a small dark nose
-    path('M 17 3 Q 5 3 2 9 Q 0.5 12 2 15.5 Q 5 21 17 21 L 14 17 L 18 14 L 13 11 L 18 7 Z', yellow, 'none') +
-    line([[15, 4], [9, 4.5], [5, 7.5]], red, 1.6) + line([[14, 20], [8, 19.5], [4.5, 16.5]], red, 1.6) + line([[9, 9], [13, 8.5]], red, 1.4) + line([[8, 14.5], [12, 15.5]], red, 1.4) +
-    ellipse(4, 12, 3, 4, TUNIC) + line([[3, 7.5], [1.5, 10], [1.5, 14], [3, 16.5]], black, 1.2);
+  const flicker = Math.round(wave(t));
+  return rows + polygon([[4, 5], [8, 2], [16, 2], [19, 6], [17, 12], [19, 16], [14, 19.5], [8, 18.5], [3, 14.5], [2, 9]], yellow, 'none') +
+    rect(4, 5, 5, 2, red) + rect(5, 7, 4, 3, red) + rect(2, 13, 6, 2, red) + rect(5, 15, 6, 1, red) + rect(9 + flicker, 8, 2, 1, red) + rect(11, 10 - flicker, 3, 1, red) + rect(14 + flicker, 4, 4, 1, red) + rect(13, 13, 3, 1, red) + rect(15, 16 + flicker, 3, 1, red) +
+    rect(2, 7, 3, 6, TUNIC) + rect(3, 14, 3, 1, TUNIC) + rect(11, 15, 4, 2, TUNIC) + rect(10, 9, 2, 2, TUNIC) + rect(15, 3, 2, 1, TUNIC) +
+    rect(1, 7, 1, 6, black) + rect(6, 2, 1, 1, black) + rect(8, 1, 4, 1, black) + rect(12, 1, 4, 1, red) + rect(4, 17, 1, 1, black) + rect(8, 20, 7, 1, black);
 }
-// Wing hinged on the back; lift goes from 1 (up) to -1 (down). back is the direction of the tail.
-function birdWing({ x, y, lift, back, length, depth, fill }) {
-  const at = (along, up) => [x + back * along, y - up * lift * length];
-  const trailing = [at(depth * 1.2, 0.8), at(depth, 0.62), at(depth * 1.4, 0.48), at(depth * 1.1, 0.3), at(depth * 1.3, 0.15), at(depth, 0)];
-  return path(`M ${points([at(-depth * 0.35, 0)])} Q ${points([at(-depth * 0.25, 0.7)])} ${points([at(depth * 0.75, 1)])} L ${points(trailing)} Z`, fill) +
-    (Math.abs(lift) > 0.5 ? line([at(depth * 0.3, 0.3), at(depth * 0.85, 0.6)], black, 0.8) : '');
+// Wings are given raised, as in the original's dove, and flap by folding over their root.
+// The birds bob by whole pixels, so that eyes and beaks stay sharp.
+function flap(list, root, lift) {
+  return list.map(([x, y]) => [x + (1 - Math.abs(lift)) * (root - y) * 0.25, root - (root - y) * lift]);
 }
-function vultureArt(t) {
-  const lift = Math.cos(t * TAU);
-  return `<g transform="translate(0 ${n(-0.8 * lift)})">` +
-    birdWing({ x: 19, y: 15, lift: lift * 0.9, back: 1, length: 11.5, depth: 7, fill: maroon }) +
-    path('M 28 15 L 38.5 14.5 L 36 17 L 38.5 18.5 L 35.5 19.5 L 36.5 21.5 L 27 20 Z', BROWN) +
-    line([[22, 21], [23.5, 23.5]], yellow) + line([[25, 21], [26.5, 23.5]], yellow) +
-    path('M 12.5 16 Q 17 11.5 25 13 Q 31 14.5 30 18 Q 25 22.5 18 21 Q 13.5 20 12.5 16 Z', BROWN) +
-    limb([[13, 16.6], [9.6, 17.6], [7.6, 15.6]], red, 2) + ellipse(13.6, 16.6, 2.4, 3, white, black) + ellipse(7.2, 14.4, 2.8, 2.6, red, black) +
-    path('M 4.8 13.5 Q 1.5 13.5 1.5 18 Q 3 16.5 5.2 16.2 Z', yellow) + line([[6.8, 13.8], [6.8, 14.6]], white, 1.4) +
-    birdWing({ x: 21, y: 15.4, lift, back: 1, length: 12, depth: 8, fill: BROWN }) + '</g>';
+// Slower on the way up than on the way down.
+function wingLift(t) {
+  return 0.2 + 0.8 * Math.cos((t < 0.55 ? t / 1.1 : 0.5 + (t - 0.55) / 0.9) * TAU);
 }
+const FAR_WING = [[9.2, 12], [7.4, 10], [7.1, 7], [5.6, 4], [5.5, 1.3], [8, 1.3], [10.6, 3.6], [11.6, 6], [11, 12]];
+const NEAR_WING = [[10.5, 15], [11.3, 10.7], [12.1, 5.8], [12.6, 0.6], [14.6, 0.6], [16.8, 3.6], [17.7, 6.6], [18.6, 9.6], [19.4, 15]];
 function doveArt(t) {
-  const lift = Math.cos(t * TAU);
-  return `<g transform="translate(0 ${n(-0.6 * lift)})">` +
-    birdWing({ x: 17.4, y: 12.4, lift: lift * 0.9, back: -1, length: 9.8, depth: 5.6, fill: silver }) +
-    path('M 9 12.5 L 1.5 11 L 3 13.5 L 1.5 15 L 3.5 16 L 3 17.5 L 10 16.5 Z', white) +
-    // The message
-    path('M 13.5 18.5 H 20.5 V 22.5 H 13.5 Z', yellow) +
-    path('M 7.6 14 Q 11 9.6 18 10.4 Q 21.4 7.2 25 7.4 Q 28 8 27.6 10.8 Q 26.6 13.4 23.8 14.6 Q 20 18.8 13.6 18 Q 8.8 17.2 7.6 14 Z', white) +
-    path('M 27.5 9 L 31 10.5 L 27.5 11.8 Z', yellow, black, 0.7) + line([[25, 9.6], [25, 10.2]], black, 1.3) +
-    birdWing({ x: 15.6, y: 12.8, lift, back: -1, length: 10.6, depth: 6.4, fill: white }) + '</g>';
+  const lift = wingLift(t);
+  // The original faces left; here it leaves to the right.
+  return `<g transform="translate(28 ${Math.round(1.5 - 0.7 * lift)}) scale(-1 1)">` +
+    polygon(flap(FAR_WING, 12, lift), white) +
+    polygon([[3, 12], [4.5, 10.5], [8, 10.5], [10.5, 12.5], [19.5, 12.5], [21.3, 13.6], [23, 11.5], [25.3, 11.7], [25.5, 14.5], [26.8, 15.5], [26, 17], [23, 17.6], [20, 18.8], [16, 19.8], [9, 19.8], [5, 18.5], [3, 16.5]], white) +
+    line([[23.2, 14.5], [25, 13.2]], black) + rect(0, 13, 3, 3, black) + rect(0, 14, 2, 1, yellow) + rect(4, 12, 1, 2, blue) +
+    polygon(flap(NEAR_WING, 15, lift), white) + polygon([[11.2, 14.4], [18.7, 14.4], [18.7, 16.5], [11.2, 16.5]], white, 'none') + '</g>';
 }
+// No capture of the original shows its vultures: this one follows the build of its dove.
+function vultureArt(t) {
+  const lift = wingLift(t);
+  const wing = (list, x, y) => list.map(([px, py]) => [x + (px - 10) * 1.35, y + (py - 13) * 1.02]);
+  return `<g transform="translate(0 ${Math.round(1 - 0.8 * lift)})">` +
+    polygon(flap(wing(FAR_WING, 16, 14), 13, lift), maroon) +
+    line([[20, 21], [19, 24], [17.5, 24]], yellow, 1.2) + line([[24, 21], [23, 24], [21.5, 24]], yellow, 1.2) +
+    polygon([[12, 14.5], [16, 13], [27, 13], [31, 15], [38.5, 13.5], [36.5, 16.5], [38.5, 18.5], [35, 19], [35, 21.5], [29, 19.5], [23, 21.5], [16, 21], [12.5, 18.5]], BROWN) +
+    limb([[12.5, 17], [9.5, 17.5], [8, 14.5]], red, 2) + ellipse(13, 16.8, 2, 2.8, white, black) +
+    polygon([[4.5, 11.5], [8, 10.5], [10, 12.5], [9.5, 15], [6, 15.5], [4.5, 14]], red) + polygon([[4.5, 12.5], [1.5, 13], [0.8, 17], [2.5, 15.5], [4.8, 15]], yellow) +
+    rect(6, 12, 2, 2, white) + rect(6, 12, 1, 2, black) + line([[5, 11.4], [8, 12]], black) +
+    polygon(flap(wing(NEAR_WING, 17.5, 15.5), 17, lift), BROWN) + '</g>';
+}
+// Twice the original's size, so its center stays large enough to aim at.
 function targetArt(lit) {
-  const ring = (scale, fill) => ellipse(37, 40, 16.5 * scale, 39 * scale, fill);
-  return ellipse(43, 40, 16.5, 39, silver, black) + path('M 37 1 H 43 V 79 H 37 Z', silver, 'none') + line([[37, 1], [43, 1]], black) + line([[37, 79], [43, 79]], black) +
-    ring(1, lit ? gray : black) + ring(0.7, lit ? white : red) + ring(0.45, lit ? cyan : blue) + ring(0.2, yellow);
+  const ring = (rx, ry, fill) => ellipse(35, 40, rx, ry, fill);
+  return ellipse(44, 40, 13.5, 39.3, silver, black) + rect(35, 1, 9, 78, silver) + line([[35, 0.7], [44, 0.7]], black) + line([[35, 79.3], [44, 79.3]], black) +
+    ring(13, 39.7, lit ? gray : black) + ring(8.5, 26, lit ? white : red) + ring(5.7, 16, lit ? cyan : blue) + ring(3.2, 8, yellow);
 }
 
 const DRAWINGS = {
   arrow: () => arrowArt(0, 0),
-  archer_draw: (t, frame, frames) => archerArt({ pull: 1 - (1 - frame / (frames - 1)) ** 2, armed: true }),
-  archer_release: t => archerArt({ pull: 0, armed: false, shake: 3 * Math.cos(t * TAU * 1.5) * (1 - t) ** 1.5 }),
-  archer_empty: t => archerArt({ pull: 0, armed: false, breath: t }),
+  archer_draw: (t, frame, frames) => archerDrawArt(frame / (frames - 1)),
+  archer_release: t => archerArt({ string: 80.5 + 4.5 * Math.cos(t * TAU * 2) * (1 - t) ** 1.6, loose: t < 0.4, pose: poseBetween({ hand: [50, 45], elbow: [25, 47] }, CHIN, t) }),
+  archer_empty: t => archerArt({ breath: t }),
   balloon_red: t => balloonArt(red, t),
   balloon_yellow: t => balloonArt(yellow, t),
   balloon_red_pop: t => balloonPopArt(red, t),
@@ -207,9 +263,9 @@ const DRAWINGS = {
   bubble_pop: bubblePopArt,
   butterfly: butterflyArt,
   slime: slimeArt,
-  slime_pop: t => burst(t, { x: 14, y: 21, count: 11, from: 4, to: 13, size: 6, colors: [lime] }),
+  slime_pop: t => burst(t, { x: 19, y: 25, count: 13, from: 5, to: 16, size: 7, colors: [lime] }),
   fireball: fireballArt,
-  fireball_pop: t => burst(t, { x: 14, y: 11, count: 12, from: 3, to: 12, size: 4, colors: [yellow, TUNIC, red], stroke: 'none' }),
+  fireball_pop: t => burst(t, { x: 13, y: 10, count: 12, from: 3, to: 11, size: 4, colors: [yellow, TUNIC, red], stroke: 'none' }),
   vulture: vultureArt,
   vulture_pop: t => burst(t, { x: 20, y: 13, count: 12, from: 3, to: 13, size: 4, colors: [BROWN, white, maroon] }),
   dove: doveArt,
