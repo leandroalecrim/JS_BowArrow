@@ -9,7 +9,8 @@ const BONUS_POINTS = 100;
 const YELLOW_PENALTY = 10;
 const DEFAULT_BACKGROUND = 'green';
 
-// targetType names an entry of TARGET_TYPES (js/targets/). messenger adds the dove to protect.
+// targetType names an entry of TARGET_TYPES (js/targets/). messenger adds the dove to protect,
+// forest the flame that lights arrows and the apples the trees throw.
 const LEVELS = [
   {
     id: 1, description: 'Practice', goal: 'Shoot all red balloons.',
@@ -45,6 +46,10 @@ const LEVELS = [
     id: 8, description: 'Whrrrrrrrrr — survive the whirling blades', goal: 'Shoot or dodge the whirling blades. Feathers protect against contact.',
     targetType: 'whirl', targets: 75, arrow: 20, time: 75, speed: 165,
   },
+  {
+    id: 9, description: 'Dark Forest — burn the angry trees', goal: 'Shoot through the rising flame to light your arrow and burn every tree. Dodge the apples.',
+    targetType: 'tree', targets: 7, arrow: 20, time: 120, speed: 0, forest: true,
+  },
 ];
 
 // images/<name>.png holds the frames side by side. w and h are the size of a frame.
@@ -69,6 +74,12 @@ const SPRITES = {
   vulture_pop: { w: 40, h: 28, frames: 16 },
   whirl: { w: 32, h: 32, frames: 10, fps: 60 },
   whirl_pop: { w: 32, h: 32, frames: 12 },
+  // One loop of the tree is one throw: the apple leaves its hand when the loop restarts.
+  tree: { w: 56, h: 65, frames: 48, fps: 16 },
+  tree_pop: { w: 56, h: 65, frames: 16 },
+  apple: { w: 12, h: 13, frames: 12, fps: 16 },
+  flame: { w: 22, h: 28, frames: 16, fps: 20 },
+  arrow_fire: { w: 50, h: 13, frames: 12, fps: 24 },
   dove: { w: 28, h: 26, frames: 20, fps: 30 },
   target: { w: 80, h: 80, frames: 2 },
 };

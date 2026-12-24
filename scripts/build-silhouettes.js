@@ -18,6 +18,8 @@ const SHAPES = {
   vulture: { sprite: 'vulture' },
   whirl: { sprite: 'whirl' },
   dove: { sprite: 'dove' },
+  tree: { sprite: 'tree', frames: 1 },
+  flame: { sprite: 'flame' },
 };
 
 function readConfig() {

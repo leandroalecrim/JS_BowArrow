@@ -57,6 +57,8 @@ function startLevel(index) {
   arrows = [];
   dove = currLevel.messenger ? createDove() : null;
   if (dove) messageDelivered = false;
+  flame = currLevel.forest ? createFlame() : null;
+  apples = [];
   Object.assign(bow, { y: (HEIGHT - bow.h) / 2, empty: false, animationTime: null });
   targets = createTargets(currLevel);
   feedbackTime = 0;
@@ -233,6 +235,7 @@ function update(dt) {
   updateTargets(dt);
   updateArrows(dt);
   updateMessenger(dt);
+  updateForest(dt);
   // Resolve enemy contact after arrow hits so a successful shot prevents damage.
   resolveEnemyContact();
   arrows = arrows.filter(a => !a.spent && a.x <= WIDTH);
