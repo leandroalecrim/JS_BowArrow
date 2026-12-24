@@ -58,6 +58,7 @@ TEXTS.en = {
     levelComplete: 'Level {level} complete!',
     nextGoal: 'Next: {goal}',
     lost: 'Game Over',
+    lostStory: 'The king has lit another candle.',
     lost_time: 'Time ran out.',
     lost_arrows: 'No arrows left.',
     lost_hit: 'An enemy hit you with no crow feathers left.',

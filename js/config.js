@@ -224,6 +224,10 @@ const SPRITES = {
   wax_doors: { w: 168, h: 172, frames: 20 },
   brother: { w: 48, h: 86, frames: 16, fps: 10 },
   shade: { w: 68, h: 28, frames: 16, fps: 12 },
+  // Game Over (js/gameover.js): Edran as a candle, along the scene; the crow; what is left behind, by reason.
+  edran_candle: { w: 156, h: 214, frames: 20 },
+  crow_waits: { w: 48, h: 44, frames: 32, fps: 7 },
+  left_behind: { w: 68, h: 42, frames: 3 },
   flame: { w: 14, h: 24, frames: 16, fps: 12 },
   flame_tall: { w: 32, h: 56, frames: 16, fps: 12 },
 };

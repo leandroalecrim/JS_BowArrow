@@ -34,6 +34,7 @@ The game uses plain scripts, loaded in order by `index.html`, so it still opens 
 | `js/rides.js` | What carries the archer up and down: lifts, vines and the crows |
 | `js/screen.js` | Full screen, orientation and wake lock |
 | `js/cutscenes.js` | The story: text, timing and drawing of each scene |
+| `js/gameover.js` | The Game Over screen: timing and drawing of its scene |
 | `js/game.js` | Rules, level flow, scoring and the simulation step |
 | `js/input.js` | Mouse, touch, keyboard and button events |
 | `js/main.js` | Startup and animation loop |
@@ -71,6 +72,8 @@ Merge with `--no-ff` so each feature, release and hotfix stays visible in the hi
 The page is only the game: the canvas at the largest 4:3 size that fits the window without scrolling, topped by the HUD. The HUD is a stone strip as wide as the canvas and in a darker tone of the level's color, so both read as one picture. It stays above the 800x600 play area instead of over it because targets, enemies and the archer use the full height of the screen. It shows the level, the bow's status, score, targets left (with the picture of the level's target), arrows, the three places for feathers and time; the candle lying on its lower edge burns down with the clock. Arrows turn red at 3 or fewer, and the time at 10 seconds or less. The start screen, pause, level results, defeat and "How to play" appear as a menu over the canvas, which disappears during play. Restart is in that menu, so pause first to restart during a level. Options and "How to play" take the place of the menu they were opened from, and Back or Escape returns to it.
 
 The pictures of the menus and the HUD (the name of the game, borders, buttons, stone, candle) are drawn by code in `scripts/art/interface.js`. After changing one, run `node scripts/build-interface.js`; the tests fail if `images/interface/` is out of date. The flames are the `flame` sprite of the game.
+
+Game Over is a scene of its own: the level goes dark and Edran burns among the king's candles, next to an hourglass, his quiver or his lantern, by the reason of the defeat. Its menu comes in after about a second, so a click meant for the bow does not restart the game. The title is a drawing for each language (`lost_en`, `lost_pt`, `lost_es` in `scripts/art/interface.js`): a new language needs its own and a line in `css/style.css`. The rest of the art is in `scripts/art/gameover.js`; run `node scripts/build-backgrounds.js niche` and `node scripts/build-sprites.js edran_candle crow_waits left_behind` after changing it.
 
 On devices with a touch screen the buttons sit beside the picture in landscape; in portrait the Shoot/Reload button is below it.
 

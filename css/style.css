@@ -175,8 +175,8 @@ canvas:focus-visible { outline: 2px solid var(--accent); }
 .overlay[data-state="countdown"] { background: #06070d66; }
 .overlay:is([data-state="countdown"], [data-state="ready"], [data-state="loading"], [data-state="error"]) :is(#highScore, #helpMenu) { display: none; }
 .panel { position: relative; flex: none; display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%; max-width: 480px; }
-/* An iron border around everything but the title, the end of the story and the countdown. */
-.overlay:is([data-state="paused"], [data-state="transition"], [data-state="lost"], [data-state="ready"], [data-state="error"]) .panel, .overlay .panel:has(#helpMenu[open]), .settings-panel {
+/* An iron border around everything but the title, the end of the story, Game Over and the countdown. */
+.overlay:is([data-state="paused"], [data-state="transition"], [data-state="ready"], [data-state="error"]) .panel, .overlay .panel:has(#helpMenu[open]), .settings-panel {
     padding: 22px 26px 24px; border: 14px solid transparent;
     border-image: url("../images/interface/frame.png") 16 / 32px round; image-rendering: pixelated;
     background: linear-gradient(#171b2bf5, #0c0e18f5) padding-box;
@@ -244,6 +244,24 @@ canvas:focus-visible { outline: 2px solid var(--accent); }
 .settings-panel p { color: var(--muted); font-size: .85rem; }
 .settings-panel .back { margin-top: 4px; }
 
+/* Game Over: Edran burns on the left half of the picture (js/gameover.js), so the menu keeps to the right. It comes in once
+   the niche is there; until then a click meant for the bow does not start anything. */
+.overlay[data-state="lost"] { background: linear-gradient(90deg, #07091200 40%, #070912b8 58%, #070912d0); }
+.overlay[data-state="lost"] { animation: appear .5s .9s both; }
+@keyframes appear { from { opacity: 0; visibility: hidden; } to { opacity: 1; visibility: visible; } }
+.overlay[data-state="lost"] .panel:not(:has(#helpMenu[open])) { align-self: flex-end; width: 52%; max-width: none; }
+/* Its words are a drawing 66 pixels tall, one for each language. */
+.overlay[data-state="lost"] #overlayTitle {
+    --wide: 178; --words: url("../images/interface/lost_en.png");
+    --p: min(var(--u), 50cqw / var(--wide));
+    width: calc(var(--wide) * var(--p)); height: auto; padding-top: calc(68 * var(--p)); font-size: 0;
+    background: var(--words) 0 0 / calc(var(--wide) * var(--p)) calc(66 * var(--p)) no-repeat; image-rendering: pixelated;
+}
+.overlay[data-state="lost"] #overlayTitle:lang(pt) { --wide: 184; --words: url("../images/interface/lost_pt.png"); }
+.overlay[data-state="lost"] #overlayTitle:lang(es) { --wide: 200; --words: url("../images/interface/lost_es.png"); }
+#overlayStory { max-width: 30ch; color: var(--tallow); font-size: 1.25rem; font-style: italic; line-height: 1.3; text-wrap: balance; text-shadow: 0 1px 3px #000; }
+.overlay[data-state="lost"] #orientationHint { display: none; }
+
 /* Short play areas: the other choices share a row under the main one. */
 @container menu (max-height: 460px) {
     .panel { gap: 8px; }
@@ -255,11 +273,20 @@ canvas:focus-visible { outline: 2px solid var(--accent); }
     .overlay-actions :is(button, summary)::before { display: none; }
     #overlayText, #stageBrief { font-size: 1rem; line-height: 1.3; }
 }
+/* There, in Game Over, the row takes the whole width under the picture, and the main choice stays beside Edran. */
+@container menu (max-height: 460px) {
+    [data-state="lost"] .panel:not(:has(#helpMenu[open])) { min-height: 100%; }
+    [data-state="lost"] .panel:not(:has(#helpMenu[open])) .overlay-actions { flex: 1; align-content: space-between; order: 1; width: calc(100% / .52); max-width: none; margin-left: calc(-100% * .48 / .52); }
+    [data-state="lost"] .overlay-actions .primary, [data-state="lost"] .overlay-actions:not(:has(.primary:not([hidden]))) #startButton { flex: 0 0 52%; margin-left: 48%; }
+    #overlayStory { font-size: 1.02rem; line-height: 1.2; }
+}
 /* The smallest phones. */
 @container menu (max-height: 340px) {
     #highScore { display: none; }
     #overlayText, #stageBrief { font-size: .88rem; line-height: 1.2; }
     .overlay .panel.panel { gap: 5px; padding-block: 4px 6px; }
+    .overlay[data-state="lost"] #overlayTitle::before { display: none; }
+    [data-state="lost"] #overlayStory { font-size: .92rem; }
 }
 
 /* Only the help for the way the player holds the game. */
@@ -311,7 +338,7 @@ canvas:focus-visible { outline: 2px solid var(--accent); }
 }
 @media (max-width: 600px) and (orientation: portrait), (max-height: 480px) and (orientation: landscape) {
     .overlay { --u: min(1.5px, 100vw / 300); padding: 6px; }
-    .overlay:is([data-state="paused"], [data-state="transition"], [data-state="lost"], [data-state="ready"], [data-state="error"]) .panel, .overlay .panel:has(#helpMenu[open]) { padding: 8px 12px 10px; border-width: 7px; border-image-width: 16px; }
+    .overlay:is([data-state="paused"], [data-state="transition"], [data-state="ready"], [data-state="error"]) .panel, .overlay .panel:has(#helpMenu[open]) { padding: 8px 12px 10px; border-width: 7px; border-image-width: 16px; }
     .overlay #overlayTitle { font-size: 1.6rem; }
     .overlay:not([data-state="idle"], [data-state="countdown"], [data-state="loading"]) #overlayTitle::before, .settings-panel h2::after { height: 13px; margin-top: 3px; background-size: 121px 13px; }
     .overlay[data-state="countdown"] #overlayTitle { font-size: 5rem; }
@@ -323,6 +350,7 @@ canvas:focus-visible { outline: 2px solid var(--accent); }
     .overlay { --u: 1.05px; padding-block: 2px; }
     #highScore, #orientationHint { font-size: .8rem; }
     .overlay .overlay-actions :is(button, summary):not(.primary, .back) { padding-inline: 2px; font-size: .84rem; }
+    [data-state="lost"] .overlay-actions .primary { padding-inline: 2px; font-size: .92rem; }
     /* A warning takes the place of the level's name: both do not fit. */
     .stats .caption:has([data-warning="true"]) strong { display: none; }
 }

@@ -132,6 +132,7 @@ function checkGameOver() {
 function loseGame(reason) {
   if (state !== 'playing') return;
   defeatReason = reason;
+  lostTime = 0;
   updateHighScore();
   setState('lost');
   playSound('lose');
@@ -262,6 +263,7 @@ function resolveEnemyContact() {
 }
 function update(dt) {
   if (state === 'cutscene') return updateCutscene(dt);
+  if (state === 'lost') return updateGameOver(dt);
   if (state === 'countdown') {
     resumeCountdown = Math.max(0, resumeCountdown - dt);
     if (resumeCountdown < 1e-9) setState('playing');

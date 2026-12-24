@@ -7,6 +7,7 @@ const { readPng } = require('../scripts/png.js');
 const { BACKGROUNDS, TERRACES, drawBackground } = require('../scripts/art/backgrounds.js');
 const { CUTSCENE_PICTURES, drawCutscenePicture } = require('../scripts/art/cutscenes.js');
 const { encodeIndexedPng } = require('../scripts/png.js');
+const { drawGameOverPicture } = require('../scripts/art/gameover.js');
 const { INTERFACE } = require('../scripts/art/interface.js');
 const { toImage } = require('../scripts/build-interface.js');
 const { readConfig, buildSilhouettes } = require('../scripts/build-silhouettes.js');
@@ -1005,6 +1006,34 @@ test('defeat reports timer, ammunition and unprotected enemy contact', async () 
     assert.ok(g.elements.bowStatus.textContent.includes('Restart'));
     g.run('start()');
     assert.equal(g.run('defeatReason'),'');
+  }
+});
+test('Game Over goes dark, lights the flame once and shows what each defeat left behind', async () => {
+  const picture = fs.readFileSync(path.join(__dirname, '../images/gameover/niche.png'));
+  assert.ok(encodeIndexedPng(drawGameOverPicture()).equals(picture), 'niche is out of date');
+  const { SPRITES } = readConfig();
+  for (const [index, reason] of ['time', 'arrows', 'hit'].entries()) {
+    const g = await game();
+    g.run('globalThis.drawn=[]; globalThis.heard=[]; drawSprite=(name,{x,y},frame=0,alpha=1)=>drawn.push([name,frame,alpha,x,y]); playSound=name=>heard.push(name)');
+    g.run('start(); loseGame("' + reason + '"); drawn=[]; render()');
+    assert.ok(g.run('drawn.some(([name]) => name.startsWith("archer"))'), 'the level is still there at first');
+    assert.equal(g.elements.overlayStory.textContent, 'The king has lit another candle.');
+    assert.equal(g.elements.overlayStory.hidden, false);
+    g.run('while (lostTime < GAME_OVER.dark) update(1/60); drawn=[]; for (let i = 0; i < 900; i++) { update(1/60); render(); }');
+    assert.equal(g.run('state'), 'lost');
+    assert.deepEqual(JSON.parse(g.run('JSON.stringify(heard)')), ['lose', 'rekindle', 'toll']);
+    const drawn = JSON.parse(g.run('JSON.stringify(drawn)'));
+    for (const [name, frame, alpha, x, y] of drawn) {
+      assert.ok(SPRITES[name] && Number.isInteger(frame) && frame >= 0 && frame < SPRITES[name].frames, name + ' ' + frame);
+      assert.ok(alpha >= 0 && alpha <= 1 && Number.isFinite(x) && Number.isFinite(y), name + ' ' + alpha);
+    }
+    assert.deepEqual([...new Set(drawn.filter(([name]) => name === 'left_behind').map(([, frame]) => frame))], [index]);
+    assert.ok(!drawn.some(([name]) => name.startsWith('archer')));
+    // Losing again starts it over, and a new level leaves nothing of it.
+    g.run('start()');
+    assert.equal(g.elements.overlay.hidden, true);
+    g.run('loseGame("hit")');
+    assert.equal(g.run('lostTime'), 0);
   }
 });
 test('the opening plays from the title, one picture at a time, and ends in level 1', async () => {

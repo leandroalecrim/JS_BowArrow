@@ -4,6 +4,8 @@ let state = 'loading';
 let resumeCountdown = 0;
 // Why the last level was lost: time, arrows or hit. Empty before a defeat.
 let defeatReason = '';
+// Seconds since that defeat, for the Game Over screen (js/gameover.js).
+let lostTime = 0;
 // The scene on screen (js/cutscenes.js): its name, shot, seconds of that shot and what comes after it.
 let cutscene = null;
 

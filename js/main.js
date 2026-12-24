@@ -16,5 +16,6 @@ adaptToMissingFullscreen();
 updateLanguage();
 loadBackgrounds();
 loadShotPictures();
+loadGameOverPicture();
 preloadSprites().then(() => setState('idle')).catch(() => setState('error'));
 window.requestAnimationFrame(loop);
