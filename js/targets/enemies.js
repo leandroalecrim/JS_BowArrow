@@ -25,7 +25,7 @@ function isBurning(target) {
   return targetFrame(target) >= SPRITES.pyronian.frames / 2;
 }
 function arrowTouchesPyronian(arrow, target) {
-  return arrowTouches(arrow, SILHOUETTES.pyronian[targetFrame(target)], target);
+  return tipTouches(arrow, SILHOUETTES.pyronian[targetFrame(target)], target);
 }
 defineEnemy('pyronian', {
   w: 32, h: 48, bottom: 72, gap: PYRONIAN_GAP, speedStep: 0, popDuration: 0.25,

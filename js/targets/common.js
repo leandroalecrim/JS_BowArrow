@@ -5,8 +5,8 @@
 //   popDuration            seconds the hit animation stays on screen
 // and optionally:
 //   drawFront(target)      a second drawing, in front of arrows and clouds
-//   collides(arrow, target)  arrow collision; the default compares the visible pixels of both sprites,
-//                          using the entry of SILHOUETTES named after the target type
+//   collides(arrow, target)  arrow collision; the default compares the visible pixels of the arrow's
+//                          tip and of the target, using the entry of SILHOUETTES named after the target type
 //   sprite(target)         name of the looping sprite; the default is the target type
 //   stopsArrow             a hit consumes the arrow instead of letting it fly on
 //   points                 score for a hit; the default is 10
@@ -33,11 +33,20 @@ function updateTargetMotion(target, dt) {
 function targetCollision(arrow, target) {
   const collides = targetTypeOf(target).collides;
   if (collides) return collides(arrow, target);
-  const frames = SILHOUETTES[target.type ?? 'balloon'];
-  return arrowTouches(arrow, frames[targetFrame(target) % frames.length], target);
+  return tipTouches(arrow, targetRows(target), target);
 }
-function arrowTouches(arrow, rows, box) {
-  return silhouettesTouch(SILHOUETTES.arrow[0], arrow, rows, box);
+function targetRows(target) {
+  const frames = SILHOUETTES[target.type ?? 'balloon'];
+  return frames[targetFrame(target) % frames.length];
+}
+// Only the tip pierces: as in the original, a target that drifts into the shaft or the feathers is unharmed.
+// The tip is a few pixels long so that no thin outline slips by between two steps.
+const TIP_LENGTH = 4;
+const ARROW_TIP = SILHOUETTES.arrow[0].map(row => row.slice(-TIP_LENGTH));
+function tipTouches(arrow, rows, position) {
+  // An arrow just shot also hits what already stands between the string and its tip.
+  if (arrow.launched) return silhouetteTouches(SILHOUETTES.arrow[0], arrow, position, rows);
+  return silhouetteTouches(ARROW_TIP, { x: arrow.x + SPRITES.arrow.w - TIP_LENGTH, y: arrow.y }, position, rows);
 }
 function targetSprite(target) {
   return targetTypeOf(target).sprite?.(target) ?? target.type;

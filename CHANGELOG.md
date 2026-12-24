@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- Only the tip of a flying arrow hits, as in the original. Balloons and bubbles that drift into the shaft or the feathers stay whole.
+- In level 2 each balloon has its own column, so a yellow one no longer covers a red one.
+
+### Fixed
+
+- Enemies, apples and vultures no longer cause harm with the empty corners of their pictures.
+
 ## 1.0.0
 
 First tagged version, with the 12 levels of the original's shareware version.

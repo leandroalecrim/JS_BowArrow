@@ -137,7 +137,7 @@ function shootOrReload() {
   } else {
     playSound('shoot');
     // The arrow leaves from the resting string.
-    arrows.push({ x: bow.x + 56, y: bow.y + bow.h / 2 - 2, w: SPRITES.arrow.w, h: SPRITES.arrow.h });
+    arrows.push({ x: bow.x + 56, y: bow.y + bow.h / 2 - 2, w: SPRITES.arrow.w, h: SPRITES.arrow.h, launched: true });
     arrowsLeft--;
     bow.empty = true;
     bow.animationTime = 0;
@@ -205,6 +205,7 @@ function updateArrows(dt) {
         type.onArrowMiss?.(a, t);
       }
     }
+    a.launched = false;
   }
 }
 function resolveEnemyContact() {
@@ -212,7 +213,7 @@ function resolveEnemyContact() {
     if (state !== 'playing') return;
     const type = targetTypeOf(t);
     if (!type.hostile || t.hit) continue;
-    if (collision(t, bow)) {
+    if (silhouetteTouches(targetRows(t), t, bow)) {
       t.hit = true;
       t.popTime = 0;
       receivePlayerHit();
