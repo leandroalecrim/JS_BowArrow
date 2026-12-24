@@ -1,6 +1,6 @@
 // Page elements: the menu shown over the canvas and buttons. Reads the game state, never changes it.
 const cnv = document.querySelector('#game-area');
-const ui = Object.fromEntries(['score', 'highScore', 'level', 'levelName', 'arrowLeft', 'magicFeathers', 'timeLeft', 'targetsLeft', 'bowStatus', 'pauseButton', 'startButton', 'shootButton', 'soundButton', 'nextLevelButton', 'continueButton', 'fullscreenButton', 'handButton', 'stageIntro', 'stageBrief', 'beginButton', 'sensitivityButton', 'settingsMenu', 'settingsSummary', 'wakeStatus', 'overlay', 'overlayTitle', 'overlayText', 'resumeButton', 'helpMenu', 'hud', 'stats', 'targetIcon', 'arrowStat', 'featherStat', 'timeStat', 'timeBar', 'cutscene', 'cutsceneText', 'skipButton', 'languageButton'].map(id => [id, document.getElementById(id)]));
+const ui = Object.fromEntries(['score', 'highScore', 'level', 'levelName', 'arrowLeft', 'magicFeathers', 'timeLeft', 'targetsLeft', 'bowStatus', 'pauseButton', 'startButton', 'shootButton', 'soundButton', 'nextLevelButton', 'continueButton', 'fullscreenButton', 'handButton', 'stageIntro', 'stageBrief', 'beginButton', 'sensitivityButton', 'settingsMenu', 'settingsSummary', 'wakeStatus', 'overlay', 'overlayTitle', 'overlayText', 'resumeButton', 'optionsButton', 'closeOptionsButton', 'helpMenu', 'helpSummary', 'closeHelpButton', 'hud', 'stats', 'targetIcon', 'arrowStat', 'featherStat', 'timeStat', 'timeBar', 'cutscene', 'cutsceneText', 'skipButton', 'languageButton'].map(id => [id, document.getElementById(id)]));
 
 // Title and text of the menu over the canvas. Null while playing: nothing covers the game.
 function overlayContent() {
@@ -27,8 +27,17 @@ function updateOverlay() {
   ui.overlayText.textContent = content.text ?? '';
   ui.overlayText.hidden = !content.text;
 }
+// "Sound: On" becomes a name and a value, so the panel can set them apart. The words stay the same.
+function setOption(button, text) {
+  if (!setText(button, text) || !button.replaceChildren) return;
+  const at = text.indexOf(': ') + 2;
+  const [name, value] = [document.createElement('span'), document.createElement('strong')];
+  name.textContent = text.slice(0, at);
+  value.textContent = text.slice(at);
+  button.replaceChildren(name, value);
+}
 function updateInfo() {
-  ui.soundButton.textContent = tr(soundEnabled ? 'soundOn' : 'soundOff');
+  setOption(ui.soundButton, tr(soundEnabled ? 'soundOn' : 'soundOff'));
   ui.soundButton.setAttribute('aria-pressed', String(soundEnabled));
   ui.highScore.textContent = tr('highScore', { score: highScore });
   updateHud();
@@ -49,6 +58,7 @@ function updateInfo() {
   ui.nextLevelButton.hidden = state !== 'transition';
   ui.nextLevelButton.disabled = state !== 'transition';
   ui.resumeButton.hidden = state !== 'paused';
+  ui.optionsButton.hidden = ui.startButton.hidden;
   ui.pauseButton.hidden = !['playing', 'countdown'].includes(state);
   ui.pauseButton.textContent = tr(state === 'paused' ? 'resume' : 'pause');
   ui.shootButton.disabled = state !== 'playing' || arrowsLeft <= 0 || remainingTime <= 0;
@@ -56,18 +66,18 @@ function updateInfo() {
 }
 function updateHandPreference() {
   document.documentElement?.classList.toggle('left-handed', leftHanded);
-  ui.handButton.textContent = tr(leftHanded ? 'controlsLeft' : 'controlsRight');
+  setOption(ui.handButton, tr(leftHanded ? 'controlsLeft' : 'controlsRight'));
   ui.handButton.setAttribute('aria-pressed', String(leftHanded));
 }
 function updateSensitivity() {
   const speed = tr(DRAG_PRESETS[dragPreset].name);
-  ui.sensitivityButton.textContent = tr('drag', { speed });
+  setOption(ui.sensitivityButton, tr('drag', { speed }));
   ui.sensitivityButton.setAttribute('aria-label', tr('dragLabel', { speed }));
 }
 // Every word on the page, at startup and when the language changes.
 function updateLanguage() {
   translatePage();
-  ui.languageButton.textContent = tr('language');
+  setOption(ui.languageButton, tr('language'));
   updateFullscreen();
   updateHandPreference();
   updateSensitivity();

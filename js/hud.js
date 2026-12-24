@@ -53,10 +53,14 @@ function updateHud() {
   setCount(ui.magicFeathers, magicFeathers);
   setText(ui.timeLeft, Math.ceil(remainingTime) + 's');
   setText(ui.bowStatus, bowStatusText());
+  setFlag(ui.bowStatus, 'warning', state === 'playing' && protectionTime > 0);
+  setFlag(ui.bowStatus, 'lost', state === 'lost');
   setFlag(ui.arrowStat, 'low', Boolean(currLevel) && arrowsLeft <= LOW_ARROWS);
   setFlag(ui.featherStat, 'empty', magicFeathers === 0);
+  setFlag(ui.featherStat, 'count', Math.min(MAX_FEATHERS, magicFeathers));
   setFlag(ui.timeStat, 'low', Boolean(currLevel) && remainingTime <= LOW_TIME);
   setFlag(ui.timeBar, 'low', remainingTime <= LOW_TIME);
   const left = currLevel ? remainingTime / currLevel.time : 0;
-  if (ui.timeBar.style) ui.timeBar.style.transform = `scaleX(${left.toFixed(3)})`;
+  // The candle slides out to the left, so its flame is always at the time left.
+  if (ui.timeBar.style) ui.timeBar.style.transform = `translateX(${((left - 1) * 100).toFixed(1)}%)`;
 }
