@@ -57,7 +57,8 @@ foreach ($file in Get-ChildItem (Join-Path $workspace 'images/originals') -Filte
             } else { $result.SetPixel($x,$y,$c) }
         }
     }
-    $destination=Join-Path $workspace ('images/'+$file.Name)
+    # build-sprites.js shortens the bow afterwards, so its full-size frames stay in source-art.
+    $destination=Join-Path $workspace $(if ($file.Name -like 'bow*') { 'images/source-art/'+$file.BaseName+'-full.png' } else { 'images/'+$file.Name })
     $result.Save($destination,[System.Drawing.Imaging.ImageFormat]::Png)
     $original.Dispose(); $result.Dispose()
     Write-Output ('Refined '+$file.Name)

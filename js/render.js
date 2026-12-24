@@ -2,6 +2,8 @@
 const ctx = cnv.getContext('2d');
 cnv.width = WIDTH;
 cnv.height = HEIGHT;
+// Pixel art: never blend neighboring pixels.
+ctx.imageSmoothingEnabled = false;
 const images = new Map();
 
 function preloadSprites() {
@@ -18,15 +20,20 @@ function drawSprite(name, box, alpha = 1, filter = null) {
   ctx.save();
   ctx.globalAlpha = alpha;
   if (filter) ctx.filter = filter;
-  ctx.drawImage(img, box.x, box.y, box.w, box.h);
+  // Whole coordinates keep every sprite pixel on one canvas pixel while it moves.
+  ctx.drawImage(img, Math.round(box.x), Math.round(box.y), box.w, box.h);
   ctx.restore();
 }
 function drawArcher() {
-  const frame = bow.animationTime === null ? 0 : Math.min(5, 1 + Math.floor((bow.animationTime + 1e-9) / 0.1));
   const alpha = protectionTime > 0 ? 0.45 + 0.55 * (Math.floor(protectionTime * 12) % 2) : 1;
   drawSprite('archer', bow, alpha);
-  // Fit the bow to the character; keep the grip and arrow origin centered.
-  drawSprite(BOW_FRAMES[frame], { x: bow.x, y: bow.y + 10, w: bow.w, h: 44 }, alpha);
+  drawSprite(bowFrame(), bow, alpha);
+}
+function bowFrame() {
+  if (bow.empty) return BOW_EMPTY_FRAME;
+  const last = BOW_DRAW_FRAMES.length - 1;
+  if (bow.animationTime === null) return BOW_DRAW_FRAMES[last];
+  return BOW_DRAW_FRAMES[Math.min(last, Math.floor((bow.animationTime + 1e-9) / BOW_FRAME_TIME))];
 }
 function overlayMessage() {
   if (state === 'countdown') return 'Ready: ' + Math.max(1, Math.ceil(resumeCountdown));

@@ -130,13 +130,13 @@ function shootOrReload() {
   if (bow.empty) {
     playSound('reload');
     bow.empty = false;
-    bow.animationTime = null;
+    bow.animationTime = 0;
   } else {
     playSound('shoot');
     arrows.push({ x: bow.x + bow.w - 14, y: bow.y + bow.h / 2 - 2, w: 32, h: 5 });
     arrowsLeft--;
     bow.empty = true;
-    bow.animationTime = 0;
+    bow.animationTime = null;
   }
   updateInfo();
 }

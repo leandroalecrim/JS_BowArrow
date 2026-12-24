@@ -2,6 +2,7 @@ const assert = require('assert/strict');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
+const { readPng } = require('../scripts/png.js');
 // Load the same scripts, in the same order, as the page does.
 const page = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
 const scripts = [...page.matchAll(/<script src="([^"]+)"/g)].map(([, src]) => {
@@ -36,10 +37,35 @@ test('initial screen and preload failure', async () => {
   const g = await game();
   assert.equal(g.run('state'), 'idle');
   assert.equal(g.elements.level.textContent, 'Level: 0');
-  assert.equal(g.run('images.size'), 28);
+  assert.equal(g.run('images.size'), 26);
   const failed = await game({ failImage: true });
   assert.equal(failed.run('state'), 'error');
   assert.equal(failed.elements.startButton.disabled, true);
+});
+test('every sprite follows the pixel-art style: hard edges and a small palette', async () => {
+  const g = await game();
+  for (const name of g.run('SPRITE_NAMES')) {
+    const { data } = readPng(path.join(__dirname, '../images', name + '.png'));
+    const colors = new Set();
+    for (let i = 0; i < data.length; i += 4) {
+      assert.ok(data[i + 3] === 0 || data[i + 3] === 255, name + ' has semi-transparent pixels');
+      if (data[i + 3]) colors.add(data.readUInt32BE(i));
+    }
+    assert.ok(colors.size <= 16, name + ' uses ' + colors.size + ' colors');
+  }
+});
+test('the bow is empty after a shot and draws the string again on reload', async () => {
+  const g = await game();
+  g.run('start()');
+  assert.equal(g.run('bowFrame()'), 'bow_shoot_02');
+  g.run('shootOrReload(); update(1/120)');
+  assert.equal(g.run('bowFrame()'), 'bow_reload');
+  g.run('shootOrReload()');
+  assert.equal(g.run('bowFrame()'), 'bow');
+  g.run('update(0.1)');
+  assert.equal(g.run('bowFrame()'), 'bow_shoot_01');
+  g.run('update(0.1)');
+  assert.equal(g.run('bowFrame()'), 'bow_shoot_02');
 });
 test('pause freezes time, pop, bow and shooting', async () => {
   const g = await game();
