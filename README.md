@@ -25,14 +25,16 @@ The game uses plain scripts, loaded in order by `index.html`, so it still opens 
 | `js/forest.js` | The flame and the thrown apples of the forest |
 | `js/clouds.js` | The clouds that hide arrows |
 | `js/audio.js` | Sound effects |
-| `js/ui.js` | HUD, menu over the canvas, buttons and status text |
+| `js/hud.js` | HUD: the numbers, warnings and time bar above the play area |
+| `js/ui.js` | Menu over the canvas and buttons |
 | `js/render.js` | Canvas drawing and sprite loading |
+| `js/rides.js` | What carries the archer up and down: lifts, vines, the balloon and the eagle |
 | `js/screen.js` | Full screen, orientation and wake lock |
 | `js/game.js` | Rules, level flow, scoring and the simulation step |
 | `js/input.js` | Mouse, touch, keyboard and button events |
 | `js/main.js` | Startup and animation loop |
 
-To add a level, append an entry to `LEVELS` in `js/config.js`. If it needs a new kind of target, add a file under `js/targets/` (the contract is described in `js/targets/common.js`), load it in `index.html` before `js/messenger.js`, and add its sprites to `SPRITES` and `scripts/art/drawings.js`.
+To add a level, append an entry to `LEVELS` in `js/config.js`. If it needs a new kind of target, add a file under `js/targets/` (the contract is described in `js/targets/common.js`), load it in `index.html` before `js/messenger.js`, and add its sprites to `SPRITES` and `scripts/art/drawings.js`. Its `scene` is a drawing in `scripts/art/backgrounds.js`, and its `ride` an entry of `RIDES` in `js/rides.js`.
 
 ## Branches (GitFlow)
 
@@ -56,23 +58,47 @@ Merge with `--no-ff` so each feature, release and hotfix stays visible in the hi
 
 ## Screen layout
 
-The page is only the game: a thin HUD, the canvas at the largest 4:3 size that fits the window without scrolling, and a status line. The start screen, pause, level results, defeat and "How to play" appear as a menu over the canvas, which disappears during play. Restart is in that menu, so pause first to restart during a level. On devices with a touch screen the Shoot/Reload button sits beside the picture in landscape and below it in portrait.
+The page is only the game: the canvas at the largest 4:3 size that fits the window without scrolling, topped by the HUD. The HUD is a strip as wide as the canvas and in a darker tone of the level's color, so both read as one picture. It stays above the 800x600 play area instead of over it because targets, enemies and the archer use the full height of the screen. It shows the level, the bow's status, score, targets left (with the picture of the level's target), arrows, feathers and time; the bar at its lower edge empties with the clock. Arrows turn red at 3 or fewer, and the time at 10 seconds or less. The start screen, pause, level results, defeat and "How to play" appear as a menu over the canvas, which disappears during play. Restart is in that menu, so pause first to restart during a level. On devices with a touch screen the buttons sit beside the picture in landscape; in portrait the Shoot/Reload button is below it.
 
 ## Gameplay improvements
 
-The practice level has straight-moving balloons. Level 2 allows 75 seconds, with balloons rising at 80 pixels per second and a gentle horizontal drift. Level 3 recreates the described butterfly-in-bubble scene: 15 bubbles move up and down in fixed columns, reverse direction at the edges and contain butterflies with animated wings. The third level allows 75 seconds and adds 20 arrows to the remaining stock. Hitting a bubble fades its rim and releases the butterfly upward; each target scores once. Arrow collision compares the visible pixels of the arrow and the target, so transparent corners and a balloon's string do not count, and neither does anything outside the screen. A bubble counts as a full disk.
+The practice level has straight-moving balloons. Level 2 allows 90 seconds, with balloons rising at 80 pixels per second and a gentle horizontal drift. Each balloon, red or yellow, has its own column, as in the original. Level 3 recreates the described butterfly-in-bubble scene: 15 bubbles move up and down in fixed columns, reverse direction at the edges and contain butterflies with animated wings. The third level allows 75 seconds and adds 20 arrows to the remaining stock. Hitting a bubble fades its rim and releases the butterfly upward; each target scores once. See Collision below for what counts as a hit.
 
 Short synthesized effects signal shooting, reloading, hits, level completion, victory and defeat. Use Sound: On/Off to toggle them; the preference is saved when storage is available. Audio begins after a user action and is optional in browsers without Web Audio support.
 
+## Collision
+
+- Only the tip of a flying arrow hits. A balloon or bubble that drifts into the shaft or the feathers is unharmed. This was seen on the original, frame by frame, in the [full playthrough](https://www.youtube.com/watch?v=dcv-XKmUPjo): balloons at 0:20 and a bubble at 1:48. The same rule is used for every target and for the dove.
+- An arrow just shot also hits whatever already stands between the string and its tip, so an enemy right in front of the bow is not missed.
+- Only visible pixels count, using the frame on screen. Transparent corners and a balloon's knot and string do not count, and neither does anything outside the screen. A bubble counts as a full disk.
+- The archer is hit when a visible pixel of an enemy or apple enters the 64x64 box around the body. The feather, the legs and the tips of the bow are outside it. An arrow hits the dove when its tip touches the dove's visible pixels.
+- In stage 9, any part of the arrow catches fire in the flame. The video does not show whether the original requires the tip.
+- The Bulls Eye stages measure the distance from the shaft to the center, as described there.
+
 ## Rules
 
-Arrows can hit multiple balloons. Each red balloon or butterfly bubble scores 10 points immediately on impact and returns one arrow. Level 2 includes 15 red and five yellow balloons: yellow balloons cost 10 points (minimum score zero), give no ammunition or bonuses, and do not need to be hit to complete the level. Clearing a level adds 10 points per remaining second (rounded up) and per unused arrow. The last hit in the simulation step when time reaches zero wins; otherwise time expiry ends the level immediately. Running out of ammunition ends the game once all fired arrows have left the screen. Unused arrows and magic feathers carry between levels; each level supplies 20 additional arrows. Every ten valid hits within a level award 100 bonus points and one magic feather. Restart resets ammunition, feathers and bonus progress. These quantities are adaptation balance choices, not verified original values. Magic feathers absorb an enemy hit and give one second of protection; stage 4 introduces enemies and activates this protection. High scores persist in browser storage when available.
+Arrows can hit multiple balloons. Each red balloon or butterfly bubble scores 10 points immediately on impact and returns one arrow. Level 2 includes 15 red and five yellow balloons: yellow balloons cost 10 points (minimum score zero), give no ammunition or bonuses, and do not need to be hit to complete the level. Clearing a level adds 10 points per remaining second (rounded up) and per unused arrow. The last hit in the simulation step when time reaches zero wins; otherwise time expiry ends the level immediately. Running out of ammunition ends the game once all fired arrows have left the screen. Up to 10 unused arrows and all magic feathers carry between levels; each level supplies 20 additional arrows, so none starts with more than 30. Every ten valid hits within a level award 100 bonus points and one magic feather. Restart resets ammunition, feathers and bonus progress. These quantities are adaptation balance choices, not verified original values. Magic feathers absorb an enemy hit and give one second of protection; stage 4 introduces enemies and activates this protection. High scores persist in browser storage when available.
 
 The game preloads sprites and uses a fixed simulation step for consistent movement across display refresh rates. Pausing freezes the clock and animations. Clearing a level displays a completion screen and waits for Next Level. This preserves the score and remaining resources on screen until you continue; Restart explicitly begins a new game.
 
 ## Sprites
 
-All sprites are drawn in `scripts/art/drawings.js` in the style of the original Windows 3.x game: its 16 flat colors, black outlines and checkerboards for skin, cloth and fur. Shapes, proportions and poses follow the original's screens, and most sprites have the size they had there; the vultures are somewhat smaller, with colors and shape taken from a [playthrough of the original](https://www.youtube.com/watch?v=dcv-XKmUPjo). They are new drawings, not copies of the original's images. What is modern is the motion: 12 to 24 frames per animation, including the archer taking an arrow from the quiver, nocking and drawing it. `SPRITES` in `js/config.js` lists each sprite's size, number of frames and speed. The game loads `images/<name>.png`, a strip with every frame side by side. The canvas is enlarged by whole numbers on dense and full-screen displays, so the pixels stay crisp and even. Names ending in `_pop` play once after a hit.
+All sprites are drawn in `scripts/art/drawings.js` as shaded pixel art with dark outlines, lit from the upper left. Shapes, proportions and poses follow the original's screens, and most sprites have the size they had there; the vultures are somewhat smaller, with colors and shape taken from a [playthrough of the original](https://www.youtube.com/watch?v=dcv-XKmUPjo). They are new drawings, not copies of the original's images. Each sprite has its own palette (`PALETTES`), with three to six tones for each material. The archer is a hooded Robin Hood with a short cloak. Targets and enemies keep the outlines of the original's, which decide the hits; the shading, the faces and the hit animations are new. In level 11 the Pyronians are dark coal with a dark outline while arrows work, and bright with a glowing outline while they burn them. The archer's size and the places of the bow, string, arrow, quiver opening and hands are the same as before, and the arrow in its hand is the one that flies. What is modern is the motion: 12 to 24 frames per animation, including the archer taking an arrow from the quiver, nocking and drawing it. `SPRITES` in `js/config.js` lists each sprite's size, number of frames and speed. The game loads `images/<name>.png`, a strip with every frame side by side. The canvas is enlarged by whole numbers on dense and full-screen displays, so the pixels stay crisp and even. Names ending in `_pop` play once after a hit.
+
+Each level has its own scene, drawn in `scripts/art/backgrounds.js` in the same pixel art: meadow, village, garden, swamp, tournament by day, volcano, open sky, windmills, dark forest, the same tournament at dusk, ash valley and dungeon. The original has plain colors there; the scenes are part of this version. Targets, enemies and arrows cross the whole picture, so a scene has no dark outlines, keeps its tones close together and avoids the colors of what flies over it. `scene` in `LEVELS` names the picture, and `background` is one of its colors, used by the HUD and shown until the picture loads. After changing a scene, run `node scripts/build-backgrounds.js`, which needs no browser.
+
+In each level something carries the archer up and down, chosen to fit the scene (`ride` in `LEVELS`):
+
+| Levels | Ride | Why |
+| --- | --- | --- |
+| 1, 2, 5, 10 | Wooden lift with a rope, a wheel and a counterweight | Castle, village and tournament have builders; the tournament's has cloth in its colors |
+| 6, 12 | Iron lift on chains | A mine shaft beside the volcano, and the dungeon's own chains |
+| 8 | The mill's sack hoist | It takes the grain up in real mills |
+| 3, 4, 9 | A log tied to a vine, a dry vine or a rope | The trees of the garden, the swamp and the dark forest hold it |
+| 7 | A balloon | Above the clouds there is nothing to hang from |
+| 11 | A gray eagle | Open, burning ground, with nothing to climb |
+
+Rides are only drawn. They do not move the archer, stop arrows or take hits, and everything that flies passes in front of them. The guide posts and branches are part of the scenes; the moving parts are sprites.
 
 After changing a drawing or `SPRITES`, run:
 
@@ -80,7 +106,9 @@ After changing a drawing or `SPRITES`, run:
 node scripts/build-sprites.js
 ```
 
-It needs Chrome or Edge to render the drawings, and also updates `js/silhouettes.js`, the solid pixels of each frame. Arrow collision uses the silhouette of the frame on screen. A test fails if the images, the configuration and the silhouettes disagree.
+Add sprite names to render only those, such as `node scripts/build-sprites.js archer_draw archer_release archer_empty`. Browser versions may differ in a few pixels, so this keeps the other images untouched.
+
+It needs Chrome or Edge to render the drawings, and also updates `js/silhouettes.js`, the solid pixels of each frame. Arrow collision uses the silhouette of the frame on screen. The arrow itself hits with a fixed shape, a one-pixel shaft and its feathers, so its steel head does not reach farther than it did before. A test fails if the images, the configuration and the silhouettes disagree.
 
 The first sprites of this project are kept under `images/originals`, and the art of earlier versions under `images/source-art`.
 
@@ -94,12 +122,20 @@ node tests/game.test.js
 
 Regression tests use simulated canvas, input, image loading, storage and animation frames. They cover pause, restart, deadline rules, scores, collision, responsive pointer coordinates and refresh-rate independence. They do not replace visual testing in a browser.
 
+To estimate the difficulty of every level with simulated players of three skills:
+
+```sh
+node scripts/simulate-difficulty.js --games=10 --player=average
+```
+
+The players are models, not people: use them to compare levels and changes, not to predict how a person will do. The options are listed at the top of the script.
+
 ## Original-game reference
 
 The original help file describes carrying unused arrows forward, awarding arrows for targets, and granting protective magic feathers alongside target bonuses. The thresholds and quantities above are explicit adaptation choices. Timers remain part of this adaptation.
 
 Visual verification of stage 3 remains pending: it has not been compared with the [original-game walkthrough](https://www.youtube.com/watch?v=dcv-XKmUPjo) yet. The current vertical-only movement has therefore been retained; it must not be described as visually verified against the original.
-The Robin Hood inspired archer is drawn together with the bow, in three animations: drawing the string on reload, releasing it after a shot, and waiting with an empty bow.
+The archer, a hooded Robin Hood, is drawn together with the bow, in three animations: drawing the string on reload, releasing it after a shot, and waiting with an empty bow.
 
 ## Level 4: SLIMED
 
@@ -123,11 +159,11 @@ Inspired by the original erupting hillside and incoming flaming lava rocks (http
 The fireball sprite is 50x22. Its rock leads on the LEFT and flames trail on the RIGHT, facing the archer's side of the screen. Clearing stage 6 saves a checkpoint and unlocks stage 7.
 ## Level 7: Unfriendly Skies
 
-Protect the white messenger dove and shoot all twelve hostile vultures. The vultures fly leftward at 80–90 pixels per second and approach the dove vertically. The dove waits near the archer and flies to the right once every vulture has been shot. A friendly hit, an enemy reaching the dove, a vulture passing the archer (including contact), timeout or exhausted ammunition ends the attempt. Feathers cannot restore a failed messenger mission. Successful delivery sets messageDelivered for subsequent story stages. Delivery completes the stage, saves a checkpoint and unlocks stage 8.
+Protect the white messenger dove and shoot all twelve hostile vultures. The dove enters from the right about a second ahead of the first vulture, climbs to the left and leaves through the top in about five seconds. The vultures fly straight to the left at 60–70 pixels per second, 180 pixels apart. A friendly hit, a vulture passing the archer (including contact), timeout or exhausted ammunition ends the attempt. Feathers cannot restore a failed messenger mission. The dove's departure sets messageDelivered. The stage ends when the dove is gone and every vulture has been shot, saves a checkpoint and unlocks stage 8.
 
-The stage grants 20 arrows on top of carried stock and lasts 90 seconds. Continue restores the stage-7 checkpoint with fresh enemies and a healthy dove. Restart resets the messenger. Movement and quantities are adaptation choices. Theme reference: https://en.everybodywiki.com/Bow_and_Arrow_(pc_game). The original help file specifically requires saving the dove and stopping all vultures.
+The stage grants 20 arrows on top of carried stock and lasts 90 seconds. Continue restores the stage-7 checkpoint with fresh enemies and a healthy dove. Restart resets the messenger. The dove's path and the straight flight of the vultures were seen on the [full playthrough](https://www.youtube.com/watch?v=dcv-XKmUPjo) (6:55 to 7:18). Speeds, spacing, quantities and the time limit are adaptation choices; the original's vultures are faster. Theme reference: https://en.everybodywiki.com/Bow_and_Arrow_(pc_game). The original help file specifically requires saving the dove and stopping all vultures.
 
-The bird sprites are images/vulture.png (40x28, facing LEFT toward the archer) and images/dove.png (28x26, facing RIGHT toward its delivery destination). The dove carries the message.
+The bird sprites are images/vulture.png (40x28, facing LEFT toward the archer) and images/dove.png (28x26, facing LEFT, the way it flies). The dove carries the message.
 ## Level 8: Whrrrrrrrrr
 
 Seventy-five whirling blades cross the screen from right to left. Shoot them for the standard rewards or dodge vertically; passed blades give no rewards. Contact consumes a feather and grants one second of protection; without feathers it ends the game. The stage ends when the whole wave has been shot or has passed, and unlocks stage 9.
@@ -193,4 +229,4 @@ On coarse-pointer devices, Resume displays a three-second countdown before gamep
 
 Fullscreen play (or any play where native fullscreen is not supported) requests a screen wake lock to prevent automatic dimming/locking on supported secure browser contexts. Pausing, leaving fullscreen or completing/losing a stage releases it. Resume requests it again. Options shows active/inactive/unavailable status. Unsupported or denied requests do not affect gameplay; system power settings may release the lock. Real-device validation remains pending.
 
-Defeat messages explain whether the cause was timeout, exhausted arrows, an unprotected enemy hit, friendly fire on the dove, capture, or an escaped vulture. The canvas and status text indicate Continue when a checkpoint exists, otherwise Restart. Starting/retrying a level clears the old reason.
+Defeat messages explain whether the cause was timeout, exhausted arrows, an unprotected enemy hit, friendly fire on the dove, or an escaped vulture. The canvas and status text indicate Continue when a checkpoint exists, otherwise Restart. Starting/retrying a level clears the old reason.

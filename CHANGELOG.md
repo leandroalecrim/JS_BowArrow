@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.1.0
+
+A new look for the whole game, fairer hits and a level 7 that can be won. Saved progress, high score and preferences from 1.0.0 still work.
+
+### Changed
+
+- New design for the archer: a hooded Robin Hood with a cloak, leather and shading. The bow, the arrows and the quiver match it: laminated wood with gold bands, steel heads and a wine leather quiver. Sizes, positions and rules are the same.
+- New look for the red and yellow balloons: shading, a shine that slides, a knot, and a pop with a flash and falling scraps. Their size and where arrows hit them are the same.
+- New look for all other targets and enemies, in the same style: bubbles, butterflies, slimes, the bullseye, fireballs, vultures, the dove, whirling blades, trees, Pyronians, fairies and clouds, with their hit animations, and also the apples, the flame and the burning arrow. Sizes, rules and where arrows hit are the same.
+- Each level has a scene behind it instead of a plain color: meadow, village, garden, swamp, tournament by day and at dusk, volcano, sky, windmills, dark forest, ash valley and dungeon. The HUD follows its colors.
+- The archer no longer floats: a lift, a vine, a balloon or an eagle carries it up and down, depending on the level. Controls, rules and hits are the same.
+- The HUD is part of the game's picture: a strip in the level's color with icons, warnings for low arrows and time, and a time bar. The text line below the game is gone, so the picture is larger on computers.
+- The pause menu shows the goal of the level.
+- Only the tip of a flying arrow hits, as in the original. Balloons and bubbles that drift into the shaft or the feathers stay whole.
+- In level 2 each balloon has its own column, so a yellow one no longer covers a red one.
+- Level 2 allows 90 seconds instead of 75.
+- At most 10 unused arrows carry to the next level.
+- Level 7: the dove flies across the sky and leaves, as in the original, and the vultures fly straight, slower and farther apart.
+
+### Fixed
+
+- Level 7 could hardly be won: the vultures lined up behind the waiting dove.
+- Enemies, apples and vultures no longer cause harm with the empty corners of their pictures.
+
 ## 1.0.0
 
 First tagged version, with the 12 levels of the original's shareware version.

@@ -23,8 +23,10 @@
     <script src="js/forest.js" defer></script>
     <script src="js/clouds.js" defer></script>
     <script src="js/audio.js" defer></script>
+    <script src="js/hud.js" defer></script>
     <script src="js/ui.js" defer></script>
     <script src="js/render.js" defer></script>
+    <script src="js/rides.js" defer></script>
     <script src="js/screen.js" defer></script>
     <script src="js/game.js" defer></script>
     <script src="js/input.js" defer></script>
@@ -33,19 +35,20 @@
 <body>
     <main class="stage">
         <h1 class="visually-hidden">Bow and Arrow</h1>
-        <div class="hud">
-            <div class="stats">
-                <div class="stat"><span>Level</span><strong id="level">0</strong></div>
-                <div class="stat"><span>Score</span><strong id="score">0</strong></div>
-                <div class="stat"><span>Targets</span><strong id="targetsLeft">0</strong></div>
-                <div class="stat"><span>Arrows</span><strong id="arrowLeft">0</strong></div>
-                <div class="stat"><span>Feathers</span><strong id="magicFeathers">0</strong></div>
-                <div class="stat"><span>Time</span><strong id="timeLeft">0s</strong></div>
+        <div id="hud" class="hud">
+            <div id="stats" class="stats">
+                <div class="stat level"><span>Level</span><strong id="level">0</strong></div>
+                <div class="caption"><strong id="levelName"></strong><span id="bowStatus" role="status">Bow: ready</span></div>
+                <div class="stat score"><span>Score</span><strong id="score">0</strong></div>
+                <div class="stat" title="Targets left"><i class="icon"><i id="targetIcon"></i></i><span class="visually-hidden">Targets</span><strong id="targetsLeft">0</strong></div>
+                <div id="arrowStat" class="stat" title="Arrows"><i class="icon arrow-icon"></i><span class="visually-hidden">Arrows</span><strong id="arrowLeft">0</strong></div>
+                <div id="featherStat" class="stat" title="Magic feathers: each absorbs one enemy hit"><i class="icon feather-icon"></i><span class="visually-hidden">Feathers</span><strong id="magicFeathers">0</strong></div>
+                <div id="timeStat" class="stat time" title="Time left"><i class="icon clock-icon"></i><span class="visually-hidden">Time</span><strong id="timeLeft">0s</strong></div>
             </div>
             <div class="tools">
-                <button id="pauseButton" type="button" hidden>Pause</button>
+                <button id="pauseButton" class="tool" type="button" title="Pause (P)" hidden>Pause</button>
                 <details id="settingsMenu">
-                    <summary id="settingsSummary">Options</summary>
+                    <summary id="settingsSummary" class="tool" title="Options">Options</summary>
                     <div class="settings-panel">
                         <button id="soundButton" type="button" aria-pressed="true">Sound: On</button>
                         <button id="handButton" type="button" aria-pressed="false">Controls: Right</button>
@@ -53,8 +56,9 @@
                         <p id="wakeStatus" role="status">Screen awake: inactive</p>
                     </div>
                 </details>
-                <button id="fullscreenButton" type="button" aria-pressed="false">Full Screen</button>
+                <button id="fullscreenButton" class="tool" type="button" title="Full screen" aria-pressed="false">Full Screen</button>
             </div>
+            <div class="time-track" aria-hidden="true"><div id="timeBar"></div></div>
         </div>
         <div class="playfield">
             <canvas id="game-area" width="800" height="600" tabindex="0" aria-label="Bow and Arrow game" aria-describedby="instructions">Your browser needs canvas support to play.</canvas>
@@ -80,14 +84,12 @@
                         <li>Keyboard: ↑ / ↓ to move, Space to shoot or reload, P or Escape to pause.</li>
                         <li>Touch: drag to move the archer, press Shoot/Reload to fire.</li>
                         <li>Each target returns one arrow. Every 10 hits in a level give 100 points and a magic feather, which absorbs one enemy hit.</li>
-                        <li>Unused arrows and feathers carry to the next level. Progress is saved between levels.</li>
+                        <li>Up to 10 unused arrows and all feathers carry to the next level. Progress is saved between levels.</li>
                     </ul>
                 </details>
             </div>
         </div>
         <div class="footer">
-            <span id="description">Loading sprites...</span>
-            <span id="bowStatus" role="status">Bow: ready</span>
             <button id="shootButton" type="button" disabled>Shoot</button>
         </div>
     </main>

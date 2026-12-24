@@ -27,7 +27,7 @@ TARGET_TYPES.fairy = {
   },
   move: movePrison,
   sprite: () => 'bubble',
-  collides: (arrow, target) => arrowTouches(arrow, SILHOUETTES.bubble[targetFrame(target)], target),
+  collides: (arrow, target) => tipTouches(arrow, SILHOUETTES.bubble[targetFrame(target)], target),
   draw(target) { drawTarget(target, 0.35); },
   drawFront(target) {
     const flown = target.hit ? target.popTime * FAIRY_SPEED : 0;

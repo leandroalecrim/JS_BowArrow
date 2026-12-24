@@ -1,13 +1,13 @@
 // Render every sprite of js/config.js from its vector drawing, then update the collision silhouettes.
 // Each PNG is a strip of animation frames, side by side, with one image pixel per canvas pixel.
 // Needs Chrome or Edge; set BROWSER to its path if it is not found.
-// Usage: node scripts/build-sprites.js
+// Usage: node scripts/build-sprites.js [names of the sprites to render; all of them if none]
 const { execFileSync } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { pathToFileURL } = require('url');
-const { DRAWINGS, PALETTE, MIXES } = require('./art/drawings.js');
+const { DRAWINGS, paletteOf } = require('./art/drawings.js');
 const { readConfig, writeSilhouettes } = require('./build-silhouettes.js');
 const { readPng, writePng } = require('./png.js');
 
@@ -60,43 +60,44 @@ function screenshot(html, { width, height }) {
 function rgb(hex) {
   return [1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16));
 }
-const COLORS = [
-  ...Object.values(PALETTE).map(hex => ({ key: rgb(hex), pixels: [rgb(hex), rgb(hex)] })),
-  ...Object.entries(MIXES).map(([hex, names]) => ({ key: rgb(hex), pixels: names.map(name => rgb(PALETTE[name])) })),
-];
-const BLACK = COLORS.findIndex(({ key }) => key.every(value => value === 0));
-
-const nearestCache = new Map();
-function nearestColor(r, g, b) {
+// The colors a sprite may use, how to find the nearest one, and which are its outlines.
+function buildColors(name) {
+  const colors = paletteOf(name).map(rgb);
+  return { colors, outlines: colors.filter(color => color.every(value => value < 40)), nearest: new Map() };
+}
+function nearestColor({ colors, nearest }, r, g, b) {
   const id = r << 16 | g << 8 | b;
-  if (!nearestCache.has(id)) {
-    const gap = ({ key }) => (key[0] - r) ** 2 + (key[1] - g) ** 2 + (key[2] - b) ** 2;
-    nearestCache.set(id, COLORS.reduce((best, color, i) => (gap(color) < gap(COLORS[best]) ? i : best), 0));
+  if (!nearest.has(id)) {
+    const gap = color => (color[0] - r) ** 2 + (color[1] - g) ** 2 + (color[2] - b) ** 2;
+    nearest.set(id, colors.reduce((best, color) => (gap(color) < gap(best) ? color : best)));
   }
-  return nearestCache.get(id);
+  return nearest.get(id);
 }
 // The most common color of each block wins, but outlines need less to survive.
-function pixelColor(image, left, top) {
-  const counts = COLORS.map(() => 0);
+function pixelColor(image, set, left, top) {
+  const counts = new Map(set.colors.map(color => [color, 0]));
   let solid = 0;
   for (let y = top; y < top + SAMPLES; y++) {
     for (let at = (y * image.width + left) * 4; at < (y * image.width + left + SAMPLES) * 4; at += 4) {
       if (image.data[at + 3] < 128) continue;
       solid++;
-      counts[nearestColor(image.data[at], image.data[at + 1], image.data[at + 2])]++;
+      const color = nearestColor(set, image.data[at], image.data[at + 1], image.data[at + 2]);
+      counts.set(color, counts.get(color) + 1);
     }
   }
   if (solid * 2 < SAMPLES ** 2) return null;
-  return COLORS[counts[BLACK] >= 0.45 * SAMPLES ** 2 ? BLACK : counts.indexOf(Math.max(...counts))];
+  return set.outlines.find(color => counts.get(color) >= 0.45 * SAMPLES ** 2) ??
+    set.colors.reduce((best, color) => (counts.get(color) > counts.get(best) ? color : best));
 }
-function buildStrip(image, { w, h, cells }) {
+function buildStrip(image, { name, w, h, cells }) {
+  const set = buildColors(name);
   const width = w * cells.length;
   const data = Buffer.alloc(width * h * 4);
   cells.forEach((cell, frame) => {
     for (let y = 0; y < h; y++) {
       for (let x = 0; x < w; x++) {
-        const color = pixelColor(image, (cell.x + x) * SAMPLES, (cell.y + y) * SAMPLES);
-        if (color) data.set([...color.pixels[(x + y) % 2], 255], (y * width + frame * w + x) * 4);
+        const color = pixelColor(image, set, (cell.x + x) * SAMPLES, (cell.y + y) * SAMPLES);
+        if (color) data.set([...color, 255], (y * width + frame * w + x) * 4);
       }
     }
   });
@@ -104,7 +105,11 @@ function buildStrip(image, { w, h, cells }) {
 }
 
 const { SPRITES } = readConfig();
-const { strips, size, html } = buildPage(SPRITES);
+const names = process.argv.slice(2);
+const unknown = names.filter(name => !SPRITES[name]);
+if (unknown.length) throw new Error('Not in SPRITES: ' + unknown.join(', '));
+const wanted = names.length ? Object.fromEntries(names.map(name => [name, SPRITES[name]])) : SPRITES;
+const { strips, size, html } = buildPage(wanted);
 const image = screenshot(html, size);
 if (image.width < size.width || image.height < size.height) throw new Error(`Screenshot too small: ${image.width}x${image.height}`);
 for (const strip of strips) writePng(path.join(IMAGES, strip.name + '.png'), buildStrip(image, strip));

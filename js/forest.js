@@ -19,12 +19,13 @@ function updateForest(dt) {
   flame.y -= FLAME_SPEED * dt;
   if (flame.y + flame.h + FLAME_GAP <= 0) flame.y += HEIGHT + flame.h + FLAME_GAP;
   for (const arrow of arrows) {
-    if (!arrow.lit && arrowTouches(arrow, SILHOUETTES.flame[loopFrame('flame', flame.motionTime)], flame)) arrow.lit = true;
+    // Any part of the arrow catches fire, not only the tip.
+    if (!arrow.lit && silhouetteTouches(SILHOUETTES.arrow[0], arrow, flame, SILHOUETTES.flame[loopFrame('flame', flame.motionTime)])) arrow.lit = true;
   }
   for (const apple of apples) {
     apple.x -= APPLE_SPEED * dt;
     apple.motionTime += dt;
-    if (state === 'playing' && collision(apple, bow)) {
+    if (state === 'playing' && silhouetteTouches(SILHOUETTES.apple[loopFrame('apple', apple.motionTime)], apple, bow)) {
       apple.spent = true;
       receivePlayerHit();
     }

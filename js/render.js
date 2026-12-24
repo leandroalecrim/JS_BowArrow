@@ -2,6 +2,7 @@
 const ctx = cnv.getContext('2d');
 const MAX_CANVAS_SCALE = 4;
 const images = new Map();
+const backgrounds = new Map();
 
 // Whole scales keep every sprite pixel the same size; the browser then fits the canvas to the page.
 // Everything else keeps using 800x600 coordinates.
@@ -23,6 +24,22 @@ function preloadSprites() {
     img.onerror = () => reject(new Error('Unable to load ' + name));
     img.src = 'images/' + name + '.png';
   })));
+}
+// The game does not wait for the scenes: a level shows its plain color until its picture arrives, or if it never does.
+function loadBackgrounds() {
+  for (const { scene } of LEVELS) {
+    const img = new Image();
+    img.onload = () => backgrounds.set(scene, img);
+    img.onerror = () => {};
+    img.src = 'images/backgrounds/' + scene + '.png';
+  }
+}
+// Before the first level, its scene is already behind the menu.
+function drawBackground({ scene, background } = currLevel ?? LEVELS[0]) {
+  const img = backgrounds.get(scene);
+  if (img) return ctx.drawImage(img, 0, 0, WIDTH, HEIGHT);
+  ctx.fillStyle = background;
+  ctx.fillRect(0, 0, WIDTH, HEIGHT);
 }
 function drawSprite(name, { x, y }, frame = 0, alpha = 1) {
   const img = images.get(name);
@@ -56,10 +73,11 @@ function drawForest() {
 }
 function render() {
   fitCanvas();
-  ctx.clearRect(0, 0, WIDTH, HEIGHT);
-  ctx.fillStyle = currLevel?.background ?? DEFAULT_BACKGROUND;
-  ctx.fillRect(0, 0, WIDTH, HEIGHT);
+  drawBackground();
+  const ride = currentRide();
+  ride.draw(ride);
   drawArcher();
+  ride.drawFront?.(ride);
   targets.forEach(renderTarget);
   // In front of the targets, so the tip is visible where it strikes.
   arrows.forEach(drawArrow);

@@ -1,7 +1,7 @@
-/* The game is the page: HUD, canvas and footer fill the window, and the canvas takes all the space it can at 4:3. */
+/* The game is the page: the HUD strip and the canvas look like one picture, and the canvas takes all the space it can at 4:3. */
 :root {
-    --hud: 48px;
-    --footer: 28px;
+    --hud: 52px;
+    --footer: 0px;
     --gutter: 0px;
     --view-height: 100vh;
     --safe-y: calc(env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px));
@@ -9,6 +9,15 @@
     --text: #f1f4ec;
     --muted: #a3af9b;
     --accent: #ffd451;
+    --alert: #ff8a75;
+    /* 12x12 pixel art in the 16 colors of the sprites. */
+    --icon-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%23f2f7ff' d='M10 0h2v1h-2zM8 1h4v1h-4zM9 2h3v1h-3zM9 3h3v1h-3zM10 4h1v1h-1z'/%3E%3Cpath fill='%23eab268' d='M8 3h1v1h-1zM7 4h2v1h-2zM6 5h2v1h-2zM5 6h2v1h-2zM4 7h2v1h-2zM3 8h2v1h-2zM3 9h1v1h-1z'/%3E%3Cpath fill='%23e23c43' d='M1 7h1v1h-1zM1 8h2v1h-2zM0 9h3v1h-3zM4 9h1v1h-1zM1 10h5v1h-5zM2 11h1v1h-1z'/%3E%3C/svg%3E");
+    --icon-feather: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%2300ffff' d='M8 0h4v1h-4zM6 1h1v1h-1zM11 1h1v1h-1zM5 2h1v1h-1zM11 2h1v1h-1zM4 3h1v1h-1zM11 3h1v1h-1zM3 4h1v1h-1zM10 4h1v1h-1zM3 5h1v1h-1zM9 5h1v1h-1zM2 6h1v1h-1zM9 6h1v1h-1zM2 7h1v1h-1zM7 7h2v1h-2zM2 8h1v1h-1zM5 8h2v1h-2zM3 9h2v1h-2z'/%3E%3Cpath fill='%23ffffff' d='M7 1h4v1h-4zM6 2h3v1h-3zM10 2h1v1h-1zM5 3h3v1h-3zM9 3h2v1h-2zM4 4h3v1h-3zM8 4h2v1h-2zM4 5h2v1h-2zM7 5h2v1h-2zM3 6h2v1h-2zM6 6h3v1h-3zM3 7h1v1h-1zM5 7h2v1h-2zM4 8h1v1h-1z'/%3E%3Cpath fill='%23008080' d='M9 2h1v1h-1zM8 3h1v1h-1zM7 4h1v1h-1zM6 5h1v1h-1zM5 6h1v1h-1zM4 7h1v1h-1zM3 8h1v1h-1zM2 9h1v1h-1zM1 10h1v1h-1zM0 11h1v1h-1z'/%3E%3C/svg%3E");
+    --icon-clock: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%23ffff00' d='M4 0h4v1h-4zM2 1h2v1h-2zM8 1h2v1h-2zM1 2h1v1h-1zM10 2h1v1h-1zM1 3h1v1h-1zM10 3h1v1h-1zM0 4h1v1h-1zM11 4h1v1h-1zM0 5h1v1h-1zM11 5h1v1h-1zM0 6h1v1h-1zM11 6h1v1h-1zM0 7h1v1h-1zM11 7h1v1h-1zM1 8h1v1h-1zM10 8h1v1h-1zM1 9h1v1h-1zM10 9h1v1h-1zM2 10h2v1h-2zM8 10h2v1h-2zM4 11h4v1h-4z'/%3E%3Cpath fill='%23ffffff' d='M4 1h4v1h-4zM2 2h3v1h-3zM6 2h4v1h-4zM2 3h3v1h-3zM6 3h4v1h-4zM1 4h4v1h-4zM6 4h5v1h-5zM1 5h4v1h-4zM6 5h5v1h-5zM1 6h4v1h-4zM9 6h2v1h-2zM1 7h10v1h-10zM2 8h8v1h-8zM2 9h8v1h-8zM4 10h4v1h-4z'/%3E%3Cpath fill='%23000000' d='M5 2h1v1h-1zM5 3h1v1h-1zM5 4h1v1h-1zM5 5h1v1h-1zM5 6h4v1h-4z'/%3E%3C/svg%3E");
+    --icon-pause: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%23000000' d='M1 1h3v1h-3zM8 1h3v1h-3zM1 2h3v1h-3zM8 2h3v1h-3zM1 3h3v1h-3zM8 3h3v1h-3zM1 4h3v1h-3zM8 4h3v1h-3zM1 5h3v1h-3zM8 5h3v1h-3zM1 6h3v1h-3zM8 6h3v1h-3zM1 7h3v1h-3zM8 7h3v1h-3zM1 8h3v1h-3zM8 8h3v1h-3zM1 9h3v1h-3zM8 9h3v1h-3zM1 10h3v1h-3zM8 10h3v1h-3z'/%3E%3C/svg%3E");
+    --icon-options: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%23000000' d='M5 0h2v1h-2zM1 1h2v1h-2zM4 1h4v1h-4zM9 1h2v1h-2zM1 2h10v1h-10zM2 3h8v1h-8zM1 4h4v1h-4zM7 4h4v1h-4zM0 5h4v1h-4zM8 5h4v1h-4zM0 6h4v1h-4zM8 6h4v1h-4zM1 7h4v1h-4zM7 7h4v1h-4zM2 8h8v1h-8zM1 9h10v1h-10zM1 10h2v1h-2zM4 10h4v1h-4zM9 10h2v1h-2zM5 11h2v1h-2z'/%3E%3C/svg%3E");
+    --icon-enter: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%23000000' d='M0 0h4v1h-4zM8 0h4v1h-4zM0 1h4v1h-4zM8 1h4v1h-4zM0 2h2v1h-2zM10 2h2v1h-2zM0 3h2v1h-2zM10 3h2v1h-2zM0 8h2v1h-2zM10 8h2v1h-2zM0 9h2v1h-2zM10 9h2v1h-2zM0 10h4v1h-4zM8 10h4v1h-4zM0 11h4v1h-4zM8 11h4v1h-4z'/%3E%3C/svg%3E");
+    --icon-exit: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%23000000' d='M2 0h2v1h-2zM8 0h2v1h-2zM2 1h2v1h-2zM8 1h2v1h-2zM0 2h4v1h-4zM8 2h4v1h-4zM0 3h4v1h-4zM8 3h4v1h-4zM0 8h4v1h-4zM8 8h4v1h-4zM0 9h4v1h-4zM8 9h4v1h-4zM2 10h2v1h-2zM8 10h2v1h-2zM2 11h2v1h-2zM8 11h2v1h-2z'/%3E%3C/svg%3E");
 }
 @supports (height: 100dvh) { :root { --view-height: 100dvh; } }
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -35,13 +44,61 @@ button:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); 
     padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
     display: flex; flex-direction: column; align-items: center; justify-content: center;
 }
-.hud, .footer { width: max(var(--game-width), min(100vw, 640px)); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex: none; }
-.hud { height: var(--hud); padding: 0 4px; }
-.stats { display: flex; gap: clamp(8px, 2vw, 22px); }
-.stat { display: flex; flex-direction: column; line-height: 1.15; }
-.stat span { color: var(--muted); font-size: .7rem; }
-.stat strong { font-size: 1.05rem; font-variant-numeric: tabular-nums; }
-.tools { display: flex; gap: 6px; }
+/* The HUD continues the scene above the play area: same width, same color, darker. Nothing in it covers the game. */
+.hud {
+    --scene: #5698ad;
+    position: relative; width: var(--game-width); height: var(--hud); flex: none;
+    display: flex; align-items: center; gap: 12px; padding: 0 8px 4px;
+    background: linear-gradient(#0009, #0009) var(--scene);
+}
+.stats { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: clamp(6px, 1.5vw, 20px); container-type: inline-size; }
+.stats[data-idle="true"] { visibility: hidden; }
+.stat { display: flex; align-items: center; gap: 6px; flex: none; }
+.stat strong { min-width: 2ch; font-size: 1.25rem; line-height: 1; font-variant-numeric: tabular-nums; transform-origin: left center; }
+.stat[data-low="true"] strong { color: var(--alert); }
+.stat[data-empty="true"] { opacity: .5; }
+.level, .score { flex-direction: column; align-items: flex-start; gap: 3px; }
+.level > span, .score > span { color: #ffffffb8; font-size: .65rem; line-height: 1; text-transform: uppercase; letter-spacing: .06em; }
+.score strong { min-width: 5ch; color: var(--accent); }
+.time strong { min-width: 4ch; }
+.caption { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; padding-left: 4px; line-height: 1.2; }
+.caption > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.caption strong { font-size: .95rem; }
+.caption span { color: #ffffffb8; font-size: .75rem; }
+/* Without room for it, the caption stays available to screen readers. */
+@container (max-width: 660px) {
+    .caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+.icon { display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; background: center / contain no-repeat; }
+.icon:has(#targetIcon) { width: auto; min-width: 20px; height: 30px; }
+#targetIcon { display: block; background-repeat: no-repeat; }
+.arrow-icon { background-image: var(--icon-arrow); }
+.feather-icon { background-image: var(--icon-feather); }
+.clock-icon { background-image: var(--icon-clock); }
+@container (max-width: 380px) {
+    .icon { width: 18px; height: 18px; }
+    .stat { gap: 4px; }
+    .stat strong { font-size: 1.05rem; }
+}
+@container (max-width: 320px) {
+    .stats .stat { gap: 3px; }
+    .stat .icon:not(:has(#targetIcon)) { width: 16px; }
+}
+.time-track { position: absolute; inset: auto 0 0; height: 4px; background: #0008; }
+#timeBar { height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; }
+#timeBar[data-low="true"] { background: var(--alert); }
+
+/* Above the menu, so the options panel opens over it. */
+.tools { position: relative; z-index: 5; display: flex; gap: 6px; flex: none; }
+/* The text is the accessible name; the icon replaces it on screen. */
+.tool { width: 36px; height: 36px; padding: 0; font-size: 0; }
+.tool::before { content: ""; width: 18px; height: 18px; background: currentColor; -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat; }
+#pauseButton { --icon: var(--icon-pause); }
+/* Keeps its place, so the numbers do not move when the game pauses. */
+#pauseButton[hidden] { display: inline-flex !important; visibility: hidden; }
+#settingsSummary { --icon: var(--icon-options); }
+#fullscreenButton { --icon: var(--icon-enter); }
+#fullscreenButton[aria-pressed="true"] { --icon: var(--icon-exit); }
 
 .playfield { position: relative; width: var(--game-width); aspect-ratio: 4 / 3; flex: none; }
 canvas { display: block; width: 100%; height: 100%; touch-action: none; }
@@ -68,7 +125,7 @@ canvas:focus-visible { outline: 2px solid var(--accent); }
 #helpMenu summary { border-color: transparent; background: none; color: var(--muted); text-decoration: underline; }
 #instructions { padding: 8px 0 0 20px; text-align: left; font-size: .9rem; line-height: 1.5; }
 
-.footer { height: var(--footer); padding: 0 4px; color: var(--muted); font-size: .8rem; }
+.footer { width: var(--game-width); height: var(--footer); display: flex; align-items: center; justify-content: flex-end; flex: none; }
 #shootButton { display: none; min-width: 104px; min-height: 60px; font-size: 1.05rem; font-weight: 600; }
 #shootButton:active, #shootButton[data-feedback="shoot"] { background: var(--accent); color: #1c1a08; }
 #shootButton[data-feedback="reload"] { background: #a8e6bf; color: #10291a; }
@@ -87,30 +144,34 @@ canvas:focus-visible { outline: 2px solid var(--accent); }
 /* Any touch screen gets the Shoot button, even when a mouse is also present. */
 @media (any-pointer: coarse) {
     #shootButton { display: inline-flex; }
-    .hud button, .hud summary { min-height: 44px; }
+    .tool { width: 44px; height: 44px; }
 }
-/* Landscape: the button sits beside the picture, so it neither covers the game nor costs height. */
+/* Landscape: the buttons sit beside the picture, so they neither cover the game nor cost height. */
 @media (any-pointer: coarse) and (orientation: landscape) {
     :root { --gutter: calc(120px + max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px))); }
     #shootButton { position: absolute; right: calc(8px + env(safe-area-inset-right, 0px)); bottom: calc(24px + env(safe-area-inset-bottom, 0px)); min-height: 96px; }
+    .tools { position: absolute; top: 4px; left: calc(100% + 8px); flex-direction: column; }
     .left-handed #shootButton { right: auto; left: calc(8px + env(safe-area-inset-left, 0px)); }
 }
 @media (any-pointer: coarse) and (orientation: portrait) {
     :root { --footer: 84px; }
     .footer { padding: 0 12px; }
     #orientationHint { display: block; }
-    .left-handed .footer { flex-direction: row-reverse; }
+    .left-handed .footer { justify-content: flex-start; }
 }
-/* Short windows: only the HUD and the picture; the status stays available to screen readers. */
+/* Short windows: the picture takes the height. */
 @media (max-height: 480px) and (orientation: landscape) {
-    :root { --footer: 0px; }
-    #description, #bowStatus { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    :root { --hud: 44px; }
+    .stats { gap: 6px; }
     .overlay { gap: 10px; }
 }
-/* Narrow windows: numbers above, buttons below. */
-@media (max-width: 600px) {
-    :root { --hud: 104px; }
-    .hud { flex-direction: column; justify-content: center; gap: 8px; }
-    .stats { width: 100%; justify-content: space-between; padding: 0 8px; }
+/* Narrow windows have height to spare: the numbers get a row of their own. */
+@media (max-width: 600px) and (orientation: portrait) {
+    :root { --hud: 100px; }
+    .hud { flex-direction: column; justify-content: center; align-items: stretch; gap: 6px; }
+    .stats { flex: none; order: 1; }
+    /* Beside the buttons, in the row above the numbers. */
+    .stats .caption { position: absolute; top: -46px; left: 0; width: calc(100% - 152px); height: auto; padding: 0; clip-path: none; }
+    .tools { justify-content: flex-end; }
     .overlay { gap: 8px; padding: 8px; }
 }
