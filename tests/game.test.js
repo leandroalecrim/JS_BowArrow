@@ -525,37 +525,36 @@ test('new checkpoints replace previous progress and final victory removes the sa
   assert.equal(g.run('checkpoint'),null);
   assert.equal(g.store.has('bowArrow.checkpoint'),false);
 });
-test('bullseye moves vertically, reflects at edges and freezes on pause', async () => {
+test('stage 5 is the same test as stage 10, with the target starting near the top', async () => {
   const g=await game();
   g.run('startLevel(4); update(1)');
-  assert.equal(g.run('targets[0].x'),680);
-  assert.equal(g.run('targets[0].y'),190);
-  g.run('targets[0].y=16.1; update(0.01)');
-  assert.equal(g.run('targets[0].direction'),1);
-  g.run('pauseOrResume()');
-  const y=g.run('targets[0].y');
-  g.run('update(2)');
-  assert.equal(g.run('targets[0].y'),y);
+  assert.equal(g.run('targets[0].x'),724);
+  assert.equal(g.run('targets[0].y'),1);
+  assert.equal(g.run('targets[0].direction'),-1);
+  g.run('pauseOrResume(); update(2)');
+  assert.equal(g.run('targets[0].y'),1);
+  assert.equal(g.run('LEVELS[4].targetType'),g.run('LEVELS[9].targetType'));
+  assert.equal(g.run('LEVELS[4].speed'),g.run('LEVELS[9].speed'));
 });
-test('outer rings absorb arrows without reward and gold center advances', async () => {
+test('stage 5 outer rings score without returning the arrow and the center advances', async () => {
   const g=await game();
-  g.run('startLevel(4); targets[0].speed=0; arrowsLeft=3; arrows=[{x:666,y:280,w:50,h:5}]; update(1/120)');
+  g.run('startLevel(4); targets[0].speed=0; targets[0].y=260; arrowsLeft=3; arrows=[{x:680,y:267,w:50,h:5}]; update(1/120)');
   assert.equal(g.run('arrows.length'),0);
-  assert.equal(g.run('score'),0);
+  assert.equal(g.run('score'),20);
   assert.equal(g.run('arrowsLeft'),3);
   assert.equal(g.run('state'),'playing');
-  // The front rim does not block a centered shot: it strikes at the gold's column.
-  g.run('arrows=[{x:656,y:298,w:50,h:5}]; update(1/120)');
+  // An arrow only strikes when its tip reaches the middle of the face.
+  g.run('arrows=[{x:670,y:277,w:50,h:5}]; update(1/120)');
   assert.equal(g.run('state'),'playing');
   assert.equal(g.run('arrows.length'),1);
-  g.run('arrows=[{x:666,y:298,w:50,h:5}]; update(1/120)');
+  g.run('arrows=[{x:680,y:277,w:50,h:5}]; update(1/120)');
   assert.equal(g.run('state'),'transition');
   assert.equal(g.run('arrowsLeft'),4);
   assert.equal(g.run('checkpoint.levelIndex'),5);
 });
 test('bullseye deadline and last missed arrow lose; checkpoint restores stage 5', async () => {
   const g=await game();
-  g.run('startLevel(3); arrowsLeft=5; magicFeathers=2; targets=[]; checkGameOver(); nextLevel(); targets[0].speed=0; arrowsLeft=0; arrows=[{x:666,y:280,w:50,h:5}]; update(1/120)');
+  g.run('startLevel(3); arrowsLeft=5; magicFeathers=2; targets=[]; checkGameOver(); nextLevel(); targets[0].speed=0; targets[0].y=260; arrowsLeft=0; arrows=[{x:680,y:267,w:50,h:5}]; update(1/120)');
   assert.equal(g.run('state'),'lost');
   g.run('continueCheckpoint()');
   assert.equal(g.run('currLevel.id'),5);
@@ -563,11 +562,6 @@ test('bullseye deadline and last missed arrow lose; checkpoint restores stage 5'
   assert.equal(g.run('magicFeathers'),2);
   g.run('remainingTime=0; checkGameOver()');
   assert.equal(g.run('state'),'lost');
-});
-test('tilted target collision ignores transparent side margins', async () => {
-  const g=await game();
-  assert.equal(g.run('targetDiskCollision({x:685,y:298,w:2,h:5},{x:680,y:260,w:80,h:80})'),false);
-  assert.equal(g.run('targetDiskCollision({x:701,y:298,w:2,h:5},{x:680,y:260,w:80,h:80})'),true);
 });
 test('fireballs advance left, pause, reward hits and activate feather protection', async () => {
   const g=await game();
@@ -836,7 +830,7 @@ test('mobile briefing freezes stage until Begin and returns for checkpoints', as
   assert.equal(g.run('state'),'playing');
   assert.equal(g.elements.stageIntro.hidden,true);
   g.run('startLevel(4)');
-  assert.ok(g.elements.stageBrief.textContent.includes('gold center'));
+  assert.ok(g.elements.stageBrief.textContent.includes('white center'));
 });
 test('shot feedback expires and feather damage is announced', async () => {
   const g=await game();
