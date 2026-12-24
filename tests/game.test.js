@@ -7,6 +7,8 @@ const { readPng } = require('../scripts/png.js');
 const { BACKGROUNDS, TERRACES, drawBackground } = require('../scripts/art/backgrounds.js');
 const { CUTSCENE_PICTURES, drawCutscenePicture } = require('../scripts/art/cutscenes.js');
 const { encodeIndexedPng } = require('../scripts/png.js');
+const { INTERFACE } = require('../scripts/art/interface.js');
+const { toImage } = require('../scripts/build-interface.js');
 const { readConfig, buildSilhouettes } = require('../scripts/build-silhouettes.js');
 // Load the same scripts, in the same order, as the page does.
 const page = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
@@ -204,6 +206,50 @@ test('HUD shows the level, its numbers and warns about low arrows and time', asy
 test('every level has a picture for its targets in the HUD', async () => {
   const g = await game();
   assert.equal(g.run('LEVELS.every(level => SPRITES[TARGET_ICONS[level.targetType] ?? level.targetType])'), true);
+});
+test('HUD shows a feather for each one carried and marks the warning of a hit', async () => {
+  const g = await game();
+  g.run('start(); magicFeathers=2; updateInfo()');
+  assert.equal(g.elements.featherStat['data-count'], '2');
+  assert.equal(g.elements.bowStatus['data-warning'], 'false');
+  g.run('receivePlayerHit()');
+  assert.equal(g.elements.featherStat['data-count'], '1');
+  assert.equal(g.elements.bowStatus['data-warning'], 'true');
+  assert.equal(g.elements.bowStatus.textContent, 'Crow feather absorbed the hit!');
+  g.run("loseGame('hit')");
+  assert.deepEqual([g.elements.bowStatus['data-warning'], g.elements.bowStatus['data-lost']], ['false', 'true']);
+});
+test('Options and How to play open from the menu and go back to it', async () => {
+  const g = await game();
+  const { settingsMenu, helpMenu, optionsButton, closeOptionsButton, closeHelpButton } = g.elements;
+  assert.equal(optionsButton.hidden, false);
+  optionsButton.handlers.click();
+  assert.equal(settingsMenu.open, true);
+  closeOptionsButton.handlers.click();
+  assert.equal(settingsMenu.open, false);
+  helpMenu.open = true;
+  closeHelpButton.handlers.click();
+  assert.equal(helpMenu.open, false);
+  // Escape leaves the page of help, not the pause.
+  g.run('start(); pauseOrResume()');
+  helpMenu.open = true;
+  let used = false;
+  helpMenu.handlers.keydown({ code: 'Escape', preventDefault() { used = true; } });
+  assert.deepEqual([helpMenu.open, used, g.run('state')], [false, true, 'paused']);
+  g.run('setState("ready")');
+  assert.equal(optionsButton.hidden, true);
+});
+test('the pictures of the menus and the HUD exist, are used and are up to date with their drawings', () => {
+  const folder = path.join(__dirname, '../images/interface');
+  const style = fs.readFileSync(path.join(__dirname, '../css/style.css'), 'utf8');
+  assert.deepEqual(fs.readdirSync(folder).sort(), Object.keys(INTERFACE).map(name => name + '.png').sort());
+  for (const [name, draw] of Object.entries(INTERFACE)) {
+    const { width, height, data } = readPng(path.join(folder, name + '.png'));
+    const drawn = toImage(draw());
+    assert.ok(width === drawn.width && height === drawn.height && data.equals(drawn.data), name + ' is out of date');
+    assert.ok(style.includes('interface/' + name + '.png'), name + ' is not used');
+  }
+  for (const [, file] of style.matchAll(/url\("\.\.\/([^"]+)"\)/g)) assert.ok(fs.existsSync(path.join(__dirname, '..', file)), file);
 });
 test('resume countdown shows the remaining seconds', async () => {
   const g = await game();

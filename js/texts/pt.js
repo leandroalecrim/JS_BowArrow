@@ -31,6 +31,7 @@ TEXTS.pt = {
     skip: 'Pular',
     skipTitle: 'Pular a cena (Esc)',
     options: 'Opções',
+    back: 'Voltar',
     fullscreen: 'Tela cheia',
     exitFullscreen: 'Sair da tela cheia',
     fullscreenTitle: 'Tela cheia',

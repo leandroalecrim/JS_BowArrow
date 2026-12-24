@@ -31,6 +31,7 @@ TEXTS.es = {
     skip: 'Saltar',
     skipTitle: 'Saltar la escena (Esc)',
     options: 'Opciones',
+    back: 'Volver',
     fullscreen: 'Pantalla completa',
     exitFullscreen: 'Salir de pantalla completa',
     fullscreenTitle: 'Pantalla completa',

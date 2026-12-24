@@ -68,7 +68,11 @@ Merge with `--no-ff` so each feature, release and hotfix stays visible in the hi
 
 ## Screen layout
 
-The page is only the game: the canvas at the largest 4:3 size that fits the window without scrolling, topped by the HUD. The HUD is a strip as wide as the canvas and in a darker tone of the level's color, so both read as one picture. It stays above the 800x600 play area instead of over it because targets, enemies and the archer use the full height of the screen. It shows the level, the bow's status, score, targets left (with the picture of the level's target), arrows, feathers and time; the bar at its lower edge empties with the clock. Arrows turn red at 3 or fewer, and the time at 10 seconds or less. The start screen, pause, level results, defeat and "How to play" appear as a menu over the canvas, which disappears during play. Restart is in that menu, so pause first to restart during a level. On devices with a touch screen the buttons sit beside the picture in landscape; in portrait the Shoot/Reload button is below it.
+The page is only the game: the canvas at the largest 4:3 size that fits the window without scrolling, topped by the HUD. The HUD is a stone strip as wide as the canvas and in a darker tone of the level's color, so both read as one picture. It stays above the 800x600 play area instead of over it because targets, enemies and the archer use the full height of the screen. It shows the level, the bow's status, score, targets left (with the picture of the level's target), arrows, the three places for feathers and time; the candle lying on its lower edge burns down with the clock. Arrows turn red at 3 or fewer, and the time at 10 seconds or less. The start screen, pause, level results, defeat and "How to play" appear as a menu over the canvas, which disappears during play. Restart is in that menu, so pause first to restart during a level. Options and "How to play" take the place of the menu they were opened from, and Back or Escape returns to it.
+
+The pictures of the menus and the HUD (the name of the game, borders, buttons, stone, candle) are drawn by code in `scripts/art/interface.js`. After changing one, run `node scripts/build-interface.js`; the tests fail if `images/interface/` is out of date. The flames are the `flame` sprite of the game.
+
+On devices with a touch screen the buttons sit beside the picture in landscape; in portrait the Shoot/Reload button is below it.
 
 ## Sound
 

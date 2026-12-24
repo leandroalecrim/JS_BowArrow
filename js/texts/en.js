@@ -31,6 +31,7 @@ TEXTS.en = {
     skip: 'Skip',
     skipTitle: 'Skip the scene (Escape)',
     options: 'Options',
+    back: 'Back',
     fullscreen: 'Full Screen',
     exitFullscreen: 'Exit Full Screen',
     fullscreenTitle: 'Full screen',
