@@ -1,6 +1,6 @@
 // Drawings of every sprite in the style of the original Windows 3.x game: flat colors from the
-// 16-color palette, black outlines and checkerboard mixes. The archer is the exception: a modern
-// design with its own shaded colors. build-sprites.js turns them into pixels.
+// 16-color palette, black outlines and checkerboard mixes. The archer and the arrows are the exception:
+// a modern design with its own shaded colors. build-sprites.js turns them into pixels.
 // Coordinates are canvas pixels. t runs from 0 to just below 1: loops wrap around, one-shot
 // animations go from start to end.
 const TAU = Math.PI * 2;
@@ -31,9 +31,11 @@ const FEATHER = ['#a81f38', '#e23c43', '#ff8a70'];
 const WOOD = ['#5f3524', '#b06a35', '#eab268'];
 const GOLD = ['#935632', '#e3a53a', '#ffe08a'];
 const STRAP = '#3f2430';
+const HIDE = ['#5a2038', '#8a3350', '#c0607a'];
+const STEEL = ['#5f6f8a', '#a9b8cc', '#f2f7ff'];
 const IRIS = '#2c6fb0';
-// The arrow keeps its colors in the archer's hand, so it is the same one that flies.
-const ARCHER_PALETTE = [...new Set([INK, CLOTH, LEATHER, LINEN, PANTS, FACE, HAIR, FEATHER, WOOD, GOLD, STRAP, IRIS, PALETTE.black, PALETTE.red, PALETTE.silver, PALETTE.white].flat())];
+// The arrow and its fire share this palette, so the arrow in the archer's hand is the one that flies.
+const ARCHER_PALETTE = [...new Set([INK, CLOTH, LEATHER, LINEN, PANTS, FACE, HAIR, FEATHER, WOOD, GOLD, STRAP, HIDE, STEEL, IRIS, PALETTE.red, PALETTE.yellow, PALETTE.white].flat())];
 const { black, maroon, green, silver, gray, red, lime, yellow, blue, pink, cyan, white } = PALETTE;
 const [SKIN, TUNIC, ORANGE] = Object.keys(MIXES);
 
@@ -74,8 +76,17 @@ function burst(t, { x, y, count, from, to, size, colors, stroke = black }) {
   }).join('');
 }
 
+// Pixel by pixel, as it is only five pixels tall: swept feathers, a wooden shaft and a steel head.
+function fletchingArt() {
+  return rect(0, 0, 6, 1, FEATHER[2]) + rect(1, 1, 7, 1, FEATHER[1]) + rect(1, 3, 7, 1, FEATHER[0]) + rect(0, 4, 6, 1, FEATHER[0]) + rect(0, 2, 2, 1, LINEN[2]);
+}
 function arrowArt(x, y) {
-  return `<g transform="translate(${Math.round(x)} ${Math.round(y)})">` + rect(0, 0, 8, 5, red) + rect(0, 2, 48, 1, black) + rect(48, 2, 2, 1, silver) + '</g>';
+  return `<g transform="translate(${Math.round(x)} ${Math.round(y)})">` + rect(2, 2, 42, 1, WOOD[2]) + rect(8, 3, 35, 1, INK) + fletchingArt() +
+    rect(42, 0, 3, 1, STEEL[2]) + rect(43, 1, 4, 1, STEEL[2]) + rect(43, 2, 7, 1, STEEL[1]) + rect(43, 3, 4, 1, STEEL[0]) + rect(42, 4, 3, 1, STEEL[0]) + '</g>';
+}
+// The end of an arrow that waits in the quiver, feathers up.
+function spareArrow(x, y) {
+  return `<g transform="translate(${x + 5} ${y}) rotate(90)">` + rect(2, 2, 12, 1, WOOD[2]) + fletchingArt() + '</g>';
 }
 // The archer's arm holding the string: where the hand and the elbow are in each key pose.
 const CHIN = { hand: [53, 45], elbow: [28, 47] };
@@ -108,9 +119,11 @@ function archerArt({ pose = CHIN, string = 80.5, arrow = null, breath = 0, loose
     const at = (x, y) => [x - (y < 20 ? 2 * bend : 0), 46 - side * (46 - y - (y < 20 ? 3 * bend : 0))];
     const belly = [at(92.5, 42), at(92.5, 35), at(90, 26), at(84.5, 16)];
     const end = [at(84.5, 16), at(82, 10), at(82.2, 4.5)];
-    return line(belly, INK, 4) + line(end, INK, 3) + line([at(82.2, 4.5), at(84.5, 0), at(89, -1.5)], INK, 2.2) +
-      line(belly, WOOD[1], 2) + line(end, WOOD[1], 1.1) + line(belly.map(([x, y]) => [x + 0.6, y]), WOOD[2], 0.9) +
-      line([at(91.8, 33), at(91, 29.8)], GOLD[1], 2.2);
+    const hook = [at(82.2, 4.5), at(84.2, 0.8), at(88, -0.2)];
+    // Laminated wood, light outside and dark inside, with gold bands and gold hooked ends
+    return line(belly, INK, 4.8) + line(end, INK, 3.6) + line(hook, INK, 3) +
+      line(belly, WOOD[0], 2.8) + line(belly.map(([x, y]) => [x + 0.6, y]), WOOD[1], 1.8) + line(belly.map(([x, y]) => [x + 1, y]), WOOD[2], 0.9) +
+      line(end, WOOD[1], 1.6) + line(hook, GOLD[1], 1.1) + line([at(90.6, 33), at(94, 32.4)], GOLD[1], 1.6) + line([at(83, 17), at(86.4, 15.4)], GOLD[1], 1.6);
   };
   const { hand, elbow } = pose;
   const wrist = mix(elbow, hand, 0.8);
@@ -121,9 +134,10 @@ function archerArt({ pose = CHIN, string = 80.5, arrow = null, breath = 0, loose
       [`M 36 46 Q 31 56 30.5 64 Q 28 70 ${n(22 + sway)} 75 L ${n(24.5 + sway)} 75 Q 32 69 33 62 Q 34 53 39 45 Z`, CLOTH[2]],
     ]),
     // Quiver on the back, with spare arrows
-    rect(31, 28, 5, 8, red) + rect(37, 28, 3, 8, red) + rect(41, 32, 3, 5, red) + line([[33.5, 27.5], [33.5, 38]], black) + line([[38.5, 27.5], [38.5, 38]], black),
-    shaded('M 32.5 40.5 L 43.5 38 L 46 61 L 36.5 64 Z', LEATHER[1], [['M 38.5 38 L 44 38 L 47 64 L 41 66 Z', LEATHER[0]], ['M 33 41 L 35 41 L 38.8 66 L 37 66 Z', LEATHER[2]]]),
-    polygon([[31.8, 39.5], [43.6, 36.8], [44.6, 40.2], [32.8, 43]], GOLD[1], INK, 1) + line([[33.4, 40.2], [39, 38.9]], GOLD[2], 0.9),
+    spareArrow(40, 31) + spareArrow(31, 28) + spareArrow(36, 27),
+    shaded('M 32.5 40.5 L 43.5 38 L 42.5 66 Q 36 69.5 29.5 65.5 Z', HIDE[1], [['M 38 38 L 45 38 L 44 70 L 36.5 70 Z', HIDE[0]], ['M 33.2 41 L 35.2 41 L 32.8 66 L 30.8 66 Z', HIDE[2]]]),
+    polygon([[30.6, 54.5], [43, 55.5], [43, 58.3], [30.4, 57.3]], GOLD[1], 'none') + polygon([[29.6, 63], [42.6, 64.5], [42.4, 66.4], [36, 68.6], [29.5, 65.5]], GOLD[1], INK) + line([[31.4, 64.6], [34, 65.2]], GOLD[2], 0.9),
+    polygon([[31.4, 39.5], [43.6, 36.8], [44.6, 40.6], [32.6, 43.4]], GOLD[1], INK, 1) + line([[33, 40.2], [39, 38.9]], GOLD[2], 0.9),
     // Trousers
     shaded('M 40 70 L 52 70 L 50 80 L 46 90 L 37 88 L 39.5 79 Z', PANTS[1], [['M 48 70 L 54 70 L 48 92 L 42.5 90 L 46.5 80 Z', PANTS[0]], ['M 41 72 L 43.5 72 L 41 86 L 38.5 86 Z', PANTS[2]]]),
     shaded('M 50 70 L 62.5 70 L 61.5 80 L 60 92 L 51.5 92 L 51.5 80 Z', PANTS[1], [['M 50 70 L 53.5 70 L 54 92 L 50 92 Z', PANTS[0]], ['M 58 74 L 60.5 74 L 59.5 88 L 57.8 88 Z', PANTS[2]]]),
@@ -162,7 +176,7 @@ function archerArt({ pose = CHIN, string = 80.5, arrow = null, breath = 0, loose
     rect(43, 14, 5, 5, INK) + rect(44, 15, 3, 3, GOLD[1]) + rect(44, 15, 2, 1, GOLD[2]),
     '</g>',
     // Bow, string, arrow and the gloved hand on the grip
-    limbOf(1) + limbOf(-1) + rect(90, 40, 5, 13, INK) + rect(91, 41, 3, 11, STRAP),
+    limbOf(1) + limbOf(-1) + polygon([[89.6, 38.5], [95, 38.5], [96, 42], [96, 50], [95, 53.5], [89.6, 53.5]], STRAP, INK) + rect(91, 39, 4, 1, GOLD[1]) + rect(91, 52, 4, 1, GOLD[1]),
     line([tip, [string, 42.5], [tip[0], 92 - tip[1]]], white),
     arrow === null ? '' : arrowArt(arrow, 40),
     shaded('M 89.5 43 L 95 42.5 L 97 44.5 L 97 48.5 L 95 50 L 89.5 50 Z', LEATHER[1], [['M 89 47.5 L 98 47.5 L 98 51 L 89 51 Z', LEATHER[0]], ['M 91 43.5 L 95 43.5 L 95 44.6 L 91 44.6 Z', LEATHER[2]]]) + line([[93, 46.5], [96.5, 46.5]], INK, 0.9),
@@ -397,7 +411,7 @@ function arrowFireArt(t) {
     for (let x = 18 + slide; x < reach - 2; x += 12) row += rect(x, i + 1, 4, 1, x < start + 13 ? yellow : red);
     return row;
   }).join('');
-  return tongues + rect(0, 4, 8, 5, red) + rect(0, 6, 22, 1, black);
+  return tongues + '<g transform="translate(0 4)">' + rect(2, 2, 20, 1, WOOD[2]) + rect(8, 3, 14, 1, INK) + fletchingArt() + '</g>';
 }
 
 // A Pyronian facing left. stride goes from 0, standing with the forearm across the body, to 1, legs apart:
@@ -470,6 +484,6 @@ const DRAWINGS = {
 };
 // Colors each sprite may use.
 function paletteOf(name) {
-  return name.startsWith('archer_') ? ARCHER_PALETTE : Object.values(PALETTE);
+  return /^(archer|arrow)/.test(name) ? ARCHER_PALETTE : Object.values(PALETTE);
 }
 module.exports = { DRAWINGS, PALETTE, MIXES, paletteOf };

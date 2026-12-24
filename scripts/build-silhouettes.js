@@ -8,9 +8,10 @@ const { readPng } = require('./png.js');
 
 const ROOT = path.join(__dirname, '..');
 // rows limits the solid part: a balloon's string does not count as a hit.
+// shape replaces the drawing: an arrow hits with its shaft and feathers, however wide its head looks.
 // filled also counts the transparent inside, such as the air in a bubble.
 const SHAPES = {
-  arrow: { sprite: 'arrow' },
+  arrow: { sprite: 'arrow', shape: ['########', '########', '#'.repeat(50), '########', '########'] },
   balloon: { sprite: 'balloon_red', rows: 26, frames: 1 },
   bubble: { sprite: 'bubble', filled: true },
   slime: { sprite: 'slime' },
@@ -28,8 +29,9 @@ function readConfig() {
   const code = fs.readFileSync(path.join(ROOT, 'js/config.js'), 'utf8');
   return vm.runInNewContext(code + '\n({ SPRITES })');
 }
-function silhouette({ SPRITES }, { sprite, rows, filled, frames }) {
+function silhouette({ SPRITES }, { sprite, shape, rows, filled, frames }) {
   const { w, h, frames: count } = SPRITES[sprite];
+  if (shape) return [shape.map(row => row.padEnd(w, '.'))];
   const image = readPng(path.join(ROOT, 'images', sprite + '.png'));
   return Array.from({ length: frames ?? count }, (_, frame) => Array.from({ length: rows ?? h }, (_, y) => {
     const row = Array.from({ length: w }, (_, x) => (image.data[(y * image.width + frame * w + x) * 4 + 3] ? '#' : '.')).join('');

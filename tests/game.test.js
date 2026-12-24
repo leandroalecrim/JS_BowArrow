@@ -51,7 +51,7 @@ test('every sprite strip has the size and number of frames in the config', async
   for (const [name, { w, h, frames }] of Object.entries(SPRITES)) {
     const { width, height, data } = readPng(path.join(__dirname, '../images', name + '.png'));
     assert.deepEqual([width, height], [w * frames, h], name);
-    // Hard edges, and only the original's 16 colors or, for the archer, its own.
+    // Hard edges, and only the original's 16 colors or, for the archer and the arrows, their own.
     const palette = new Set(paletteOf(name).map(hex => parseInt(hex.slice(1) + 'ff', 16)));
     for (let i = 0; i < data.length; i += 4) assert.ok(data[i + 3] === 0 || palette.has(data.readUInt32BE(i)), name + ' leaves the palette');
     for (let frame = 0; frame < frames; frame++) {
