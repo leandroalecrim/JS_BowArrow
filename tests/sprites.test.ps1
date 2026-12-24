@@ -4,7 +4,7 @@ $workspace = Split-Path $PSScriptRoot -Parent
 $count=0
 foreach ($file in Get-ChildItem (Join-Path $workspace 'images/originals') -Filter *.png) {
     $before=New-Object System.Drawing.Bitmap($file.FullName)
-    $after=New-Object System.Drawing.Bitmap((Join-Path $workspace ('images/'+$file.Name)))
+    $after=New-Object System.Drawing.Bitmap((Join-Path $workspace $(if ($file.Name -like 'bow*') { 'images/source-art/'+$file.BaseName+'-full.png' } else { 'images/'+$file.Name })))
     if ($before.Width -ne $after.Width -or $before.Height -ne $after.Height) { throw ('Dimensions changed: '+$file.Name) }
     $changed=0
     for ($y=0;$y -lt $before.Height;$y++) {

@@ -43,12 +43,15 @@ const LEVELS = [
   },
 ];
 
-const BOW_FRAMES = ['bow', 'bow_shoot_01', 'bow_shoot_02', 'bow_shoot_03', 'bow_shoot_04', 'bow_reload'];
+// Reloading nocks an arrow and draws the string; the last frame is held until the shot.
+const BOW_DRAW_FRAMES = ['bow', 'bow_shoot_01', 'bow_shoot_02'];
+const BOW_EMPTY_FRAME = 'bow_reload';
+const BOW_FRAME_TIME = 0.1;
 const POP_FRAMES = ['baloon', 'baloon_pop_01', 'baloon_pop_02', 'baloon_pop_03', 'baloon_pop_04', 'baloon_pop_05'];
 const YELLOW_POP_FRAMES = POP_FRAMES.map(name => name.replace('baloon', 'baloon_yellow'));
 const BUTTERFLY_FRAMES = ['butterfly_01', 'butterfly_02'];
 const SPRITE_NAMES = [
-  ...BOW_FRAMES, ...POP_FRAMES, ...YELLOW_POP_FRAMES, ...BUTTERFLY_FRAMES,
+  ...BOW_DRAW_FRAMES, BOW_EMPTY_FRAME, ...POP_FRAMES, ...YELLOW_POP_FRAMES, ...BUTTERFLY_FRAMES,
   'bubble', 'arrow', 'archer', 'slime', 'target', 'fireball', 'vulture', 'dove',
 ];
 
