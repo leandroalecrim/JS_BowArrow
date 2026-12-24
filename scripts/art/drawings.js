@@ -13,10 +13,9 @@ const MIXES = {
   '#ffd0a0': ['yellow', 'white'],
   '#a06060': ['maroon', 'olive'],
   '#ff8020': ['red', 'yellow'],
-  '#604010': ['maroon', 'olive'],
 };
 const { black, maroon, green, silver, gray, red, lime, yellow, blue, pink, cyan, white } = PALETTE;
-const [SKIN, TUNIC, ORANGE, BROWN] = Object.keys(MIXES);
+const [SKIN, TUNIC, ORANGE] = Object.keys(MIXES);
 
 const n = value => Number(value.toFixed(2));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -230,18 +229,18 @@ function doveArt(t) {
     line([[23.2, 14.5], [25, 13.2]], black) + rect(0, 13, 3, 3, black) + rect(0, 14, 2, 1, yellow) + rect(4, 12, 1, 2, blue) +
     polygon(flap(NEAR_WING, 15, lift), white) + polygon([[11.2, 14.4], [18.7, 14.4], [18.7, 16.5], [11.2, 16.5]], white, 'none') + '</g>';
 }
-// No capture of the original shows its vultures: this one follows the build of its dove.
+// Black with a white head and neck, a yellow beak and yellow feet, as in the original's level 7.
 function vultureArt(t) {
   const lift = wingLift(t);
   const wing = (list, x, y) => list.map(([px, py]) => [x + (px - 10) * 1.35, y + (py - 13) * 1.02]);
+  const near = flap(wing(NEAR_WING, 17.5, 15.5), 17, lift);
   return `<g transform="translate(0 ${Math.round(1 - 0.8 * lift)})">` +
-    polygon(flap(wing(FAR_WING, 16, 14), 13, lift), maroon) +
-    line([[20, 21], [19, 24], [17.5, 24]], yellow, 1.2) + line([[24, 21], [23, 24], [21.5, 24]], yellow, 1.2) +
-    polygon([[12, 14.5], [16, 13], [27, 13], [31, 15], [38.5, 13.5], [36.5, 16.5], [38.5, 18.5], [35, 19], [35, 21.5], [29, 19.5], [23, 21.5], [16, 21], [12.5, 18.5]], BROWN) +
-    limb([[12.5, 17], [9.5, 17.5], [8, 14.5]], red, 2) + ellipse(13, 16.8, 2, 2.8, white, black) +
-    polygon([[4.5, 11.5], [8, 10.5], [10, 12.5], [9.5, 15], [6, 15.5], [4.5, 14]], red) + polygon([[4.5, 12.5], [1.5, 13], [0.8, 17], [2.5, 15.5], [4.8, 15]], yellow) +
-    rect(6, 12, 2, 2, white) + rect(6, 12, 1, 2, black) + line([[5, 11.4], [8, 12]], black) +
-    polygon(flap(wing(NEAR_WING, 17.5, 15.5), 17, lift), BROWN) + '</g>';
+    polygon(flap(wing(FAR_WING, 16, 14), 13, lift), black) +
+    polygon([[26, 19], [32, 18], [32, 20], [30, 21.5], [26, 21.5]], yellow, 'none') +
+    polygon([[13, 15], [16, 13.2], [27, 13.2], [31, 15.2], [38.5, 14.5], [38.5, 19.5], [33, 18.5], [27, 20], [17, 20], [13.5, 18.5]], black) +
+    polygon([[5, 11], [8.5, 10], [10.5, 11.5], [10.5, 14], [13.5, 14], [14.5, 17], [11, 17], [7.5, 15], [5, 14.5]], white, 'none') +
+    polygon([[5.5, 11.8], [2, 12.5], [0, 14], [0.5, 15], [5.5, 15]], yellow, 'none') + rect(6, 11, 2, 2, black) +
+    polygon(near, black) + line(near.slice(0, 4), gray) + '</g>';
 }
 // Three curved blades around a hub. A third of a turn brings the drawing back to its start.
 function whirlBlades(turn, { away = 0, size = 1 } = {}) {
@@ -279,7 +278,7 @@ const DRAWINGS = {
   fireball: fireballArt,
   fireball_pop: t => burst(t, { x: 13, y: 10, count: 12, from: 3, to: 11, size: 4, colors: [yellow, TUNIC, red], stroke: 'none' }),
   vulture: vultureArt,
-  vulture_pop: t => burst(t, { x: 20, y: 13, count: 12, from: 3, to: 13, size: 4, colors: [BROWN, white, maroon] }),
+  vulture_pop: t => burst(t, { x: 20, y: 13, count: 12, from: 3, to: 13, size: 4, colors: [black, white, yellow] }),
   whirl: whirlArt,
   whirl_pop: whirlPopArt,
   dove: doveArt,
