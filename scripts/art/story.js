@@ -1,7 +1,7 @@
 // Drawings used only by the cutscenes: Oswin in a pose of his own for each scene, and who stands around him.
 // Same pixel art as the other sprites, but closer. drawings.js lends its brushes and collects what is drawn here.
 module.exports = ({
-  TAU, INK, white, SKIN, LOCKS, BONE, GOLD, WAX, TABARD, SHROUD, COLD, SPIRIT, AMBER, STONE, HEMP, LEATHER, STRAP, SOOTY, ASH, CROW, WOOD, TIMBER,
+  TAU, INK, white, SKIN, LOCKS, BONE, GOLD, WAX, TABARD, SHROUD, COLD, SPIRIT, AMBER, STONE, HEMP, LEATHER, STRAP, SOOTY, ASH, CROW, WOOD, TIMBER, STEEL, FIRE,
   n, lerp, wave, ease, path, ellipse, line, polygon, rect, oval, shaded, ball, sleeve, plume, flameTongue, lanternArt, arrowArt, boneLimb, edranHead, edranBody, edranCollar,
 }) => {
   const ROYAL = ['#5e1f33', '#93304a', '#c4566a'];
@@ -157,6 +157,8 @@ module.exports = ({
 
   // Ending: on the steps of his throne, bent over the last candle. fall goes from 0 to 1 as he turns into a pool.
   const CROWN_RESTS = 143;
+  // Candles of the crown of oswinCrowned, each at x, top. js/cutscenes.js has the same places.
+  const CROWNED = [[54, 8], [67, 2], [81, -2], [96, -4], [111, -2], [125, 2], [138, 8]];
   function oswinCrown(tilt) {
     return [[-24, -8], [-12, -13], [0, -15], [12, -13], [24, -8]].map(([x, y]) => stub(x, y - 2, 2, 4)).join('') + shaded('M -33 2 Q 0 -13 33 2 L 31 12 Q 0 -1 -31 12 Z', GOLD[1], [['M 6 -12 L 36 -4 L 36 16 L 8 6 Z', GOLD[0]], ['M -31 3 Q -14 -5 0 -6 L 0 -3 Q -14 -2 -30 7 Z', GOLD[2]]]) + [[-18, 0], [0, -2], [18, 0]].map(([x, y]) => ellipse(x, y + 1, 3, 3, SPIRIT[1], INK)).join('') + (tilt ? drips([[-26, 8, 7, 1.6], [14, 5, 9, 1.8]]) : '');
   }
@@ -299,8 +301,222 @@ module.exports = ({
     return shaded(`M 62 ${n(y(0))} Q 60 5 48 6 Q 36 7 26 ${n(y(2) - 5)} Q 12 ${n(y(4) - 3)} 1 ${n(y(5))} Q 14 ${n(y(4) + 3)} 26 ${n(y(2) + 6)} Q 38 23 49 22 Q 60 22 62 ${n(y(0))} Z`, SPIRIT[1], [[`M 66 15 L 66 28 L 0 28 L 0 17 L 40 17 Z`, SPIRIT[0]], [oval(50, 11, 8, 4), SPIRIT[2]]], 1, SPIRIT[0]) + rect(50, 11, 3, 3, INK) + rect(56, 11, 3, 3, INK) + rect(53, 17, 4, 3, INK) + line([[46, 20], [56, 24 + wave(t)], [66, 23 + wave(t, 0.2)]], SPIRIT[0], 3.4) + line([[46, 20], [56, 24 + wave(t)], [66, 23 + wave(t, 0.2)]], SPIRIT[2], 1.8);
   }
 
+  // Before level 9: he walks bent over a long candle snuffer, and an arm runs off him.
+  function oswinWalking(t) {
+    const step1 = wave(t * 5);
+    const bob = 1.6 * Math.abs(wave(t * 5, 0.25));
+    const slip = step(t, 0.42, 0.62);
+    const fall = Math.max(0, Math.min(1, (t - 0.62) / 0.14)) ** 2;
+    const melt = step(t, 0.76, 0.96);
+    const leg = (x, swing) => sleeve([[x, 104], [x + 4 + swing * 6, 132], [x + swing * 15, 162]], WAX, 12) + shaded(`M ${n(x - 8 + swing * 15)} 158 L ${n(x + 8 + swing * 15)} 158 Q ${n(x + 20 + swing * 15)} 162 ${n(x + 19 + swing * 15)} 167 L ${n(x - 9 + swing * 15)} 167 Z`, WAX[1], []);
+    const hand = [124, 88 + bob];
+    const pole = [[hand[0] + 9 - step1 * 3, 18], [hand[0] - 3 + step1 * 3, 166]];
+    const arm = (x, y) => sleeve([[x, y], [x - 3, y + 24], [x + 5, y + 46 + 8 * slip]], WAX, 11) + [0, 1, 2].map(i => sleeve([[x + 5, y + 46 + 8 * slip], [x + 1 + i * 4, y + 58 + 9 * slip]], WAX, 3.6)).join('');
+    return (
+      // What he leaves behind
+      shaded('M 0 168 Q 8 158 26 160 Q 44 154 62 162 L 66 168 Z', WAX[1], [['M 20 164 L 70 162 L 70 170 L 10 170 Z', WAX[0]]]) +
+      leg(66, -step1) +
+      shaded(`M 52 ${n(84 - bob)} Q 36 118 10 160 L 24 164 L 32 154 L 40 165 L 50 152 L 60 160 L 72 144 L 80 150 L 86 ${n(88 - bob)} Z`, TABARD[0], [['M 50 84 Q 38 116 14 158 L 26 160 Q 50 122 58 84 Z', TABARD[1]], ['M 76 84 L 92 84 L 86 156 L 66 156 Q 78 118 76 84 Z', SHROUD[0]]]) + line([[60, 100], [48, 150]], INK, 1) + line([[72, 100], [66, 146]], INK, 1) +
+      leg(72, step1) +
+      move(0, -bob,
+        // A long bent back
+        shaded('M 46 104 Q 28 74 46 48 Q 64 30 88 44 Q 98 54 92 68 Q 82 80 86 104 L 78 112 L 72 100 L 66 120 L 60 102 L 54 114 Z', WAX[1], [['M 78 38 L 102 48 L 96 76 L 90 118 L 66 122 Q 82 78 78 38 Z', WAX[0]], ['M 44 84 Q 38 62 52 49 Q 62 39 74 42 Q 54 54 52 92 Z', WAX[2]]]) + [[43, 74, 54, 72], [43, 64, 55, 64], [47, 54, 58, 57]].map(([x, y, tx, ty]) => line([[x, y], [tx, ty]], WAX[0], 1.6)).join('') + drips([[56, 108, 20 + 4 * step1, 2.4], [74, 104, 26 - 4 * step1, 2.8]]) +
+        // Head hanging forward, the jaw too long
+        sleeve([[82, 50], [96, 52]], WAX, 16) +
+        shaded('M 88 34 Q 98 24 112 30 Q 122 36 121 48 L 127 58 L 120 61 L 122 70 L 117 86 Q 108 92 103 82 L 100 70 Q 86 64 86 50 Z', WAX[1], [['M 84 48 Q 96 60 104 62 L 108 92 L 98 86 L 82 62 Z', WAX[0]], ['M 100 32 Q 112 30 116 40 L 118 50 L 108 42 Z', WAX[2]]]) + path('M 106 47 L 119 48 L 118 57 Q 108 60 106 47 Z', INK, INK) + rect(112, 51, 4, 3, AMBER[1]) + path('M 108 69 L 121 67 L 118 82 Q 110 82 108 69 Z', INK, INK) + rect(114, 68, 3, 3, WAX[2]) + drips([[104, 82, 18 + 5 * step1, 2.2], [116, 85, 10 - 3 * step1, 1.8], [94, 62, 14, 2]]) +
+        turn(17, 104, 30, [[86, 18], [96, 14], [107, 13], [118, 17]].map(([x, y], i) => stub(x, y - (i % 2) * 4, 32, 4)).join('') + flameTongue(107, 12, 14, t * 9) + shaded('M 80 26 Q 103 16 126 26 L 124 38 Q 103 28 82 38 Z', GOLD[1], [['M 108 16 L 130 20 L 130 42 L 108 34 Z', GOLD[0]], ['M 82 28 Q 92 23 103 22 L 103 25 Q 92 26 83 32 Z', GOLD[2]]]) + [[92, 27], [104, 25], [116, 27]].map(([x, y]) => ellipse(x, y + 1, 2.6, 2.6, SPIRIT[1], INK)).join(''))) +
+      // The snuffer: an iron pole with a cone at its end
+      line(pole, INK, 5) + line(pole, STEEL[1], 2.6) + line([pole[0], [pole[0][0] + 9, 10], [pole[0][0] + 13, 18]], INK, 4) + shaded(`M ${n(pole[0][0] + 13)} 14 L ${n(pole[0][0] + 20)} 32 L ${n(pole[0][0] + 5)} 32 Z`, STEEL[1], [[`M ${n(pole[0][0] + 14)} 12 L ${n(pole[0][0] + 24)} 34 L ${n(pole[0][0] + 14)} 34 Z`, STEEL[0]]]) +
+      sleeve([[80, 60 - bob], [98, 88], hand], WAX, 11) + ball(hand[0], hand[1], 6, 6, WAX) +
+      // The arm that runs off
+      (fall < 1 ? (slip > 0 && fall === 0 ? line([[58, 58 - bob], [58, 62 + 14 * slip]], INK, 7 - 3 * slip) + line([[58, 58 - bob], [58, 62 + 14 * slip]], WAX[1], 5 - 3 * slip) : '') + turn(-70 * fall, 58, 62 + 50 * fall, arm(58, 60 - bob * (1 - fall) + 14 * slip + 44 * fall))
+        : shaded(`M ${n(20 - 6 * melt)} 168 Q ${n(30 - 6 * melt)} ${n(152 + 9 * melt)} 48 ${n(156 + 5 * melt)} Q ${n(66 + 6 * melt)} ${n(152 + 9 * melt)} ${n(78 + 6 * melt)} 168 Z`, WAX[1], [['M 40 163 L 90 160 L 90 170 L 24 170 Z', WAX[0]]])) +
+      (slip > 0.9 ? drips([[56, 62 - bob, 8 + 22 * step(t, 0.64, 1), 3.4]]) : '')
+    );
+  }
+
+  // Before level 9: poured again, he stands up out of the vat with candles growing from his skull.
+  function oswinPoured(t) {
+    const up = step(t, 0.06, 0.6);
+    const y = 118 * (1 - up);
+    const face = step(t, 0.52, 0.68);
+    const grow = step(t, 0.58, 0.8);
+    const boil = i => 2 * wave(t * 5, i * 0.3);
+    const spread = step(t, 0.3, 0.8);
+    const arm = side => {
+      const at = (x, yy) => [90 + side * x, yy];
+      const tip = at(lerp(40, 80, spread), lerp(118, 46, spread));
+      const elbow = at(lerp(42, 56, spread), lerp(96, 78, spread));
+      const hang = [0.2, 0.45, 0.7, 0.92].map((k, i) => { const [x, yy] = [lerp(elbow[0], tip[0], k), lerp(elbow[1], tip[1], k)]; return [x, yy + 7, (34 - i * 6) * (1 - 0.35 * t) + boil(i), 3 - i * 0.4]; });
+      return sleeve([at(22, 74), elbow, tip], WAX, 15) + drips(hang) + [-1, 0, 1, 2].map(i => sleeve([tip, [tip[0] + side * (5 + 2 * (i % 2)) + i * 3.4, tip[1] - 15 + Math.abs(i) * 2.4]], WAX, 4.4)).join('');
+    };
+    const body = shaded('M 56 150 L 52 100 Q 48 76 66 66 L 82 60 L 98 60 L 114 66 Q 132 76 128 100 L 124 150 Z', WAX[1], [['M 100 58 L 136 68 L 130 152 L 102 152 Q 116 100 100 58 Z', WAX[0]], ['M 54 98 Q 52 78 68 69 L 78 66 Q 64 84 66 150 L 57 150 Z', WAX[2]]]) + [84, 95, 106, 117].map(yy => line([[70, yy], [88, yy + 5]], WAX[0], 1.8) + line([[110, yy], [92, yy + 5]], WAX[0], 1.8)).join('') + drips([[68, 104, 34 + boil(0), 3], [90, 118, 24 + boil(1), 3.6], [114, 100, 38 + boil(2), 3]]);
+    const head = [[73, 16], [81, 23], [90, 28], [99, 23], [107, 16]].map(([x, tall]) => grow > 0.05 ? stub(x, Math.round(32 - tall * grow), 36, 3.4) : '').join('') +
+      shaded('M 66 40 Q 68 20 90 19 Q 112 20 114 40 Q 114 56 106 64 L 98 74 L 82 74 L 74 64 Q 66 56 66 40 Z', WAX[1], [['M 98 18 L 118 24 L 118 60 L 100 78 L 92 78 Q 108 52 98 18 Z', WAX[0]], ['M 69 40 Q 71 25 86 22 L 78 36 L 74 54 L 70 50 Z', WAX[2]]]) +
+      (face > 0.02 ? path(`M 72 ${n(44 - 4 * face)} Q 80 ${n(44 - 6 * face)} 87 45 Q 86 ${n(45 + 9 * face)} 79 ${n(45 + 9 * face)} Q 73 ${n(45 + 7 * face)} 72 ${n(44 - 4 * face)} Z`, INK, INK) + path(`M 108 ${n(44 - 4 * face)} Q 100 ${n(44 - 6 * face)} 93 45 Q 94 ${n(45 + 9 * face)} 101 ${n(45 + 9 * face)} Q 107 ${n(45 + 7 * face)} 108 ${n(44 - 4 * face)} Z`, INK, INK) + path(`M 80 62 Q 90 ${n(62 - 3 * face)} 100 62 Q 97 ${n(62 + 13 * face)} 90 ${n(62 + 13 * face)} Q 83 ${n(62 + 13 * face)} 80 62 Z`, INK, INK) + (face > 0.7 ? [[80, 47], [100, 47]].map(([x, yy]) => ellipse(x, yy, 3.4, 3.4, FIRE[1]) + ellipse(x, yy, 1.8, 1.8, AMBER[2])).join('') + line([[86, 60], [86, 74]], WAX[1], 1.6) + line([[94, 60], [93, 74]], WAX[0], 1.6) : '')
+        : line([[72, 44], [87, 45]], WAX[0], 2) + line([[93, 45], [108, 44]], WAX[0], 2)) + drips([[74, 58, 14 + boil(3), 2.2], [106, 56, 20 + boil(1), 2.4]]);
+    const pour = t < 0.7 ? 7 * Math.min(1, (0.7 - t) * 8) : 0;
+    const surface = 142;
+    return (
+      shaded(`M 8 ${surface} Q 90 ${surface - 22} 172 ${surface} L 172 152 L 8 152 Z`, WAX[0], []) +
+      within(`M -20 -60 L 200 -60 L 200 ${surface + 4} Q 90 ${surface + 14} -20 ${surface + 4} Z`, move(0, y, arm(-1) + arm(1) + body + head)) +
+      // Tallow falls on him from a ladle out of sight
+      (pour ? path(`M ${n(90 - pour)} -4 L ${n(90 + pour)} -4 L ${n(90 + pour * 0.8)} ${n(20 + y)} L ${n(90 - pour * 0.8)} ${n(20 + y)} Z`, WAX[1], INK) + path(`M ${n(90 - pour * 0.6)} -4 L ${n(90 - pour * 0.1)} -4 L ${n(90 - pour * 0.1)} ${n(20 + y)} L ${n(90 - pour * 0.5)} ${n(20 + y)} Z`, WAX[2], 'none') : '') +
+      // The vat
+      shaded(`M 6 ${surface} Q 90 ${surface + 24} 174 ${surface} L 162 182 L 18 182 Z`, SOOTY[0], [['M 120 140 L 178 136 L 178 184 L 124 184 Z', INK], ['M 12 150 L 22 152 L 34 180 L 24 180 Z', SOOTY[1]]]) +
+      line([[4, surface], [46, surface + 10], [90, surface + 13], [134, surface + 10], [176, surface]], INK, 7) + line([[4, surface], [46, surface + 10], [90, surface + 13], [134, surface + 10], [176, surface]], SOOTY[1], 4) + line([[4, surface - 1], [46, surface + 9], [90, surface + 12]], SOOTY[2], 1.2) +
+      drips([[30, surface + 6, 20 + boil(0), 3], [62, surface + 11, 13 + boil(2), 2.6], [112, surface + 12, 22 + boil(1), 3.2], [150, surface + 7, 15 + boil(3), 2.6]]) +
+      [[34, 0.1], [140, 0.5], [120, 0.8], [52, 0.65]].map(([x, late]) => { const k = (t * 4 + late) % 1; return ellipse(x, surface - 4 + Math.abs(x - 90) * -0.02, 1 + 3.4 * k, 1 + 2.6 * k, WAX[2], WAX[0]); }).join('')
+    );
+  }
+
+  // Before level 12: no body any more, a wall of tallow. Then the wall opens its eyes.
+  function oswinWall(t) {
+    const open = step(t, 0.3, 0.56);
+    const speak = step(t, 0.58, 0.72) * (0.75 + 0.25 * wave(t * 9));
+    const run = i => 5 * wave(t * 2, i * 0.21) + 12 * t;
+    const push = 3 * open;
+    const lid = (x, y, wide, high, tilt) => turn(tilt, x, y, path(`M ${x - wide} ${y} Q ${x} ${n(y - high * open)} ${x + wide} ${y} Q ${x} ${n(y + 2 + high * 1.1 * open)} ${x - wide} ${y} Z`, INK, INK) + (open > 0.4 ? ellipse(x, y + 1, 5.4, 5.4 * open, AMBER[0]) + ellipse(x, y + 1, 3.6, 3.8 * open, AMBER[1]) + ellipse(x - 0.6, y + 1, 1.6, 2, AMBER[2]) : '')) + line([[x - wide - 2, y - 6 - high * open], [x, y - 10 - high * open], [x + wide + 2, y - 4 - high * open]], WAX[2], 5);
+    // The souls he keeps show through, and turn away
+    const kept = (x, y, k) => { const a = 1.4 * wave(t * 2, k); return ellipse(x + a, y, 10, 12, SPIRIT[0], WAX[0]) + ellipse(x + a - 1, y - 1, 7, 9, SPIRIT[1]) + rect(Math.round(x + a - 5), y - 3, 3, 3, INK) + rect(Math.round(x + a + 2), y - 3, 3, 3, INK) + rect(Math.round(x + a - 2), y + 4, 4, 3, INK); };
+    return (
+      shaded('M 0 192 Q 2 168 12 158 Q 5 132 18 116 Q 14 84 30 72 Q 28 32 54 27 Q 70 4 100 8 Q 134 2 150 28 Q 174 36 172 72 Q 190 86 184 116 Q 197 134 190 158 Q 199 170 200 192 Z', WAX[1], [
+        ['M 134 6 L 202 20 L 202 194 L 142 194 Q 172 110 134 6 Z', WAX[0]], ['M 24 72 Q 30 38 54 31 Q 70 12 96 12 Q 60 34 48 78 Q 36 110 40 192 L 28 192 Q 20 120 24 72 Z', WAX[2]], ['M 3 192 Q 6 172 16 160 L 22 160 L 18 192 Z', WAX[2]],
+      ]) +
+      kept(33, 124, 0.1) + kept(168, 106, 0.6) + kept(172, 148, 0.3) +
+      // Brow, nose and cheeks come forward
+      shaded(`M 52 ${n(66 - push)} Q 74 ${n(48 - push)} 96 60 Q 122 ${n(46 - push)} 148 ${n(68 - push)} Q 154 92 144 116 Q 140 160 100 172 Q 62 162 56 118 Q 46 92 52 ${n(66 - push)} Z`, WAX[1], [['M 112 48 L 160 60 L 156 130 L 110 178 Q 134 120 112 48 Z', WAX[0]], ['M 56 70 Q 72 56 90 60 L 78 72 L 64 80 L 62 112 Z', WAX[2]]], 1, WAX[0]) +
+      lid(76, 88, 14, 10, 8) + lid(124, 94, 16, 13, -6) +
+      shaded('M 92 82 L 106 82 Q 112 104 113 114 Q 108 124 98 122 Q 86 122 87 113 Z', WAX[1], [['M 102 80 L 118 82 L 118 126 L 100 126 Z', WAX[0]], ['M 93 86 L 97 86 L 93 110 L 89 112 Z', WAX[2]]], 1, WAX[0]) +
+      path(`M 70 ${n(138 - 2 * speak)} Q 100 ${n(130 - 3 * speak)} 132 ${n(140 - 2 * speak)} Q 128 ${n(143 + 22 * speak)} 100 ${n(145 + 26 * speak)} Q 74 ${n(143 + 20 * speak)} 70 ${n(138 - 2 * speak)} Z`, INK, INK) + [80, 90, 101, 112, 122].map((x, i) => line([[x, 134], [x + i % 2, 142 + 24 * speak - Math.abs(i - 2) * 3]], WAX[i % 2], 2.4)).join('') +
+      drips([[66, 104, 40 + run(0), 4], [84, 98, 14 + run(1), 2.6], [134, 108, 44 + run(2), 4.4], [116, 106, 12 + run(3), 2.4], [44, 60, 60 + run(1), 4], [156, 66, 40 + run(0), 4], [100, 22, 18 + run(2), 3.4], [74, 30, 20 + run(3), 3], [128, 28, 16 + run(1), 3]]) +
+      // Hands that are not where hands should be
+      [[34, 176, 1], [150, 184, -1]].map(([x, y, side]) => [0, 1, 2, 3].map(i => sleeve([[x + side * (i * 7 - 10), y + 14], [x + side * (i * 8 - 12), n(y - 10 - (i % 3) * 3 - 4 * open)], [x + side * (i * 8 - 9), n(y - 1 + 5 * open)]], WAX, 6)).join('')).join('')
+    );
+  }
+
+  // Before level 12, from below: he sets the crown on what is left of his head. js/cutscenes.js lights it.
+  function oswinCrowned(t) {
+    const down = step(t, 0.08, 0.5);
+    const y = lerp(-2, 34, down);
+    const let1 = step(t, 0.56, 0.86);
+    const swell = 1.5 * wave(t * 2);
+    const arm = side => {
+      const at = (x, yy) => [96 + side * x, yy];
+      const hand = at(lerp(44, 62, let1), lerp(y + 16, 92, let1));
+      return sleeve([at(46, 150), at(lerp(78, 84, let1), lerp(94 + y * 0.6, 142, let1)), hand], WAX, 17) + drips([[at(66, 0)[0], lerp(118, 150, let1), 22 + swell, 3.6], [at(74, 0)[0], lerp(100, 146, let1), 28 - swell, 3]]) + [0, 1, 2, 3].map(i => sleeve([hand, [hand[0] - side * (6 - 5 * let1) + side * i * 1.4, hand[1] - 9 + i * 5.4 - 6 * let1], [hand[0] - side * (13 - 16 * let1), hand[1] - 9 + i * 5 - 10 * let1 * (1 - i / 4)]], WAX, 4.6)).join('');
+    };
+    return (
+      // Shoulders like a hill, with the mantle torn over them
+      shaded(`M 0 202 Q 4 164 34 ${n(148 - swell)} Q 66 ${n(130 - swell)} 96 134 Q 128 ${n(130 - swell)} 158 ${n(148 - swell)} Q 188 164 192 202 Z`, TABARD[0], [['M 118 128 L 196 150 L 196 204 L 130 204 Z', SHROUD[0]], ['M 4 198 Q 10 168 38 152 L 60 143 L 40 170 L 30 202 L 4 202 Z', TABARD[1]]]) +
+      shaded(`M 40 ${n(150 - swell)} Q 70 ${n(128 - swell)} 96 130 Q 124 ${n(128 - swell)} 152 ${n(150 - swell)} L 146 172 L 138 158 L 130 188 L 120 162 L 108 170 L 100 198 L 90 168 L 78 162 L 68 184 L 60 160 L 48 170 Z`, WAX[1], [['M 112 126 L 160 146 L 150 200 L 108 200 Q 122 160 112 126 Z', WAX[0]], ['M 46 151 Q 66 137 84 135 L 66 150 L 54 164 Z', WAX[2]]]) +
+      // Neck and the underside of the jaw
+      shaded('M 74 100 L 118 100 L 124 146 Q 96 160 68 146 Z', WAX[0], [['M 76 100 L 86 100 L 80 148 L 71 146 Z', WAX[1]]]) + line([[88, 118], [85, 148]], INK, 1) + line([[104, 118], [107, 148]], INK, 1) +
+      shaded('M 60 66 Q 62 42 96 40 Q 130 42 132 66 Q 134 92 122 108 Q 110 122 96 122 Q 82 122 70 108 Q 58 92 60 66 Z', WAX[1], [['M 106 38 L 138 46 L 138 104 L 104 126 Q 126 90 106 38 Z', WAX[0]], ['M 63 66 Q 66 48 84 44 L 74 62 L 70 90 L 66 86 Z', WAX[2]], ['M 70 104 Q 96 122 122 104 Q 112 120 96 121 Q 80 120 70 104 Z', WAX[0]]]) +
+      path('M 66 66 Q 76 60 88 68 Q 86 80 76 80 Q 68 78 66 66 Z', INK, INK) + path('M 126 66 Q 116 60 104 68 Q 106 80 116 80 Q 124 78 126 66 Z', INK, INK) + [[78, 72], [115, 72]].map(([x, yy]) => ellipse(x, yy, 3.4, 3.2, t > 0.62 ? AMBER[1] : AMBER[0]) + (t > 0.62 ? ellipse(x, yy, 1.8, 1.8, AMBER[2]) : '')).join('') +
+      shaded('M 90 72 L 102 72 L 106 88 Q 96 94 86 88 Z', WAX[1], [['M 97 70 L 110 72 L 110 92 L 97 94 Z', WAX[0]]], 1, WAX[0]) + ellipse(92, 88, 2, 1.6, INK) + ellipse(100, 88, 2, 1.6, INK) +
+      path(`M 76 100 Q 96 ${n(93 - 2 * let1)} 116 100 Q 112 ${n(105 + 5 * let1)} 96 ${n(106 + 6 * let1)} Q 80 ${n(105 + 5 * let1)} 76 100 Z`, INK, INK) + [84, 92, 100, 107].map((x, i) => rect(x, 97, 4, 4, WAX[i > 1 ? 1 : 2])).join('') +
+      drips([[68, 88, 34 + swell * 2, 3], [82, 114, 26 - swell * 2, 3], [98, 118, 38 + swell * 2, 3.6], [114, 112, 22 - swell, 3], [126, 84, 40 + swell, 3.4]]) +
+      // The crown: seven candles, as in his hall
+      move(0, y, CROWNED.map(([x, top]) => stub(x, top, 26, 5)).join('') + shaded('M 46 18 Q 96 32 146 18 L 142 38 Q 96 50 50 38 Z', GOLD[1], [['M 108 14 L 150 12 L 150 48 L 110 52 Z', GOLD[0]], ['M 49 20 Q 70 28 96 28 L 96 32 Q 70 32 51 26 Z', GOLD[2]]]) + [[60, 30], [78, 34], [96, 36], [114, 34], [132, 30]].map(([x, yy], i) => ellipse(x, yy, 4.4, 4.4, i === 2 ? ROYAL[2] : SPIRIT[1], INK) + rect(x - 2, yy - 2, 2, 2, white)).join('')) +
+      arm(-1) + arm(1)
+    );
+  }
+
+  // Edran on a ledge over the furnaces, an arm before his face, the cloak lifted by the heat.
+  function edranLedge(t) {
+    const gust = i => 4 * wave(t * 2, -i / 5) + 2 * wave(t, i / 3);
+    const leg = (points, tones) => sleeve(points, tones, 9);
+    const boot = (x, y) => shaded(`M ${x} ${y} L ${x + 10} ${y} L ${x + 10} ${y + 8} L ${x + 17} ${y + 11} Q ${x + 19} ${y + 14.4} ${x + 17} ${y + 14.4} L ${x - 1} ${y + 14.4} Z`, LEATHER[0], [[`M ${x + 4} ${y} L ${x + 8} ${y} L ${x + 8} ${y + 9} L ${x + 14} ${y + 12} L ${x + 5} ${y + 11} Z`, LEATHER[1]]]);
+    return (
+      // The cloak streams behind him, up and away
+      shaded(`M 62 42 Q 46 36 34 ${n(38 + gust(1))} Q 20 ${n(30 + gust(2))} 4 ${n(34 + gust(3))} L ${n(10)} ${n(44 + gust(3))} L 2 ${n(54 + gust(4))} L 14 ${n(58 + gust(3))} L 10 ${n(70 + gust(4))} Q 28 ${n(68 + gust(2))} 40 ${n(74 + gust(1))} L 58 78 L 68 48 Z`, ASH[1], [[`M 60 60 Q 40 ${n(56 + gust(1))} 14 ${n(62 + gust(3))} L 8 ${n(74 + gust(4))} L 60 82 L 70 60 Z`, ASH[0]], [`M 56 42 Q 40 ${n(40 + gust(1))} 12 ${n(38 + gust(3))} L 14 ${n(44 + gust(3))} Q 36 ${n(46 + gust(1))} 56 50 Z`, ASH[2]]]) +
+      leg([[56, 72], [44, 84], [34, 98]], SOOTY) + boot(28, 94) + leg([[64, 72], [78, 80], [76, 98]], SOOTY) + boot(71, 94) +
+      shaded('M 50 42 Q 60 38 74 44 L 75 62 L 78 82 L 68 78 L 62 84 L 48 80 Z', SOOTY[1], [['M 48 42 L 57 44 L 58 86 L 46 86 Z', SOOTY[0]], ['M 68 44 L 73 46 L 73 62 L 76 78 L 72 78 Z', FIRE[0]]]) + polygon([[49, 60], [75, 60], [75, 64.6], [49, 64.6]], STRAP) + lanternArt(52, 69) +
+      // The bow, held low behind
+      line([[40, 58], [30, 72], [27, 92], [36, 110]], INK, 6) + line([[40, 58], [30, 72], [27, 92], [36, 110]], BONE[1], 3.6) + line([[40, 58], [36, 110]], white, 1) + sleeve([[56, 48], [46, 62], [34, 74]], SOOTY, 7.4) + ellipse(32, 76, 3.8, 3.6, SKIN[1], INK) +
+      move(8, Math.round(0.8 * wave(t)), edranHead(2 + 2 * wave(t * 2), wave(t, 0.7))) + move(8, 0, edranCollar(t)) +
+      sleeve([[70, 48], [88, 50], [82, 32]], SOOTY, 7.4) + sleeve([[87, 44], [82, 32]], LEATHER, 5.8) + ellipse(81, 27, 3.6, 4, SKIN[1], INK) + [-2, 0.4, 2.8].map(dx => line([[81 + dx, 25], [79.6 + dx * 1.4, 19]], INK, 2.8) + line([[81 + dx, 25], [79.8 + dx * 1.4, 20]], SKIN[2], 1.2)).join('')
+    );
+  }
+  // From behind, both hands on the doors of the throne room.
+  function edranPushes(t) {
+    const strain = wave(t);
+    const wind = 2 * wave(t, 0.3);
+    const boot = x => shaded(`M ${x} 100 L ${x + 13} 100 L ${x + 14} 115.4 L ${x - 1} 115.4 Z`, LEATHER[0], [[`M ${x + 2} 100 L ${x + 6} 100 L ${x + 5} 114 L ${x + 1} 114 Z`, LEATHER[1]]]);
+    const arm = side => { const at = (x, y) => [60 + side * x, y]; return sleeve([at(15, 52), at(32, 48 + strain), at(40, 28 + strain * 0.5)], SOOTY, 9) + sleeve([at(35, 42 + strain), at(40, 28 + strain * 0.5)], LEATHER, 7) + ellipse(...at(41, 23 + strain * 0.5), 4.4, 5, SKIN[1], INK) + [-3, 0, 3].map(dx => line([at(41 + dx, 21 + strain * 0.5), at(41 + dx * 1.3, 15 + strain * 0.5)], INK, 3.2) + line([at(41 + dx, 21 + strain * 0.5), at(41 + dx * 1.3, 15.6 + strain * 0.5)], SKIN[1], 1.6)).join(''); };
+    return (
+      boot(38) + boot(68) + arm(-1) + arm(1) +
+      shaded(`M 42 46 Q 60 38 78 46 Q 88 70 ${n(94 + wind)} 104 L ${n(86 + wind)} 100 L ${n(80 + wind)} 110 L 70 101 L 62 111 L 52 101 L ${n(42 + wind * 0.5)} 109 L ${n(35 + wind * 0.5)} 100 L ${n(26 + wind * 0.5)} 105 Q 32 70 42 46 Z`, ASH[1], [['M 68 40 L 84 44 L 102 112 L 72 112 Q 78 74 68 40 Z', ASH[0]], ['M 44 50 L 52 46 Q 42 74 38 98 L 30 102 Q 36 72 44 50 Z', ASH[2]]]) + [[54, 58, 50, 98], [66, 58, 70, 98]].map(([x, y, tx, ty]) => line([[x, y], [tx, ty]], ASH[0], 1.4)).join('') +
+      // Quiver across the back
+      turn(24, 62, 66, [55, 60, 65].map(x => line([[x, 36], [x, 50]], INK, 3) + line([[x, 37], [x, 50]], BONE[1], 1.2)).join('') + shaded('M 52 46 L 69 46 L 67 88 L 54 88 Z', LEATHER[1], [['M 62 44 L 72 44 L 70 90 L 62 90 Z', LEATHER[0]]]) + rect(52, 52, 17, 3, STRAP) + rect(53, 78, 15, 3, STRAP)) +
+      [[[48, 46], [34, 54]], [[52, 47], [42, 62]], [[60, 48], [60, 66]], [[68, 47], [78, 62]], [[72, 46], [86, 54]]].map(([from, to]) => plume(from, [to[0], to[1] + 0.6 * wind], 6)).join('') +
+      move(0, 2 + strain * 0.6, shaded('M 48 26 Q 48 10 60 9 Q 72 10 72 26 L 74 38 L 68 46 L 64 42 L 60 50 L 55 42 L 51 46 L 46 38 Z', LOCKS[0], [['M 50 26 Q 51 14 60 12 L 57 28 L 56 40 L 51 40 Z', LOCKS[1]]]) + rect(54, 34, 13, 3, STRAP))
+    );
+  }
+  // Very close: his hands, a knife and an arrow that gets its name.
+  const LETTERS = [
+    [[[0, 0], [8, 0], [8, 14], [0, 14], [0, 0]]], [[[8, 0], [0, 0], [0, 7], [8, 7], [8, 14], [0, 14]]], [[[0, 0], [2, 14], [5, 6], [8, 14], [10, 0]]], [[[3, 0], [3, 14]]], [[[0, 14], [0, 0], [8, 14], [8, 0]]],
+  ];
+  function edranCarves(t) {
+    const cut = Math.max(0, Math.min(4.999, (t - 0.08) / 0.15));
+    const now = Math.floor(cut);
+    const within1 = cut - now;
+    const done = t > 0.83;
+    const left = 62;
+    const at = [left + now * 19 + 9 * within1, 61 + 14 * Math.abs(wave(within1 * 0.75))];
+    const knife = done ? [at[0] + 14, at[1] + 16] : at;
+    const breath = Math.round(0.8 * wave(t * 3));
+    const letter = (strokes, x, share) => strokes.map(points => {
+      const kept = points.slice(0, Math.max(1, Math.ceil(points.length * share))).map(([px, py]) => [x + px, 61 + py]);
+      return kept.length > 1 ? line(kept.map(([px, py]) => [px + 1, py + 1]), WOOD[0], 3) + line(kept, BONE[2], 1.8) : '';
+    }).join('');
+    return move(72, breath,
+      // The head of the arrow, bone like the others
+      shaded('M -28 54 L -34 48 L -72 68.5 L -34 89 L -28 83 Z', BONE[1], [['M -26 69 L -72 69 L -34 91 L -26 85 Z', BONE[0]], ['M -36 51 L -66 67 L -40 63 Z', BONE[2]]]) + [-30, -26, -22].map(x => rect(x, 54, 3, 29, INK) + rect(x + 1, 55, 1, 27, BONE[1])).join('') +
+      // The hand behind the shaft
+      sleeve([[-34, 190], [2, 124], [26, 92]], SOOTY, 34) + sleeve([[10, 116], [28, 90]], LEATHER, 27) + line([[2, 104], [26, 118]], STRAP, 3) +
+      shaded('M 16 90 Q 14 66 26 56 L 48 54 L 54 92 Q 42 104 26 102 Z', SKIN[1], [['M 40 54 L 58 54 L 58 104 L 34 106 Z', SKIN[0]]]) +
+      // Crow feathers, shaft and binding
+      shaded('M 200 38 L 172 42 L 160 58 L 200 58 Z', CROW[1], [['M 200 50 L 160 58 L 200 60 Z', CROW[0]]]) + shaded('M 200 100 L 172 96 L 160 80 L 200 80 Z', CROW[0], []) + [172, 180, 188].map(x => line([[x, 57], [x + 8, 42]], INK, 1) + line([[x, 81], [x + 8, 96]], INK, 1)).join('') +
+      shaded('M -20 56 L 204 56 L 204 81 L -20 81 Z', WOOD[1], [['M -20 73 L 204 73 L 204 83 L -20 83 Z', WOOD[0]], ['M -20 58 L 204 58 L 204 60.6 L -20 60.6 Z', WOOD[2]]]) + [[6, 66, 30], [52, 78, 30], [120, 79, 36], [168, 64, 20]].map(([x, y, wide]) => line([[x, y], [x + wide, y + 1]], WOOD[0], 1)).join('') + [160, 164, 168].map(x => rect(x, 55, 3, 27, INK) + rect(x + 1, 56, 1, 25, BONE[1])).join('') +
+      LETTERS.map((strokes, i) => i < now || done ? letter(strokes, left + i * 19, 1) : i === now && t > 0.08 ? letter(strokes, left + i * 19, within1) : '').join('') +
+      // Fingers over it
+      [0, 1, 2, 3].map(i => sleeve([[18 + i * 10, 53], [19 + i * 10, 66], [21 + i * 10, 78 - i]], SKIN, 9)).join('') + [0, 1, 2, 3].map(i => rect(18 + i * 10, 72 - i, 5, 4, SKIN[2])).join('') +
+      // The knife hand
+      move(knife[0], knife[1],
+        shaded('M 0 0 L 10 2 L 34 30 L 26 37 L 3 11 Z', STEEL[1], [['M 0 0 L 4 11 L 27 38 L 30 34 L 8 8 Z', STEEL[2]]]) + sleeve([[30, 34], [52, 58]], WOOD, 11) +
+        sleeve([[128, 160], [66, 70]], SOOTY, 34) + sleeve([[78, 88], [62, 66]], LEATHER, 27) + shaded('M 34 44 Q 44 30 58 38 L 74 58 Q 72 76 56 76 L 40 66 Z', SKIN[1], [['M 58 36 L 78 56 L 72 80 L 54 78 Q 68 62 58 36 Z', SKIN[0]]]) + sleeve([[50, 42], [34, 34], [24, 27]], SKIN, 8.4) + [0, 1, 2].map(i => sleeve([[58 - i * 2, 62 + i * 5], [40 + i * 3, 55 + i * 6], [36 + i * 4, 46 + i * 7]], SKIN, 8)).join('')) +
+      // Shavings
+      (t > 0.1 && !done ? [0, 1, 2, 3].map(i => { const k = (t * 5 + i / 4) % 1; return rect(Math.round(at[0] - 4 - i * 3 - 8 * k), Math.round(at[1] + 8 + 60 * k * k), 3, 1, WOOD[2]); }).join('') : '')
+    );
+  }
+  // The doors of the throne room, grown over with tallow. They open from the middle.
+  function waxDoors(t) {
+    const open = step(t, 0.3, 0.9);
+    const leaf = side => {
+      const at = (x, y) => `${n(84 + side * x)} ${n(y)}`;
+      const edge = 76 * open * 0.62;
+      const up = 14 * open;
+      const x = k => lerp(edge, 78, k);
+      const y = (k, v) => v + (v < 90 ? 1 : -1) * up * (1 - k);
+      const tones = side < 0 ? [TIMBER[0], TIMBER[1], TIMBER[2]] : [TIMBER[0], TIMBER[0], TIMBER[1]];
+      return shaded(`M ${at(x(0), y(0, side ? 14 : 0))} L ${at(78, 30)} L ${at(78, 168)} L ${at(x(0), y(0, 168))} Z`, tones[1], []) + [0.25, 0.5, 0.75].map(k => line([[84 + side * x(k), y(k, 20)], [84 + side * x(k), y(k, 166)]], tones[0], 2)).join('') + [48, 92, 138].map(v => line([[84 + side * x(0), y(0, v)], [84 + side * 78, v]], INK, 6) + line([[84 + side * x(0), y(0, v)], [84 + side * 78, v]], SOOTY[1], 3.4)).join('') +
+        ball(84 + side * x(0.16), y(0.2, 100), 5, 6, GOLD) + drips([0.12, 0.34, 0.55, 0.82].map((k, i) => [84 + side * x(k), y(k, 22), [58, 30, 76, 44][i] * (1 - 0.25 * open), 4 - open * 1.4]));
+    };
+    return leaf(-1) + leaf(1) + (open < 0.35 ? [40, 74, 112].map((y, i) => line([[84 - 47 * open - 4, y], [84, y + 5 + 20 * open], [84 + 47 * open + 4, y - 3]], WAX[i % 2 + 1], 4 - 8 * open)).join('') : '');
+  }
+
   return {
     drawings: {
+      oswin_walking: (t, frame, frames) => oswinWalking(frame / (frames - 1)),
+      oswin_poured: (t, frame, frames) => oswinPoured(frame / (frames - 1)),
+      oswin_wall: (t, frame, frames) => oswinWall(frame / (frames - 1)),
+      oswin_crowned: (t, frame, frames) => oswinCrowned(frame / (frames - 1)),
+      edran_ledge: edranLedge,
+      edran_pushes: edranPushes,
+      edran_carves: (t, frame, frames) => edranCarves(frame / (frames - 1)),
+      wax_doors: (t, frame, frames) => waxDoors(frame / (frames - 1)),
       oswin_dying: (t, frame, frames) => oswinDying(frame / (frames - 1)),
       oswin_turning: (t, frame, frames) => oswinTurning(frame / (frames - 1)),
       oswin_listening: (t, frame, frames) => oswinListening(frame / (frames - 1)),
@@ -321,6 +537,12 @@ module.exports = ({
       flame_tall: t => flameTongue(16, 53, 44, t),
     },
     palettes: {
+      oswin_walking: [WAX, TABARD, SHROUD, GOLD, SPIRIT, AMBER, STEEL, white],
+      oswin_poured: [WAX, SOOTY, AMBER, FIRE],
+      oswin_wall: [WAX, SPIRIT, AMBER],
+      oswin_crowned: [WAX, TABARD, SHROUD, GOLD, ROYAL, SPIRIT, AMBER, white],
+      edran_carves: [SOOTY, LEATHER, STRAP, SKIN, CROW, WOOD, BONE, STEEL],
+      wax_doors: [TIMBER, SOOTY, GOLD, WAX],
       oswin_dying: [ROYAL, SILVER, PALE, GOLD, BONE, SPIRIT, AMBER, WAX, white],
       oswin_turning: [SILVER, PALE, GOLD, ROYAL, SPIRIT, AMBER, WAX, white],
       oswin_listening: [WAX, TABARD, SHROUD, GOLD, SPIRIT, AMBER, STONE, SOOTY],

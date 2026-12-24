@@ -5,6 +5,7 @@ const { createPicture, ridge, disk, rect, polygon, join, line } = require('./bac
 
 const WIDTH = 440;
 const HEIGHT = 210;
+const TAU = Math.PI * 2;
 const NIGHT = ['#1d2136', '#232942', '#2b3350', '#36405f', '#445070'];
 const DAWN = ['#3b3a5a', '#574a6c', '#7b5d7a', '#a7797f', '#d0a088'];
 const STONE = ['#20233a', '#2c304a', '#3d425f'];
@@ -304,7 +305,173 @@ function rest(p) {
   p.grass(() => 160, ['#4c4562', '#5f526c', '#322f49'], 170, 5);
 }
 
+// A passage of the castle: tall windows on one side, and the wax he loses as he walks.
+function passage(p) {
+  p.below(() => 0, '#23263c');
+  wall(p, 176, ['#1f2238', '#292d46', '#333852']);
+  for (const x of [52, 160, 268, 376]) {
+    const hole = grow => join(rect(x - 17 - grow, 48, 34 + 2 * grow, 82 + grow), disk(x, 48, 17 + grow, 30 + grow));
+    p.shade(hole(6), [STONE[0], '#3a3f5c', '#525877'], 2);
+    p.fill(hole(0), '#33405f');
+    p.fill({ box: hole(0).box, has: (px, py) => hole(0).has(px, py) && py > 92 + 6 * Math.sin(px / 9) }, '#2b3350');
+    for (let i = 0; i < 5; i++) p.fill(rect(x - 14 + p.random(0, 28), 26 + p.random(0, 60), 1, 1), '#a3b0c0');
+    p.fill(join(rect(x - 1, 20, 2, 110), rect(x - 17, 62, 34, 2), rect(x - 17, 96, 34, 2)), STONE[0]);
+  }
+  p.below(() => 176, '#2a2e48', '#4d5371', 1);
+  // Light on the floor
+  for (const x of [52, 160, 268, 376]) p.fill(polygon([x - 17, 178], [x + 17, 178], [x - 12, HEIGHT], [x - 58, HEIGHT]), '#3a4465');
+  for (const x of [-2, 106, 214, 322, 430]) {
+    p.shade(rect(x - 8, 0, 16, 180), [STONE[0], '#3a3f5c', '#525877'], 2);
+    p.shade(rect(x - 12, 170, 24, 10), [STONE[0], '#3a3f5c', '#525877'], 2);
+    p.shade(polygon([x - 40, 0], [x + 40, 0], [x + 12, 14], [x + 8, 34], [x - 8, 34], [x - 12, 14]), [STONE[0], '#333853', '#454b69'], 1);
+  }
+  for (let x = 0; x < 200; x += p.random(12, 30)) p.shade(disk(x, 199 + p.random(-3, 4), p.random(5, 13), 2.4), TALLOW, 1);
+}
+// Where he is poured again: a round hall of brick with a furnace at each side, and chains over the vat.
+function foundry(p) {
+  p.below(() => 0, '#2a1f28');
+  wall(p, 190, ['#231a24', '#33252b', '#402c2e']);
+  p.shade(disk(216, 150, 150, 142), ['#33252b', '#3e2a2c', '#4c322e'], 2);
+  p.fill(disk(216, 156, 134, 130), '#3a2526');
+  p.fill(disk(216, 170, 106, 104), '#4a2c26');
+  p.fill(disk(216, 186, 78, 78), '#643725');
+  p.fill(disk(216, 200, 52, 54), '#7c4326');
+  for (const x of [38, 398]) {
+    p.shade(polygon([x - 40, 200], [x - 34, 84], [x - 18, 62], [x - 14, 0], [x + 14, 0], [x + 18, 62], [x + 34, 84], [x + 40, 200]), ['#1b1620', '#33262c', '#4a3432'], 3);
+    p.fill(join(rect(x - 20, 124, 40, 46), disk(x, 124, 20, 18)), '#1b1620');
+    p.fill(join(rect(x - 16, 132, 32, 38), disk(x, 132, 16, 16)), EMBER[0]);
+    p.fill(polygon([x - 14, 170], [x - 12, 146], [x - 5, 156], [x - 1, 130], [x + 5, 152], [x + 11, 140], [x + 14, 170]), EMBER[1]);
+    p.fill(polygon([x - 8, 170], [x - 4, 156], [x, 146], [x + 5, 158], [x + 8, 170]), EMBER[2]);
+    for (let i = -2; i < 3; i++) p.fill(rect(x + i * 8 - 1, 116, 2, 54), '#1b1620');
+    p.shade(rect(x - 26, 170, 52, 6), ['#1b1620', '#4a3432', '#6b4a3e'], 1);
+  }
+  for (const [x, long] of [[112, 92], [140, 58], [292, 66], [324, 104]]) {
+    for (let y = 0; y < long; y += 7) p.fill(y % 2 ? rect(x - 1, y, 2, 7) : join(rect(x - 2, y, 1, 6), rect(x + 2, y, 1, 6), rect(x - 2, y, 4, 1)), '#17131c');
+    p.shade(polygon([x - 11, long], [x + 11, long], [x + 8, long + 14], [x - 8, long + 14]), ['#1b1620', '#3a2d33', '#5a4441'], 1);
+    for (let i = 0; i < 2; i++) p.shade(rect(x - 6 + i * 8, long + 2, 3, p.random(14, 30)), TALLOW, 1);
+  }
+  // The crucible that pours him, right over the vat
+  p.fill(join(rect(190, 0, 3, 12), rect(239, 0, 3, 12)), '#17131c');
+  p.shade(polygon([184, 8], [248, 8], [240, 26], [226, 34], [206, 34], [192, 26]), ['#1b1620', '#3a2d33', '#5a4441'], 2);
+  p.shade(rect(180, 5, 72, 5), ['#1b1620', '#4a3432', '#6b4a3e'], 1);
+  for (const x of [192, 202, 228, 238]) p.shade(rect(x, 9, 4, p.random(8, 20)), TALLOW, 1);
+  p.below(() => 192, '#231a22', '#6b4a3e', 1);
+  for (let i = 0; i < 26; i++) { const x = p.random(0, 430); p.shade(rect(x, 198 - p.random(3, 9), 5, 14), TALLOW, 1); }
+}
+// The rendering pits from above: ledges of rock, vats on them and the fire at the bottom.
+function pits(p) {
+  p.sky(['#211a2a', '#2c2029', '#3f2828', '#5c3426', '#874825'], 200);
+  p.below(ridge(p.random, 74, 30, 120), '#2a1f2a');
+  for (let i = 0; i < 7; i++) { const x = 130 + i * 48; p.shade(polygon([x - p.random(8, 20), 0], [x + p.random(8, 20), 0], [x + p.random(-4, 4), p.random(18, 62)]), ['#1b1620', '#2a1f28', '#3b2a2e'], 1); }
+  p.below(x => 174 + 5 * Math.sin(x / 17), EMBER[0]);
+  p.below(x => 183 + 4 * Math.sin(x / 12 + 1), EMBER[1]);
+  p.below(x => 194 + 3 * Math.sin(x / 9 + 2), EMBER[2]);
+  const ledge = (x, y, wide) => p.shade(polygon([x, y], [x + wide, y - 2], [x + wide - 8, y + 12], [x + wide * 0.6, y + 24], [x + wide * 0.3, y + 15]), ['#1b1620', '#33262c', '#6b4532'], 2);
+  for (const [x, y, wide] of [[196, 92, 62], [300, 70, 58], [380, 116, 70], [250, 142, 74], [352, 164, 66]]) {
+    ledge(x, y, wide);
+    const c = x + wide / 2;
+    p.shade(polygon([c - 13, y - 21], [c + 13, y - 21], [c + 11, y], [c - 11, y]), ['#17131c', '#332a33', '#54444a'], 2);
+    p.shade(rect(c - 15, y - 24, 30, 4), ['#17131c', '#4a3c42', '#6b5a5a'], 1);
+    p.fill(rect(c - 5, y - 14, 10, 8), EMBER[1]);
+    p.fill(rect(c - 3, y - 11, 6, 5), EMBER[2]);
+    for (let i = 0; i < 3; i++) p.shade(rect(c - 12 + i * 9, y - 21, 3, p.random(5, 15)), TALLOW, 1);
+  }
+  // The rock where Edran stands
+  p.shade(polygon([-4, 150], [96, 148], [146, 153], [128, 168], [112, 172], [96, 196], [70, 214], [-4, 214]), ['#1b1620', '#2c222a', '#7c4a30'], 2);
+  for (let i = 0; i < 12; i++) p.fill(line(p.random(0, 90), p.random(160, 200), p.random(0, 90), p.random(160, 206), 1), '#1b1620');
+  for (let i = 0; i < 50; i++) p.fill(rect(Math.round(p.random(120, 438)), Math.round(p.random(20, 176)), 1, 1 + i % 2), EMBER[1 + i % 3]);
+}
+// Before the throne room: the doorway, with the light of a great many candles behind it.
+function doors(p) {
+  p.below(() => 0, '#1d2034');
+  wall(p, 190, ['#191b2c', '#24273c', '#2e324a']);
+  p.shade(join(rect(108, 34, 208, 160), disk(212, 40, 104, 40)), [STONE[0], '#333853', '#454b69'], 4);
+  p.shade(join(rect(120, 36, 184, 160), disk(212, 40, 92, 32)), [STONE[0], '#3a3f5c', '#525877'], 2);
+  // Beyond
+  p.fill(rect(128, 20, 168, 176), '#7c4326');
+  p.fill(disk(212, 110, 74, 88), '#a85a22');
+  p.fill(disk(212, 116, 46, 66), '#e08c2a');
+  p.fill(disk(212, 124, 24, 44), EMBER[2]);
+  p.fill(polygon([190, 196], [194, 100], [203, 84], [212, 76], [221, 84], [230, 100], [234, 196]), '#5c3426');
+  p.fill(rect(128, 14, 168, 12), '#3a3f5c');
+  for (const x of [54, 370]) {
+    p.shade(rect(x - 16, 150, 32, 44), [STONE[0], '#333853', '#525877'], 2);
+    // A king of stone at each side, with the face run off
+    p.shade(polygon([x - 14, 150], [x - 17, 96], [x - 9, 80], [x + 9, 80], [x + 17, 96], [x + 14, 150]), [STONE[0], '#3a3f5c', '#525877'], 2);
+    p.shade(disk(x, 68, 9, 12), [STONE[0], '#3a3f5c', '#525877'], 2);
+    p.fill(polygon([x - 10, 60], [x - 10, 48], [x - 5, 55], [x, 46], [x + 5, 55], [x + 10, 48], [x + 10, 60]), '#525877');
+    for (let i = 0; i < 6; i++) p.shade(rect(x - 14 + i * 5, 62 + (i % 2) * 20, 4, p.random(14, 60)), TALLOW, 1);
+  }
+  for (let x = 108; x < 312; x += p.random(7, 15)) p.shade(rect(x, 4 + p.random(0, 6), 5, p.random(10, 30)), TALLOW, 1);
+  p.below(() => 190, '#262a42', '#4d5371', 1);
+  p.fill(polygon([190, 192], [234, 192], [262, 210], [162, 210]), '#4a3a40');
+}
+// Behind the wall of tallow: a heap that goes up to the vault, with old things caught in it.
+function heap(p) {
+  p.below(() => 0, '#1a1c2c');
+  for (let i = 0; i < 9; i++) p.fill(line(220, -40, 220 + (i - 4) * 74, 120, 3), '#262a40');
+  p.below(ridge(p.random, 92, 40, 130), '#3d3a44');
+  p.below(ridge(p.random, 124, 34, 90), '#54493f', '#6b5a4c', 2);
+  p.below(ridge(p.random, 158, 22, 70), '#6b5a4c', '#97836a', 2);
+  for (let i = 0; i < 70; i++) { const x = p.random(-4, WIDTH); p.shade(rect(x, p.random(80, 170), 4, p.random(10, 50)), ['#54493f', '#6b5a4c', '#97836a'], 1); }
+  // A chair, a shield, a banner pole
+  p.fill(join(rect(24, 92, 5, 52), rect(48, 84, 5, 60), rect(24, 112, 29, 5), rect(26, 98, 25, 3)), '#2a2430');
+  p.shade(disk(398, 118, 17, 21), ['#33202f', '#5a3a50', '#7b6478'], 2);
+  p.fill(join(rect(396, 98, 3, 40), rect(382, 114, 32, 3)), '#97836a');
+  p.fill(line(330, 150, 362, 20, 4), '#2a2430');
+  p.fill(polygon([360, 24], [396, 34], [388, 48], [398, 62], [350, 58]), '#40283f');
+  for (let i = 0; i < 22; i++) { const x = Math.round(p.random(0, 430)); const y = Math.round(p.random(150, 205)); taper(p, x, y, p.random(6, 16), i % 3 === 0); }
+  p.below(ridge(p.random, 196, 8, 60), '#97836a', '#c4ad88', 1);
+}
+// The vault over the throne, seen from the floor: every line goes up to the same point.
+function vault(p) {
+  p.below(() => 0, '#20233a');
+  for (let i = 0; i < 24; i++) {
+    const [a, b] = [i / 24 * TAU, (i + 1) / 24 * TAU];
+    const at = (angle, r) => [220 + Math.cos(angle) * r, 58 + Math.sin(angle) * r];
+    p.fill(polygon([220, 58], at(a, 360), at(b, 360)), i % 2 ? '#262a42' : '#2e324c');
+    if (i % 4 === 0) p.fill(line(220, 58, ...at(a, 330), 7, 2), '#454b69');
+  }
+  for (const r of [150, 100, 60]) p.fill({ box: [0, 0, WIDTH, HEIGHT], has: (x, y) => Math.abs(Math.hypot(x - 220, y - 58) - r) < 2.5 }, '#3a3f5c');
+  p.shade(disk(220, 58, 32), [STONE[0], '#454b69', '#5f6687'], 2);
+  p.fill(disk(220, 58, 26), '#566482');
+  p.fill(disk(220, 58, 18), '#8d9bb0');
+  for (let i = 0; i < 40; i++) {
+    const angle = p.random(0, TAU);
+    const r = p.random(64, 250);
+    const [x, y] = [220 + Math.cos(angle) * r, 58 + Math.sin(angle) * r];
+    p.shade(rect(x, y, 4, p.random(8, 34)), TALLOW, 1);
+  }
+}
+// A slab of the crypt with the lantern on it, for the arrow.
+function slab(p) {
+  p.below(() => 0, '#1d1c28');
+  wall(p, 90, ['#191823', '#24222d', '#2c2932']);
+  for (const [r, tone] of [[104, '#2a2430'], [76, '#3a2c30'], [50, '#553a2c'], [30, '#7c5230']]) p.fill(disk(76, 62, r), tone);
+  p.below(() => 96, '#33303c', '#5a4c48', 2);
+  p.fill({ box: [0, 98, WIDTH, HEIGHT], has: (x, y) => y > 98 && Math.hypot((x - 76) / 2.2, y - 98) < 62 }, '#453a3c');
+  p.fill({ box: [0, 98, WIDTH, HEIGHT], has: (x, y) => y > 98 && Math.hypot((x - 76) / 2.2, y - 98) < 34 }, '#5f4a3e');
+  // Names cut in the stone, worn away
+  for (let row = 0; row < 4; row++) for (let x = 14 + row * 5; x < 430; x += p.random(6, 12)) if (p.random() < 0.8) p.fill(p.random() < 0.5 ? rect(Math.round(x), 120 + row * 24, 1, 8) : join(rect(Math.round(x), 120 + row * 24, 5, 1), rect(Math.round(x), 120 + row * 24, 1, 8)), '#262430');
+  // The lantern
+  p.fill(disk(76, 98, 26, 4), '#262430');
+  p.shade(rect(58, 88, 36, 8), ['#17161f', '#3a3440', '#5f5560'], 1);
+  p.fill(rect(61, 38, 30, 50), EMBER[1]);
+  p.fill(rect(65, 44, 22, 44), EMBER[2]);
+  p.fill(disk(76, 70, 6, 14), EMBER[3]);
+  for (const x of [59, 75, 91]) p.fill(rect(x, 36, 2, 54), '#17161f');
+  p.shade(polygon([56, 38], [66, 24], [86, 24], [96, 38]), ['#17161f', '#3a3440', '#5f5560'], 1);
+  p.fill({ box: [62, 6, 90, 28], has: (x, y) => y < 26 && Math.abs(Math.hypot(x - 76, y - 20) - 10) < 1.4 }, '#17161f');
+}
+
 const CUTSCENE_PICTURES = {
+  passage: [passage, 212],
+  foundry: [foundry, 213],
+  pits: [pits, 214],
+  doors: [doors, 215],
+  heap: [heap, 216],
+  vault: [vault, 217],
+  slab: [slab, 218],
   court: [court, 201],
   gallery: [gallery, 208],
   ruin: [ruin, 209],
