@@ -64,7 +64,7 @@ button:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); 
 .caption { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; padding-left: 4px; line-height: 1.2; }
 .caption > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .caption strong { font-size: .95rem; }
-.caption span { color: #ffffffb8; font-size: .75rem; }
+.caption span { min-height: 1.2em; color: #ffffffb8; font-size: .75rem; }
 /* Without room for it, the caption stays available to screen readers. */
 @container (max-width: 660px) {
     .caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

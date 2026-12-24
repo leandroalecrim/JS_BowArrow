@@ -69,7 +69,7 @@ const LEVELS = [
   },
   {
     id: 11, description: 'Marching Pyronians — shoot them while they are dark', goal: 'Bright Pyronians burn your arrows. Shoot them while they are dark, or get out of their way.',
-    targetType: 'pyronian', targets: 100, arrow: 20, time: 90, speed: 127,
+    targetType: 'pyronian', targets: 100, arrow: 30, time: 90, speed: 127,
     scene: 'ash_valley', ride: 'eagle', background: '#6a848b',
   },
   {
