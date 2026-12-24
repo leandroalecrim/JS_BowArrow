@@ -6,14 +6,14 @@
     --view-height: 100vh;
     --safe-y: calc(env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px));
     --game-width: min(100vw - 2 * var(--gutter), (var(--view-height) - var(--hud) - var(--footer) - var(--safe-y)) * 4 / 3);
-    --text: #f1f4ec;
-    --muted: #a3af9b;
-    --accent: #ffd451;
+    --text: #f1efe8;
+    --muted: #a4a8ba;
+    --accent: #ffbe5c;
     --alert: #ff8a75;
-    /* 12x12 pixel art in the 16 colors of the sprites. */
-    --icon-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%23f2f7ff' d='M10 0h2v1h-2zM8 1h4v1h-4zM9 2h3v1h-3zM9 3h3v1h-3zM10 4h1v1h-1z'/%3E%3Cpath fill='%23eab268' d='M8 3h1v1h-1zM7 4h2v1h-2zM6 5h2v1h-2zM5 6h2v1h-2zM4 7h2v1h-2zM3 8h2v1h-2zM3 9h1v1h-1z'/%3E%3Cpath fill='%23e23c43' d='M1 7h1v1h-1zM1 8h2v1h-2zM0 9h3v1h-3zM4 9h1v1h-1zM1 10h5v1h-5zM2 11h1v1h-1z'/%3E%3C/svg%3E");
-    --icon-feather: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%2300ffff' d='M8 0h4v1h-4zM6 1h1v1h-1zM11 1h1v1h-1zM5 2h1v1h-1zM11 2h1v1h-1zM4 3h1v1h-1zM11 3h1v1h-1zM3 4h1v1h-1zM10 4h1v1h-1zM3 5h1v1h-1zM9 5h1v1h-1zM2 6h1v1h-1zM9 6h1v1h-1zM2 7h1v1h-1zM7 7h2v1h-2zM2 8h1v1h-1zM5 8h2v1h-2zM3 9h2v1h-2z'/%3E%3Cpath fill='%23ffffff' d='M7 1h4v1h-4zM6 2h3v1h-3zM10 2h1v1h-1zM5 3h3v1h-3zM9 3h2v1h-2zM4 4h3v1h-3zM8 4h2v1h-2zM4 5h2v1h-2zM7 5h2v1h-2zM3 6h2v1h-2zM6 6h3v1h-3zM3 7h1v1h-1zM5 7h2v1h-2zM4 8h1v1h-1z'/%3E%3Cpath fill='%23008080' d='M9 2h1v1h-1zM8 3h1v1h-1zM7 4h1v1h-1zM6 5h1v1h-1zM5 6h1v1h-1zM4 7h1v1h-1zM3 8h1v1h-1zM2 9h1v1h-1zM1 10h1v1h-1zM0 11h1v1h-1z'/%3E%3C/svg%3E");
-    --icon-clock: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%23ffff00' d='M4 0h4v1h-4zM2 1h2v1h-2zM8 1h2v1h-2zM1 2h1v1h-1zM10 2h1v1h-1zM1 3h1v1h-1zM10 3h1v1h-1zM0 4h1v1h-1zM11 4h1v1h-1zM0 5h1v1h-1zM11 5h1v1h-1zM0 6h1v1h-1zM11 6h1v1h-1zM0 7h1v1h-1zM11 7h1v1h-1zM1 8h1v1h-1zM10 8h1v1h-1zM1 9h1v1h-1zM10 9h1v1h-1zM2 10h2v1h-2zM8 10h2v1h-2zM4 11h4v1h-4z'/%3E%3Cpath fill='%23ffffff' d='M4 1h4v1h-4zM2 2h3v1h-3zM6 2h4v1h-4zM2 3h3v1h-3zM6 3h4v1h-4zM1 4h4v1h-4zM6 4h5v1h-5zM1 5h4v1h-4zM6 5h5v1h-5zM1 6h4v1h-4zM9 6h2v1h-2zM1 7h10v1h-10zM2 8h8v1h-8zM2 9h8v1h-8zM4 10h4v1h-4z'/%3E%3Cpath fill='%23000000' d='M5 2h1v1h-1zM5 3h1v1h-1zM5 4h1v1h-1zM5 5h1v1h-1zM5 6h4v1h-4z'/%3E%3C/svg%3E");
+    /* 12x12 pixel art in the colors of the sprites. */
+    --icon-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%23f2f7ff' d='M10 0h2v1h-2zM8 1h4v1h-4zM9 2h3v1h-3zM9 3h3v1h-3zM10 4h1v1h-1z'/%3E%3Cpath fill='%23eab268' d='M8 3h1v1h-1zM7 4h2v1h-2zM6 5h2v1h-2zM5 6h2v1h-2zM4 7h2v1h-2zM3 8h2v1h-2zM3 9h1v1h-1z'/%3E%3Cpath fill='%23f8f1dc' d='M1 7h1v1h-1zM1 8h2v1h-2zM0 9h3v1h-3zM4 9h1v1h-1zM1 10h5v1h-5zM2 11h1v1h-1z'/%3E%3C/svg%3E");
+    --icon-feather: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%23a6b0d8' d='M8 0h4v1h-4zM6 1h1v1h-1zM11 1h1v1h-1zM5 2h1v1h-1zM11 2h1v1h-1zM4 3h1v1h-1zM11 3h1v1h-1zM3 4h1v1h-1zM10 4h1v1h-1zM3 5h1v1h-1zM9 5h1v1h-1zM2 6h1v1h-1zM9 6h1v1h-1zM2 7h1v1h-1zM7 7h2v1h-2zM2 8h1v1h-1zM5 8h2v1h-2zM3 9h2v1h-2z'/%3E%3Cpath fill='%23525a80' d='M7 1h4v1h-4zM6 2h3v1h-3zM10 2h1v1h-1zM5 3h3v1h-3zM9 3h2v1h-2zM4 4h3v1h-3zM8 4h2v1h-2zM4 5h2v1h-2zM7 5h2v1h-2zM3 6h2v1h-2zM6 6h3v1h-3zM3 7h1v1h-1zM5 7h2v1h-2zM4 8h1v1h-1z'/%3E%3Cpath fill='%23262a40' d='M9 2h1v1h-1zM8 3h1v1h-1zM7 4h1v1h-1zM6 5h1v1h-1zM5 6h1v1h-1zM4 7h1v1h-1zM3 8h1v1h-1zM2 9h1v1h-1zM1 10h1v1h-1zM0 11h1v1h-1z'/%3E%3C/svg%3E");
+    --icon-clock: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%23f7a834' d='M4 0h4v1h-4zM2 1h2v1h-2zM8 1h2v1h-2zM1 2h1v1h-1zM10 2h1v1h-1zM1 3h1v1h-1zM10 3h1v1h-1zM0 4h1v1h-1zM11 4h1v1h-1zM0 5h1v1h-1zM11 5h1v1h-1zM0 6h1v1h-1zM11 6h1v1h-1zM0 7h1v1h-1zM11 7h1v1h-1zM1 8h1v1h-1zM10 8h1v1h-1zM1 9h1v1h-1zM10 9h1v1h-1zM2 10h2v1h-2zM8 10h2v1h-2zM4 11h4v1h-4z'/%3E%3Cpath fill='%23ffffff' d='M4 1h4v1h-4zM2 2h3v1h-3zM6 2h4v1h-4zM2 3h3v1h-3zM6 3h4v1h-4zM1 4h4v1h-4zM6 4h5v1h-5zM1 5h4v1h-4zM6 5h5v1h-5zM1 6h4v1h-4zM9 6h2v1h-2zM1 7h10v1h-10zM2 8h8v1h-8zM2 9h8v1h-8zM4 10h4v1h-4z'/%3E%3Cpath fill='%23000000' d='M5 2h1v1h-1zM5 3h1v1h-1zM5 4h1v1h-1zM5 5h1v1h-1zM5 6h4v1h-4z'/%3E%3C/svg%3E");
     --icon-pause: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%23000000' d='M1 1h3v1h-3zM8 1h3v1h-3zM1 2h3v1h-3zM8 2h3v1h-3zM1 3h3v1h-3zM8 3h3v1h-3zM1 4h3v1h-3zM8 4h3v1h-3zM1 5h3v1h-3zM8 5h3v1h-3zM1 6h3v1h-3zM8 6h3v1h-3zM1 7h3v1h-3zM8 7h3v1h-3zM1 8h3v1h-3zM8 8h3v1h-3zM1 9h3v1h-3zM8 9h3v1h-3zM1 10h3v1h-3zM8 10h3v1h-3z'/%3E%3C/svg%3E");
     --icon-options: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%23000000' d='M5 0h2v1h-2zM1 1h2v1h-2zM4 1h4v1h-4zM9 1h2v1h-2zM1 2h10v1h-10zM2 3h8v1h-8zM1 4h4v1h-4zM7 4h4v1h-4zM0 5h4v1h-4zM8 5h4v1h-4zM0 6h4v1h-4zM8 6h4v1h-4zM1 7h4v1h-4zM7 7h4v1h-4zM2 8h8v1h-8zM1 9h10v1h-10zM1 10h2v1h-2zM4 10h4v1h-4zM9 10h2v1h-2zM5 11h2v1h-2z'/%3E%3C/svg%3E");
     --icon-enter: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%23000000' d='M0 0h4v1h-4zM8 0h4v1h-4zM0 1h4v1h-4zM8 1h4v1h-4zM0 2h2v1h-2zM10 2h2v1h-2zM0 3h2v1h-2zM10 3h2v1h-2zM0 8h2v1h-2zM10 8h2v1h-2zM0 9h2v1h-2zM10 9h2v1h-2zM0 10h4v1h-4zM8 10h4v1h-4zM0 11h4v1h-4zM8 11h4v1h-4z'/%3E%3C/svg%3E");
@@ -23,7 +23,7 @@
 * { margin: 0; padding: 0; box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { height: 100%; overflow: hidden; }
-body { background: #10150f; color: var(--text); font-family: system-ui, "Segoe UI", Arial, sans-serif; }
+body { background: #0b0c13; color: var(--text); font-family: system-ui, "Segoe UI", Arial, sans-serif; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 button, summary {
@@ -46,7 +46,7 @@ button:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); 
 }
 /* The HUD continues the scene above the play area: same width, same color, darker. Nothing in it covers the game. */
 .hud {
-    --scene: #5698ad;
+    --scene: #4a5674;
     position: relative; width: var(--game-width); height: var(--hud); flex: none;
     display: flex; align-items: center; gap: 12px; padding: 0 8px 4px;
     background: linear-gradient(#0009, #0009) var(--scene);
@@ -61,10 +61,10 @@ button:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); 
 .level > span, .score > span { color: #ffffffb8; font-size: .65rem; line-height: 1; text-transform: uppercase; letter-spacing: .06em; }
 .score strong { min-width: 5ch; color: var(--accent); }
 .time strong { min-width: 4ch; }
-.caption { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; padding-left: 4px; line-height: 1.2; }
+.caption { display: flex; flex-direction: column; gap: 0; flex: 1; min-width: 0; padding-left: 4px; line-height: 1.2; }
 .caption > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.caption strong { font-size: .95rem; }
-.caption span { color: #ffffffb8; font-size: .75rem; }
+.caption strong { font-size: .95rem; line-height: 1.4; }
+.caption span { min-height: 1.2em; color: #ffffffb8; font-size: .75rem; }
 /* Without room for it, the caption stays available to screen readers. */
 @container (max-width: 660px) {
     .caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -105,14 +105,25 @@ canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 canvas:focus { outline: none; }
 canvas:focus-visible { outline: 2px solid var(--accent); }
 
+/* Cutscenes: the picture fills the middle of the canvas, the words go on the black bar below it. The whole area takes the tap. */
+.cutscene { position: absolute; inset: 0; container-type: size; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+#cutsceneText {
+    position: absolute; inset: 80% 0 0; padding: 0 5%;
+    display: flex; align-items: center; justify-content: center; text-align: center; text-wrap: balance;
+    font-family: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; font-size: clamp(.95rem, 4.4cqh, 2.2rem); line-height: 1.3;
+}
+#skipButton { position: absolute; top: 0; right: 0; min-width: 64px; min-height: max(10cqh, 36px); border-color: transparent; background: none; color: var(--muted); }
+#skipButton:hover { color: var(--text); }
+.stage:has(#cutscene:not([hidden])) #shootButton { visibility: hidden; }
+
 .overlay {
     position: absolute; inset: 0; padding: 16px; overflow-y: auto;
     display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 14px;
-    background: #0a0f0acc; text-align: center;
+    background: #0a0b14b8; text-align: center;
 }
-.overlay[data-state="countdown"] { background: #0a0f0a66; }
+.overlay[data-state="countdown"] { background: #0a0b1466; }
 .overlay:is([data-state="countdown"], [data-state="ready"], [data-state="loading"], [data-state="error"]) :is(#highScore, #helpMenu) { display: none; }
-#overlayTitle { font-size: clamp(1.6rem, 6vmin, 3rem); line-height: 1.1; }
+#overlayTitle { font-family: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; font-size: clamp(1.8rem, 7.5vmin, 3.6rem); font-weight: 600; line-height: 1.1; letter-spacing: .02em; text-shadow: 0 2px 12px #000a; }
 #overlayText, #stageBrief { max-width: 40ch; font-size: 1.05rem; line-height: 1.45; }
 #stageIntro { display: flex; flex-direction: column; align-items: center; gap: 16px; }
 .overlay-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
@@ -136,7 +147,7 @@ canvas:focus-visible { outline: 2px solid var(--accent); }
     position: absolute; top: calc(100% + 6px); right: 0; z-index: 5;
     display: flex; flex-direction: column; gap: 8px; width: 210px; padding: 12px;
     max-height: calc(var(--view-height) - 70px); overflow-y: auto;
-    border: 1px solid #ffffff2e; border-radius: 8px; background: #1d251b; box-shadow: 0 8px 24px #0008;
+    border: 1px solid #ffffff2e; border-radius: 8px; background: #1b1d2a; box-shadow: 0 8px 24px #0008;
 }
 .settings-panel button { min-height: 40px; }
 .settings-panel p { color: var(--muted); font-size: .8rem; }
@@ -145,6 +156,8 @@ canvas:focus-visible { outline: 2px solid var(--accent); }
 @media (any-pointer: coarse) {
     #shootButton { display: inline-flex; }
     .tool { width: 44px; height: 44px; }
+    /* The finger gets more room than the black bar has; the word stays on the bar. */
+    #skipButton { align-items: flex-start; min-height: max(10cqh, 44px); min-width: 76px; padding-top: 5px; }
 }
 /* Landscape: the buttons sit beside the picture, so they neither cover the game nor cost height. */
 @media (any-pointer: coarse) and (orientation: landscape) {

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Bow and Arrow</title>
+    <title>The Tallow King</title>
     <link rel="stylesheet" href="css/style.css">
     <!-- Order matters: each script may use what the previous ones define while loading. -->
     <script src="js/config.js" defer></script>
@@ -13,36 +13,45 @@
     <script src="js/silhouettes.js" defer></script>
     <script src="js/collision.js" defer></script>
     <script src="js/targets/common.js" defer></script>
-    <script src="js/targets/balloon.js" defer></script>
-    <script src="js/targets/bubble.js" defer></script>
-    <script src="js/targets/bullseye.js" defer></script>
-    <script src="js/targets/enemies.js" defer></script>
-    <script src="js/targets/tree.js" defer></script>
-    <script src="js/targets/fairy.js" defer></script>
-    <script src="js/messenger.js" defer></script>
-    <script src="js/forest.js" defer></script>
-    <script src="js/clouds.js" defer></script>
+    <script src="js/stages.js" defer></script>
+    <script src="js/stages/swamp.js" defer></script>
+    <script src="js/stages/mill.js" defer></script>
+    <script src="js/stages/pines.js" defer></script>
+    <script src="js/stages/bell.js" defer></script>
+    <script src="js/stages/crypt.js" defer></script>
+    <script src="js/stages/throne.js" defer></script>
+    <script src="js/targets/candle.js" defer></script>
+    <script src="js/targets/servant.js" defer></script>
+    <script src="js/targets/statue.js" defer></script>
+    <script src="js/targets/drowned.js" defer></script>
+    <script src="js/targets/prisoner.js" defer></script>
+    <script src="js/targets/hunters.js" defer></script>
+    <script src="js/targets/vat.js" defer></script>
+    <script src="js/targets/penitent.js" defer></script>
+    <script src="js/targets/niche.js" defer></script>
+    <script src="js/targets/crown.js" defer></script>
     <script src="js/audio.js" defer></script>
     <script src="js/hud.js" defer></script>
     <script src="js/ui.js" defer></script>
     <script src="js/render.js" defer></script>
     <script src="js/rides.js" defer></script>
     <script src="js/screen.js" defer></script>
+    <script src="js/cutscenes.js" defer></script>
     <script src="js/game.js" defer></script>
     <script src="js/input.js" defer></script>
     <script src="js/main.js" defer></script>
 </head>
 <body>
     <main class="stage">
-        <h1 class="visually-hidden">Bow and Arrow</h1>
+        <h1 class="visually-hidden">The Tallow King</h1>
         <div id="hud" class="hud">
             <div id="stats" class="stats">
                 <div class="stat level"><span>Level</span><strong id="level">0</strong></div>
-                <div class="caption"><strong id="levelName"></strong><span id="bowStatus" role="status">Bow: ready</span></div>
+                <div class="caption"><strong id="levelName"></strong><span id="bowStatus" role="status"></span></div>
                 <div class="stat score"><span>Score</span><strong id="score">0</strong></div>
                 <div class="stat" title="Targets left"><i class="icon"><i id="targetIcon"></i></i><span class="visually-hidden">Targets</span><strong id="targetsLeft">0</strong></div>
                 <div id="arrowStat" class="stat" title="Arrows"><i class="icon arrow-icon"></i><span class="visually-hidden">Arrows</span><strong id="arrowLeft">0</strong></div>
-                <div id="featherStat" class="stat" title="Magic feathers: each absorbs one enemy hit"><i class="icon feather-icon"></i><span class="visually-hidden">Feathers</span><strong id="magicFeathers">0</strong></div>
+                <div id="featherStat" class="stat" title="Crow feathers: each absorbs one enemy hit"><i class="icon feather-icon"></i><span class="visually-hidden">Feathers</span><strong id="magicFeathers">0</strong></div>
                 <div id="timeStat" class="stat time" title="Time left"><i class="icon clock-icon"></i><span class="visually-hidden">Time</span><strong id="timeLeft">0s</strong></div>
             </div>
             <div class="tools">
@@ -61,9 +70,13 @@
             <div class="time-track" aria-hidden="true"><div id="timeBar"></div></div>
         </div>
         <div class="playfield">
-            <canvas id="game-area" width="800" height="600" tabindex="0" aria-label="Bow and Arrow game" aria-describedby="instructions">Your browser needs canvas support to play.</canvas>
+            <canvas id="game-area" width="800" height="600" tabindex="0" aria-label="The Tallow King game" aria-describedby="instructions">Your browser needs canvas support to play.</canvas>
+            <div id="cutscene" class="cutscene" hidden>
+                <p id="cutsceneText" aria-live="polite"></p>
+                <button id="skipButton" type="button" title="Skip the scene (Escape)">Skip</button>
+            </div>
             <div id="overlay" class="overlay">
-                <h2 id="overlayTitle">Bow and Arrow</h2>
+                <h2 id="overlayTitle">The Tallow King</h2>
                 <p id="overlayText"></p>
                 <div id="stageIntro" role="group" aria-labelledby="stageBrief" hidden>
                     <p id="stageBrief"></p>
@@ -82,8 +95,9 @@
                     <ul id="instructions">
                         <li>Mouse: move to aim, click to shoot, click again to reload.</li>
                         <li>Keyboard: ↑ / ↓ to move, Space to shoot or reload, P or Escape to pause.</li>
+                        <li>Story: click, tap or press Space for the next picture. Skip or Escape ends the scene.</li>
                         <li>Touch: drag to move the archer, press Shoot/Reload to fire.</li>
-                        <li>Each target returns one arrow. Every 10 hits in a level give 100 points and a magic feather, which absorbs one enemy hit.</li>
+                        <li>Each target returns one arrow. Every 10 hits in a level give 100 points and a crow feather, which absorbs one enemy hit. You can carry three.</li>
                         <li>Up to 10 unused arrows and all feathers carry to the next level. Progress is saved between levels.</li>
                     </ul>
                 </details>

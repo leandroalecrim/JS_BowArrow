@@ -16,14 +16,26 @@ function positionBow(event) {
   moveBowTo((event.clientY - picture.top) * HEIGHT / picture.height - bow.h / 2);
 }
 
+// How much of the finger's movement counts, from its speed smoothed over the last moves.
+function dragPace(event) {
+  const elapsed = event.timeStamp - movementPointer.time;
+  if (!(elapsed > 0)) return 1;
+  const { slow, fast, fine, wide } = DRAG_PACE;
+  const speed = Math.abs(event.clientY - movementPointer.y) / elapsed;
+  movementPointer.speed += (speed - movementPointer.speed) * Math.min(1, elapsed / 40);
+  const at = Math.max(0, Math.min(1, (movementPointer.speed - slow) / (fast - slow)));
+  return fine + (wide - fine) * at;
+}
+
 // Canvas: mouse aims and shoots, touch and pen only drag.
 cnv.addEventListener('pointermove', event => {
   if (event.pointerType === 'mouse') return positionBow(event);
   if (state !== 'playing' || !movementPointer || event.pointerId !== movementPointer.id) return;
   const { height } = visiblePicture();
   if (height <= 0) return;
-  moveBowTo(bow.y + (event.clientY - movementPointer.y) * HEIGHT / height * DRAG_PRESETS[dragPreset].multiplier);
+  moveBowTo(bow.y + (event.clientY - movementPointer.y) * HEIGHT / height * DRAG_PRESETS[dragPreset].multiplier * dragPace(event));
   movementPointer.y = event.clientY;
+  movementPointer.time = event.timeStamp;
 });
 cnv.addEventListener('pointerdown', event => {
   if (event.button !== 0 || state !== 'playing') return;
@@ -36,7 +48,7 @@ cnv.addEventListener('pointerdown', event => {
     shootOrReload();
   } else {
     // Accept a second finger here too when the shooting finger touched first.
-    movementPointer = { id: event.pointerId, y: event.clientY };
+    movementPointer = { id: event.pointerId, y: event.clientY, time: event.timeStamp, speed: 0 };
   }
 });
 function endMovement(event) {
@@ -46,7 +58,16 @@ cnv.addEventListener('pointerup', endMovement);
 cnv.addEventListener('pointercancel', endMovement);
 cnv.addEventListener('lostpointercapture', endMovement);
 window.addEventListener('resize', () => { movementPointer = null; });
+// Space, Enter or the right arrow show the next picture of a scene; Escape ends it.
+function handleCutsceneKey(event) {
+  if (!['Space', 'Enter', 'ArrowRight', 'Escape'].includes(event.code)) return;
+  event.preventDefault();
+  if (event.repeat) return;
+  if (event.code === 'Escape') endCutscene();
+  else advanceCutscene();
+}
 function handleKeyDown(event) {
+  if (state === 'cutscene') return handleCutsceneKey(event);
   if (!['ArrowUp', 'ArrowDown', 'Space', 'KeyP', 'Escape'].includes(event.code)) return;
   event.preventDefault();
   if (event.code === 'KeyP' || event.code === 'Escape') {
@@ -60,8 +81,8 @@ cnv.addEventListener('keydown', handleKeyDown);
 // Keys also work when the focus is outside the canvas, except where a control already uses them.
 document.addEventListener('keydown', event => {
   if (event.defaultPrevented || event.target === cnv || event.ctrlKey || event.altKey || event.metaKey) return;
-  if (event.code === 'Space' && event.target?.closest?.('button, summary')) return;
-  if (['ArrowUp', 'ArrowDown', 'Space'].includes(event.code) && state !== 'playing') return;
+  if (['Space', 'Enter'].includes(event.code) && event.target?.closest?.('button, summary')) return;
+  if (['ArrowUp', 'ArrowDown', 'Space'].includes(event.code) && !['playing', 'cutscene'].includes(state)) return;
   handleKeyDown(event);
 });
 document.addEventListener('keyup', event => keys.delete(event.code));
@@ -85,7 +106,13 @@ document.addEventListener('visibilitychange', () => {
 ui.fullscreenButton.addEventListener('click', toggleFullscreen);
 ui.continueButton.addEventListener('click', continueCheckpoint);
 ui.nextLevelButton.addEventListener('click', nextLevel);
-ui.startButton.addEventListener('click', start);
+ui.startButton.addEventListener('click', beginStory);
+// A click, not a press: the finger is up before a menu can appear under it.
+ui.cutscene.addEventListener('click', advanceCutscene);
+ui.skipButton.addEventListener('click', event => {
+  event?.stopPropagation?.();
+  endCutscene();
+});
 ui.pauseButton.addEventListener('click', pauseOrResume);
 ui.resumeButton.addEventListener('click', pauseOrResume);
 ui.shootButton.addEventListener('pointerdown', event => {

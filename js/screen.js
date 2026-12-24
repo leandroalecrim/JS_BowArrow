@@ -6,7 +6,7 @@ let screenWakeLock = null;
 let wakeRequestPending = false;
 
 function needsScreenAwake() {
-  return immersive && !document.hidden && ['playing', 'countdown'].includes(state);
+  return immersive && !document.hidden && ['playing', 'countdown', 'cutscene'].includes(state);
 }
 async function syncScreenWakeLock() {
   if (!needsScreenAwake()) {

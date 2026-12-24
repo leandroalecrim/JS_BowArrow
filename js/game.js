@@ -29,12 +29,15 @@ function clearCheckpoint() {
 }
 function continueCheckpoint() {
   if (!checkpoint || !['idle', 'lost'].includes(state)) return;
+  const retry = state === 'lost';
   unlockAudio();
   score = checkpoint.score;
   arrowsLeft = checkpoint.arrowsLeft;
   magicFeathers = checkpoint.magicFeathers;
   // The saved stock excludes the next level's supply; startLevel adds it once.
-  startLevel(checkpoint.levelIndex);
+  // Who lost has just seen the scene.
+  if (retry) startLevel(checkpoint.levelIndex);
+  else enterLevel(checkpoint.levelIndex);
   ui.startButton.textContent = 'Restart';
   focusGame();
 }
@@ -55,16 +58,28 @@ function startLevel(index) {
   levelHits = 0;
   protectionTime = 0;
   arrows = [];
-  dove = currLevel.messenger ? createDove() : null;
-  if (dove) messageDelivered = false;
-  flame = currLevel.forest ? createFlame() : null;
-  apples = [];
-  clouds = currLevel.clouds ? createClouds(currLevel) : [];
+  globs = [];
+  stage = currentStage().create?.(currLevel) ?? null;
   Object.assign(bow, { y: (HEIGHT - bow.h) / 2, empty: false, animationTime: null });
   targets = createTargets(currLevel);
   feedbackTime = 0;
   setState(isCoarsePointer() ? 'ready' : 'playing');
   if (state === 'ready') ui.beginButton.focus({ preventScroll: true });
+}
+// Some levels have a scene before them.
+function enterLevel(index) {
+  const scene = 'before' + LEVELS[index].id;
+  const begin = () => { startLevel(index); focusGame(); };
+  if (CUTSCENES[scene]) playCutscene(scene, begin);
+  else begin();
+}
+// From the title the story comes first; Restart goes straight to the game.
+function beginStory() {
+  if (state !== 'idle') return start();
+  unlockAudio();
+  ui.settingsMenu.open = false;
+  playCutscene('opening', start);
+  focusGame();
 }
 function start() {
   if (state === 'loading' || state === 'error') return;
@@ -72,7 +87,6 @@ function start() {
   score = 0;
   arrowsLeft = 0;
   magicFeathers = 0;
-  messageDelivered = false;
   startLevel(0);
   ui.startButton.textContent = 'Restart';
   focusGame();
@@ -80,7 +94,8 @@ function start() {
 function nextLevel() {
   if (state !== 'transition') return;
   unlockAudio();
-  startLevel(levelIndex + 1);
+  ui.settingsMenu.open = false;
+  enterLevel(levelIndex + 1);
   focusGame();
 }
 function pauseOrResume() {
@@ -98,7 +113,10 @@ function pauseOrResume() {
 function finishLevel() {
   score += Math.ceil(remainingTime) * 10 + arrowsLeft * 10;
   updateHighScore();
-  if (levelIndex === LEVELS.length - 1) { clearCheckpoint(); setState('won'); playSound('win'); }
+  if (levelIndex === LEVELS.length - 1) {
+    clearCheckpoint();
+    playCutscene('ending', () => { setState('won'); playSound('win'); });
+  }
   else {
     saveCheckpoint();
     setState('transition');
@@ -108,7 +126,7 @@ function finishLevel() {
 function checkGameOver() {
   if (state !== 'playing') return;
   // Hits count immediately: the last hit at the deadline wins, even during its pop animation.
-  if (targets.every(t => t.hit || t.friendly) && (!dove || messageDelivered)) return finishLevel();
+  if (targets.every(t => t.hit || t.friendly)) return finishLevel();
   if (remainingTime <= 0 || (arrowsLeft <= 0 && arrows.length === 0)) {
     loseGame(remainingTime <= 0 ? 'Time ran out.' : 'No arrows left.');
   }
@@ -137,7 +155,7 @@ function shootOrReload() {
   } else {
     playSound('shoot');
     // The arrow leaves from the resting string.
-    arrows.push({ x: bow.x + 56, y: bow.y + bow.h / 2 - 2, w: SPRITES.arrow.w, h: SPRITES.arrow.h, launched: true });
+    arrows.push({ x: bow.x + 56, y: bow.y + bow.h / 2 - 2, w: SPRITES.arrow.w, h: SPRITES.arrow.h, launched: true, aided: isCoarsePointer() });
     arrowsLeft--;
     bow.empty = true;
     bow.animationTime = 0;
@@ -148,17 +166,21 @@ function registerTargetHit(t) {
   t.hit = true;
   t.popTime = 0;
   if (t.friendly) {
-    score = Math.max(0, score - YELLOW_PENALTY);
+    score = Math.max(0, score - FRIENDLY_PENALTY.points);
+    remainingTime = Math.max(0, remainingTime - FRIENDLY_PENALTY.seconds);
+  } else if (t.paid) {
+    // Lit again after a first hit: only the arrow comes back.
+    arrowsLeft++;
   } else {
     score += targetTypeOf(t).points ?? 10;
     arrowsLeft++;
     levelHits++;
     if (levelHits % BONUS_HITS === 0) {
       score += BONUS_POINTS;
-      magicFeathers++;
+      magicFeathers = Math.max(magicFeathers, Math.min(MAX_FEATHERS, magicFeathers + 1));
     }
   }
-  playSound('hit');
+  playSound(t.friendly ? 'scream' : targetTypeOf(t).sound ?? 'hit');
 }
 // Enemy stages can call this once on contact/projectile collision.
 function receivePlayerHit() {
@@ -169,7 +191,7 @@ function receivePlayerHit() {
     updateInfo();
     return true;
   }
-  loseGame('An enemy hit you with no magic feathers left.');
+  loseGame('An enemy hit you with no crow feathers left.');
   return true;
 }
 
@@ -191,16 +213,31 @@ function updateTargets(dt) {
     else updateTargetMotion(t, dt);
   }
 }
+function hitTarget(arrow, t) {
+  const type = targetTypeOf(t);
+  registerTargetHit(t);
+  type.onArrowHit?.(arrow, t);
+  if (type.stopsArrow) arrow.spent = true;
+}
+function hitNearby(arrow) {
+  const near = targets.find(t => !t.hit && targetTypeOf(t).small && [-TOUCH_AIM, TOUCH_AIM].some(rows => targetCollision({ ...arrow, y: arrow.y + rows }, t)));
+  if (near) hitTarget(arrow, near);
+}
 function updateArrows(dt) {
+  const { moveArrow, blocks } = currentStage();
   for (const a of arrows) {
-    a.x += ARROW_SPEED * dt;
+    if (moveArrow) moveArrow(a, dt);
+    else a.x += ARROW_SPEED * dt;
+    // A thumb hides part of the picture and aims less finely, so small targets forgive a near miss.
+    if (a.aided && !a.spent) hitNearby(a);
+    if (!a.spent && blocks?.(a)) { a.spent = true; playSound('block'); }
     for (const t of targets) {
-      if (t.hit || a.spent) continue;
+      if (a.spent) continue;
       const type = targetTypeOf(t);
+      if (type.blocks?.(a, t)) { a.spent = true; playSound('block'); continue; }
+      if (t.hit) continue;
       if (targetCollision(a, t)) {
-        registerTargetHit(t);
-        type.onArrowHit?.(a, t);
-        if (type.stopsArrow) a.spent = true;
+        hitTarget(a, t);
       } else {
         type.onArrowMiss?.(a, t);
       }
@@ -217,8 +254,8 @@ function resolveEnemyContact() {
       t.hit = true;
       t.popTime = 0;
       receivePlayerHit();
-      if (type.huntsMessenger && state === 'playing') failMessenger('A vulture passed your defense.');
     } else if (t.x + t.w < 0) {
+      if (type.onPass) { type.onPass(t); continue; }
       // Dodged enemies have passed the archer; survival also completes the wave.
       t.hit = true;
       t.popTime = 0;
@@ -226,6 +263,7 @@ function resolveEnemyContact() {
   }
 }
 function update(dt) {
+  if (state === 'cutscene') return updateCutscene(dt);
   if (state === 'countdown') {
     resumeCountdown = Math.max(0, resumeCountdown - dt);
     if (resumeCountdown < 1e-9) setState('playing');
@@ -237,9 +275,8 @@ function update(dt) {
   updateBow(dt);
   updateTargets(dt);
   updateArrows(dt);
-  updateMessenger(dt);
-  updateForest(dt);
-  updateClouds(dt);
+  currentStage().update?.(dt);
+  updateGlobs(dt);
   // Resolve enemy contact after arrow hits so a successful shot prevents damage.
   resolveEnemyContact();
   arrows = arrows.filter(a => !a.spent && a.x <= WIDTH);

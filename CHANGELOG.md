@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.0.0
+
+The game becomes The Tallow King, a dark fantasy with its own story. Progress and high scores of earlier versions do not carry over, because every level is new. Sound, control side and drag sensitivity do.
+
+- New name, texts, level names and menu colors.
+- New hero: Edran, the last grave warden, with a bone bow and hawthorn arrows.
+- New level 1, The Vigil: put out the candles on the graves and free the souls. Wax and stone stop arrows.
+- New levels 2 to 12, each with its own rule, targets and enemies, ending in the fight against the king. They replace the balloons, bubbles, slimes, vultures and the other levels of 1.1.0.
+- Cutscenes: an opening, one before each of levels 4, 9 and 12, and an ending, with drawings of their own. They can be skipped at any time.
+- Every scene is now at night or dusk, and there is a new one, the throne room. A flock of crows replaces the balloon and the eagle.
+- On touch screens, a slow finger aims finely, and small targets forgive a near miss.
+- The archer carries at most three crow feathers.
+- The first sprites and the source art of earlier versions are gone from the project. The game did not use them.
+
 ## 1.1.0
 
 A new look for the whole game, fairer hits and a level 7 that can be won. Saved progress, high score and preferences from 1.0.0 still work.

@@ -1,8 +1,10 @@
 // Mutable state shared by the other scripts. Only game rules and input should change it.
-// state: loading, error, idle, ready, playing, paused, countdown, transition, lost or won.
+// state: loading, error, idle, ready, playing, paused, countdown, transition, cutscene, lost or won.
 let state = 'loading';
 let resumeCountdown = 0;
 let defeatReason = '';
+// The scene on screen (js/cutscenes.js): its name, shot, seconds of that shot and what comes after it.
+let cutscene = null;
 
 // Current level
 let levelIndex = 0;
@@ -11,11 +13,9 @@ let remainingTime = 0;
 let levelHits = 0;
 let arrows = [];
 let targets = [];
-let dove = null;
-let messageDelivered = false;
-let flame = null;
-let apples = [];
-let clouds = [];
+// What the level has besides targets (js/stages.js), and the boiling tallow in the air.
+let stage = null;
+let globs = [];
 const bow = { x: 24, y: 268, w: 64, h: 64, empty: false, animationTime: null };
 
 // Progress carried between levels
