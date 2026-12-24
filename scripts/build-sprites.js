@@ -7,7 +7,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { pathToFileURL } = require('url');
-const { DRAWINGS, PALETTE, MIXES, paletteOf } = require('./art/drawings.js');
+const { DRAWINGS, paletteOf } = require('./art/drawings.js');
 const { readConfig, writeSilhouettes } = require('./build-silhouettes.js');
 const { readPng, writePng } = require('./png.js');
 
@@ -62,15 +62,13 @@ function rgb(hex) {
 }
 // The colors a sprite may use, how to find the nearest one, and which are its outlines.
 function buildColors(name) {
-  const plain = paletteOf(name).map(hex => ({ key: rgb(hex), pixels: [rgb(hex), rgb(hex)] }));
-  const mixed = Object.entries(MIXES).map(([hex, names]) => ({ key: rgb(hex), pixels: names.map(color => rgb(PALETTE[color])) }));
-  const colors = plain.length === Object.keys(PALETTE).length ? [...plain, ...mixed] : plain;
-  return { colors, outlines: colors.filter(({ key }) => key.every(value => value < 40)), nearest: new Map() };
+  const colors = paletteOf(name).map(rgb);
+  return { colors, outlines: colors.filter(color => color.every(value => value < 40)), nearest: new Map() };
 }
 function nearestColor({ colors, nearest }, r, g, b) {
   const id = r << 16 | g << 8 | b;
   if (!nearest.has(id)) {
-    const gap = ({ key }) => (key[0] - r) ** 2 + (key[1] - g) ** 2 + (key[2] - b) ** 2;
+    const gap = color => (color[0] - r) ** 2 + (color[1] - g) ** 2 + (color[2] - b) ** 2;
     nearest.set(id, colors.reduce((best, color) => (gap(color) < gap(best) ? color : best)));
   }
   return nearest.get(id);
@@ -99,7 +97,7 @@ function buildStrip(image, { name, w, h, cells }) {
     for (let y = 0; y < h; y++) {
       for (let x = 0; x < w; x++) {
         const color = pixelColor(image, set, (cell.x + x) * SAMPLES, (cell.y + y) * SAMPLES);
-        if (color) data.set([...color.pixels[(x + y) % 2], 255], (y * width + frame * w + x) * 4);
+        if (color) data.set([...color, 255], (y * width + frame * w + x) * 4);
       }
     }
   });
