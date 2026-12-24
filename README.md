@@ -66,7 +66,7 @@ The game preloads sprites and uses a fixed simulation step for consistent moveme
 
 ## Sprites
 
-All sprites are vector drawings in `scripts/art/drawings.js`, in one style: dark outline, soft gradients and light from the top left. `SPRITES` in `js/config.js` lists each sprite's size, number of frames and speed. The game loads `images/<name>.png`, a strip with every frame side by side at four times the canvas size, so the art stays sharp on dense and full-screen displays. Names ending in `_pop` play once after a hit.
+All sprites are drawn in `scripts/art/drawings.js` in the style of the original Windows 3.x game: its 16 flat colors, black outlines and checkerboards for skin, cloth and fur. They are new drawings, not copies of the original's images. `SPRITES` in `js/config.js` lists each sprite's size, number of frames and speed. The game loads `images/<name>.png`, a strip with every frame side by side. The canvas is enlarged by whole numbers on dense and full-screen displays, so the pixels stay crisp and even. Names ending in `_pop` play once after a hit.
 
 After changing a drawing or `SPRITES`, run:
 
@@ -76,7 +76,7 @@ node scripts/build-sprites.js
 
 It needs Chrome or Edge to render the drawings, and also updates `js/silhouettes.js`, the solid pixels of each frame. Arrow collision uses the silhouette of the frame on screen. A test fails if the images, the configuration and the silhouettes disagree.
 
-The sprites of the original game are kept under `images/originals`, and the art of earlier versions under `images/source-art`.
+The first sprites of this project are kept under `images/originals`, and the art of earlier versions under `images/source-art`.
 
 ## Verification
 

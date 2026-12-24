@@ -2,6 +2,7 @@ const assert = require('assert/strict');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
+const { PALETTE } = require('../scripts/art/drawings.js');
 const { readPng } = require('../scripts/png.js');
 const { readConfig, buildSilhouettes } = require('../scripts/build-silhouettes.js');
 // Load the same scripts, in the same order, as the page does.
@@ -45,14 +46,17 @@ test('initial screen and preload failure', async () => {
 });
 test('every sprite strip has the size and number of frames in the config', async () => {
   const g = await game();
-  const { SPRITES, SPRITE_SCALE } = readConfig();
+  const { SPRITES } = readConfig();
   const used = Object.keys(SPRITES);
   for (const [name, { w, h, frames }] of Object.entries(SPRITES)) {
     const { width, height, data } = readPng(path.join(__dirname, '../images', name + '.png'));
-    assert.deepEqual([width, height], [w * frames * SPRITE_SCALE, h * SPRITE_SCALE], name);
+    assert.deepEqual([width, height], [w * frames, h], name);
+    // The original's look: hard edges and only its 16 colors.
+    const palette = new Set(Object.values(PALETTE).map(hex => parseInt(hex.slice(1) + 'ff', 16)));
+    for (let i = 0; i < data.length; i += 4) assert.ok(data[i + 3] === 0 || palette.has(data.readUInt32BE(i)), name + ' leaves the palette');
     for (let frame = 0; frame < frames; frame++) {
       let visible = 0;
-      for (let y = 0; y < height; y++) for (let x = 0; x < w * SPRITE_SCALE; x++) visible += data[(y * width + frame * w * SPRITE_SCALE + x) * 4 + 3] > 0;
+      for (let y = 0; y < height; y++) for (let x = 0; x < w; x++) visible += data[(y * width + frame * w + x) * 4 + 3] > 0;
       assert.ok(visible > 0, name + ' frame ' + frame + ' is empty');
     }
   }
@@ -410,7 +414,7 @@ test('level 3 now advances to the swamp with accumulated supplies', async () => 
   assert.equal(g.run('magicFeathers'),2);
   assert.equal(g.run('remainingTime'),90);
   assert.equal(g.run('targets.length'),12);
-  assert.ok(g.run("targets.every(t=>t.type==='slime' && t.w===32 && t.h===24)"));
+  assert.ok(g.run("targets.every(t=>t.type==='slime' && t.w===32 && t.h===40)"));
 });
 test('slime motion pauses and enemy contact consumes a feather or defeats the player', async () => {
   const g=await game();

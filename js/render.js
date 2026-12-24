@@ -1,18 +1,19 @@
 // Canvas drawing. Reads the game state, never changes it.
 const ctx = cnv.getContext('2d');
+const MAX_CANVAS_SCALE = 4;
 const images = new Map();
 
-// Match the canvas to the screen pixels it covers. Everything else keeps using 800x600 coordinates.
+// Whole scales keep every sprite pixel the same size; the browser then fits the canvas to the page.
+// Everything else keeps using 800x600 coordinates.
 function fitCanvas() {
   const wanted = (cnv.clientWidth || WIDTH) * (window.devicePixelRatio || 1) / WIDTH;
-  const scale = Math.max(1, Math.min(SPRITE_SCALE, wanted));
-  const width = Math.round(WIDTH * scale);
-  if (cnv.width !== width) {
-    cnv.width = width;
-    cnv.height = Math.round(HEIGHT * scale);
+  const scale = Math.max(1, Math.min(MAX_CANVAS_SCALE, Math.ceil(wanted - 0.01)));
+  if (cnv.width !== WIDTH * scale) {
+    cnv.width = WIDTH * scale;
+    cnv.height = HEIGHT * scale;
   }
-  ctx.setTransform(cnv.width / WIDTH, 0, 0, cnv.height / HEIGHT, 0, 0);
-  ctx.imageSmoothingQuality = 'high';
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  ctx.imageSmoothingEnabled = false;
 }
 
 function preloadSprites() {
@@ -29,7 +30,7 @@ function drawSprite(name, { x, y }, frame = 0, alpha = 1) {
   const { w, h } = SPRITES[name];
   ctx.save();
   ctx.globalAlpha = alpha;
-  ctx.drawImage(img, frame * w * SPRITE_SCALE, 0, w * SPRITE_SCALE, h * SPRITE_SCALE, x, y, w, h);
+  ctx.drawImage(img, frame * w, 0, w, h, Math.round(x), Math.round(y), w, h);
   ctx.restore();
 }
 function drawArcher() {
