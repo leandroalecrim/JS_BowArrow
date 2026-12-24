@@ -1,6 +1,6 @@
 // Drawings of every sprite in the style of the original Windows 3.x game: flat colors from the
-// 16-color palette, black outlines and checkerboard mixes. The archer and the arrows are the exception:
-// a modern design with its own shaded colors. build-sprites.js turns them into pixels.
+// 16-color palette, black outlines and checkerboard mixes. The archer, the arrows and the balloons are the
+// exception: a modern design with their own shaded colors. build-sprites.js turns them into pixels.
 // Coordinates are canvas pixels. t runs from 0 to just below 1: loops wrap around, one-shot
 // animations go from start to end.
 const TAU = Math.PI * 2;
@@ -36,6 +36,10 @@ const STEEL = ['#5f6f8a', '#a9b8cc', '#f2f7ff'];
 const IRIS = '#2c6fb0';
 // The arrow and its fire share this palette, so the arrow in the archer's hand is the one that flies.
 const ARCHER_PALETTE = [...new Set([INK, CLOTH, LEATHER, LINEN, PANTS, FACE, HAIR, FEATHER, WOOD, GOLD, STRAP, HIDE, STEEL, IRIS, PALETTE.red, PALETTE.yellow, PALETTE.white].flat())];
+// Deep shadow, shadow, middle tone, light and shine of each balloon.
+const RED_SKIN = ['#7a1236', '#b3203f', '#e8383f', '#ff7a5e', '#fff0e0'];
+const YELLOW_SKIN = ['#a8621a', '#dc9420', '#fcc92e', '#ffe978', '#fffdea'];
+const CORD = '#3f2430';
 const { black, maroon, green, silver, gray, red, lime, yellow, blue, pink, cyan, white } = PALETTE;
 const [SKIN, TUNIC, ORANGE] = Object.keys(MIXES);
 
@@ -197,22 +201,51 @@ function archerDrawArt(t) {
   const pose = poseBetween(STRING, { hand: [54, 43.5], elbow: [27, 45] }, (t - 0.5) / 0.5);
   return archerArt({ pose, string: pose.hand[0] + 3, arrow: pose.hand[0] + 3 });
 }
-function balloonArt(fill, t) {
+// The outline is the one of the original's balloon: arrows hit what is inside it.
+const BALLOON = [[9.5, 0.5], [15.5, 0.5], [19.5, 2], [22.5, 4.8], [24.5, 8.5], [24.5, 13.5], [22.5, 17.5], [18.5, 20.2], [14, 24.5], [11, 24.5], [6.5, 20.5], [2.5, 17.5], [0.5, 13.5], [0.5, 8.5], [2.5, 4.8], [5.5, 2]];
+// Lit from the upper left, with light bouncing back on the lower right. The shine slides as the balloon sways.
+function balloonArt([deep, dark, base, light, shine], t) {
   const sway = i => wave(t, -i / 14) * 0.012 * i * i;
   const rest = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.6, 1, 1, 1, 1, 1.4, 2, 2.6];
-  return line(rest.map((x, i) => [12.5 + x + sway(i), 26 + i * 1.12]), black) + line([[11, 26.5], [14, 26.5]], black) +
-    polygon([[9.5, 0.5], [15.5, 0.5], [19.5, 2], [22.5, 4.8], [24.5, 8.5], [24.5, 13.5], [22.5, 17.5], [18.5, 20.2], [14, 24.5], [11, 24.5], [6.5, 20.5], [2.5, 17.5], [0.5, 13.5], [0.5, 8.5], [2.5, 4.8], [5.5, 2]], fill);
+  const slide = Math.round(0.8 * wave(t, 0.25));
+  return line(rest.map((x, i) => [12.5 + x + sway(i), 26 + i * 1.12]), CORD) +
+    shaded('M ' + points(BALLOON) + ' Z', deep, [
+      ['M 0 0 L 25 0 L 25 9 Q 23.5 16 17 19 Q 14 21 13 25 L 0 25 Z', dark],
+      ['M 0 0 L 23 0 Q 23.5 11 17 15.5 Q 12.5 18.5 7.5 18.5 L 0 14 Z', base],
+      [`M 3 11 Q 2.5 4.5 9 2.5 Q 15 1.5 ${17 + slide} 4.5 Q ${15 + slide} 9.5 10 11.5 Q 6 13.5 4.5 14 Z`, light],
+      ['M 23 11 L 24 11 L 24 13.5 L 21.5 17 L 18.5 19 L 18 18 L 21 16 Z', base],
+    ]) +
+    rect(6 + slide, 5, 3, 1, shine) + rect(5 + slide, 6, 3, 2, shine) + rect(5 + slide, 8, 2, 1, shine) + rect(5 + slide, 11, 1, 1, shine) +
+    rect(11, 23, 3, 1, INK) + rect(11, 24, 1, 2, INK) + rect(12, 24, 1, 1, light) + rect(13, 24, 1, 2, INK) + rect(12, 25, 1, 1, dark) + rect(11, 26, 3, 1, INK);
 }
-function balloonPopArt(fill, t) {
-  const shards = Array.from({ length: 7 }, (_, i) => {
-    const angle = i / 7 * TAU + 0.4;
-    const far = 4 + 6 * (1 - (1 - t) ** 2);
-    const [x, y] = [12.5 + Math.cos(angle) * far, 12.5 + Math.sin(angle) * far + 7 * t * t];
-    const s = 1.2 * (1 - t) + 0.25;
-    return `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(angle * 57 + t * 200)}) scale(${n(s)})">` + path('M -3 -2 Q 1 -4 3 0 Q 0 1 -1 4 Z', fill, black, t < 0.6 ? 0.9 : 0) + '</g>';
+// The skin splits with a flash, its scraps fly off curling, and the string drops.
+const SCRAPS = [
+  { angle: 0.3, size: 1.1, shape: 'M -4 -2 Q 0 -4 4 -1 Q 2 0 3 3 Q -1 1 -3 3 Z' },
+  { angle: 1.25, size: 0.8, shape: 'M -3 -2 L 3 -3 Q 1 1 2 3 L -2 2 Z' },
+  { angle: 2.2, size: 1, shape: 'M -4 0 Q -1 -4 4 -2 L 2 1 L 3 3 Q -1 2 -4 0 Z' },
+  { angle: 3.2, size: 0.8, shape: 'M -3 -3 Q 2 -3 3 1 L 0 0 L -1 3 Z' },
+  { angle: 4.1, size: 1.1, shape: 'M -4 -1 Q 0 -4 4 -2 Q 3 1 4 3 L 0 1 L -3 3 Z' },
+  { angle: 5.2, size: 0.9, shape: 'M -3 -2 L 3 -2 Q 2 1 3 3 Q -1 3 -3 -2 Z' },
+];
+function balloonPopArt([deep, dark, base, light, shine], t) {
+  const reach = 1 - (1 - t) ** 2;
+  const scraps = SCRAPS.map(({ angle, size, shape }, i) => {
+    const far = 5.5 + 3.5 * reach;
+    const [x, y] = [12.5 + Math.cos(angle) * far, 12 + Math.sin(angle) * far + 14 * t * t];
+    const s = size * (1.35 - 0.75 * t);
+    return `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(angle * 57 + t * (i % 2 ? 220 : -180))}) scale(${n(s)} ${n(s * (0.75 + 0.25 * Math.cos(t * 9 + i)))})">` +
+      // Small scraps lose the outline, or nothing else would be left of them.
+      (t < 0.45 ? path(shape, INK, INK, n(1.8 / s)) : '') + shaded(shape, base, [['M -5 0.8 L 5 0.2 L 5 5 L -5 5 Z', i % 2 ? dark : deep], ['M -5 -5 L 5 -5 L 2 -1.6 L -4 -0.8 Z', light]], 0) + '</g>';
   }).join('');
-  const length = Math.max(2, Math.round(11 * (1 - t)));
-  return line(Array.from({ length }, (_, i) => [12.5 + wave(t, -i / 7) * (0.5 + i * 0.12), 27 + 5 * t + i * 1.5]), black) + shards;
+  const rays = t > 0.32 ? '' : Array.from({ length: 10 }, (_, i) => {
+    const [cos, sin] = [Math.cos((i + 0.2) / 10 * TAU), Math.sin((i + 0.2) / 10 * TAU)];
+    const [from, to] = [2 + 30 * t, i % 2 ? 9 : 11.5];
+    return from < to ? line([[12.5 + cos * from, 12 + sin * from], [12.5 + cos * to, 12 + sin * to]], i % 2 ? light : shine, 1.6) : '';
+  }).join('');
+  const core = t < 0.13 ? ellipse(12.5, 12, 5 - 14 * t, 5 - 14 * t, shine) : '';
+  const length = Math.max(2, Math.round(17 * (1 - t * 0.8)));
+  const cord = Array.from({ length }, (_, i) => [12.5 + wave(t, -i / 7) * (0.4 + (0.08 + 0.12 * t) * i), 26 + 6 * t + i * 1.12]);
+  return line(cord, CORD) + scraps + rays + core;
 }
 function bubbleArt(t) {
   const [rx, ry] = [14.4 + 0.6 * wave(t), 15.3 - 0.6 * wave(t)];
@@ -455,10 +488,10 @@ const DRAWINGS = {
   archer_draw: (t, frame, frames) => archerDrawArt(frame / (frames - 1)),
   archer_release: t => archerArt({ string: 80.5 + 4.5 * Math.cos(t * TAU * 2) * (1 - t) ** 1.6, loose: t < 0.4, pose: poseBetween({ hand: [50, 45], elbow: [25, 47] }, CHIN, t) }),
   archer_empty: t => archerArt({ breath: t }),
-  balloon_red: t => balloonArt(red, t),
-  balloon_yellow: t => balloonArt(yellow, t),
-  balloon_red_pop: t => balloonPopArt(red, t),
-  balloon_yellow_pop: t => balloonPopArt(yellow, t),
+  balloon_red: t => balloonArt(RED_SKIN, t),
+  balloon_yellow: t => balloonArt(YELLOW_SKIN, t),
+  balloon_red_pop: t => balloonPopArt(RED_SKIN, t),
+  balloon_yellow_pop: t => balloonPopArt(YELLOW_SKIN, t),
   bubble: bubbleArt,
   bubble_pop: bubblePopArt,
   butterfly: butterflyArt,
@@ -484,6 +517,8 @@ const DRAWINGS = {
 };
 // Colors each sprite may use.
 function paletteOf(name) {
-  return /^(archer|arrow)/.test(name) ? ARCHER_PALETTE : Object.values(PALETTE);
+  if (/^(archer|arrow)/.test(name)) return ARCHER_PALETTE;
+  if (name.startsWith('balloon')) return [...(name.startsWith('balloon_red') ? RED_SKIN : YELLOW_SKIN), INK, CORD];
+  return Object.values(PALETTE);
 }
 module.exports = { DRAWINGS, PALETTE, MIXES, paletteOf };
