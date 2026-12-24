@@ -4,12 +4,12 @@ const LOW_ARROWS = 3;
 const LOW_TIME = 10;
 const TARGET_ICON_SIZE = 30;
 // Level types whose sprite has another name.
-const TARGET_ICONS = { balloon: 'balloon_red', bullseye: 'target' };
+const TARGET_ICONS = { drowned: 'candle', statue: 'statue_awake', crown: 'crown_flame', niche: 'soul', penitent: 'ringer' };
 let hudLevel = null;
 
 function bowStatusText() {
   if (state === 'lost') return defeatReason + (checkpoint ? ' Use Continue to retry.' : ' Use Restart to try again.');
-  if (protectionTime > 0) return 'Magic feather absorbed the hit!';
+  if (protectionTime > 0) return 'Crow feather absorbed the hit!';
   if (feedbackTime > 0 && feedbackAction === 'reload') return 'Bow reloaded!';
   return bow.empty ? 'Bow: click or press Space to reload' : '';
 }

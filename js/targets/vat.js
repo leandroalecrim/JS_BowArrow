@@ -1,0 +1,39 @@
+// Level 9: vats of tallow on iron furnaces. Each opens its hatch when it spits; only then its fire can be put out.
+const VAT = { period: 4.6, open: 1.9 };
+const HATCH = { top: 26, bottom: 46 };
+
+const vatClock = target => (target.motionTime + target.phase) % VAT.period;
+const hatchOpen = target => vatClock(target) < VAT.open;
+function atHatch(arrow, target) {
+  const middle = arrow.y + arrow.h / 2 - target.y;
+  return middle >= HATCH.top && middle < HATCH.bottom;
+}
+TARGET_TYPES.vat = {
+  // Cold furnaces stay and still stop arrows.
+  popDuration: Infinity,
+  small: true,
+  sound: 'snuff',
+  stopsArrow: true,
+  create(index, level) {
+    const [x, ground] = level.vats[index];
+    const { w, h } = SPRITES.vat;
+    const phase = (index * 1.7 + 2.6) % VAT.period;
+    return baseTarget('vat', { x, y: ground - h, w, h, speed: 0, phase, spits: 0 });
+  },
+  move(target) {
+    const spits = Math.floor((target.motionTime + target.phase) / VAT.period);
+    if (spits === target.spits) return;
+    target.spits = spits;
+    throwGlob(target.x + target.w / 2 - 7, target.y - 8, bow.y + bow.h / 2 + (Math.random() - 0.5) * 200, 2.6);
+    playSound('spit');
+  },
+  sprite: target => (target.hit || hatchOpen(target) ? 'vat_open' : 'vat'),
+  blocks: (arrow, target) => tipTouches(arrow, SILHOUETTES.vat[0], target) && (target.hit || !hatchOpen(target) || !atHatch(arrow, target)),
+  collides: (arrow, target) => hatchOpen(target) && atHatch(arrow, target) && tipTouches(arrow, SILHOUETTES.vat[0], target),
+  draw(target) {
+    if (target.hit) return drawSprite('vat_open_pop', target, onceFrame('vat_open_pop', target.popTime, SNUFF_TIME));
+    if (hatchOpen(target)) drawGlow(target.x + 8, target.y + 36);
+    drawTarget(target, SNUFF_TIME);
+  },
+  drawFront: drawSoul,
+};

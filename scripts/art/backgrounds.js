@@ -1,6 +1,12 @@
 // Drawings of the scene behind each level: pixel art in few tones, lit from the upper left like the sprites.
 // build-backgrounds.js turns them into images. Targets, enemies and arrows cross the whole picture, so a
 // scene has no dark outlines, keeps its tones close together and avoids the colors of what flies over it.
+const { readConfig } = require('../build-silhouettes.js');
+
+// Scenes that hold targets take their places from the levels, so both always agree.
+const { LEVELS } = readConfig();
+const levelIn = scene => LEVELS.find(level => level.scene === scene);
+
 const WIDTH = 800;
 const HEIGHT = 600;
 
@@ -108,6 +114,26 @@ function createPicture(seed) {
       const all = join(...shapes);
       picture.shade({ box: all.box, has: (px, py) => base.has(px, py) && all.has(px, py) }, tones, 4);
     },
+    // Night over everything drawn so far: tones move toward one tint and into a narrow range of light.
+    night([r, g, b], amount = 0.72, from = 64, to = 128) {
+      const seen = new Map();
+      const dim = color => {
+        const rgb = [1, 3, 5].map(i => parseInt(color.slice(i, i + 2), 16));
+        const light = 0.3 * rgb[0] + 0.59 * rgb[1] + 0.11 * rgb[2];
+        const goal = from + Math.max(0, Math.min(1, (light - 78) / 100)) * (to - from);
+        const tint = 0.3 * r + 0.59 * g + 0.11 * b;
+        return '#' + rgb.map((value, i) => Math.min(255, Math.round((value / light * (1 - amount) + [r, g, b][i] / tint * amount) * goal)).toString(16).padStart(2, '0')).join('');
+      };
+      pixels.forEach((color, i) => {
+        if (!seen.has(color)) seen.set(color, dim(color));
+        pixels[i] = seen.get(color);
+      });
+    },
+    moon(x, y, r, halo = ['#4d5977', '#566482', '#64738f']) {
+      [2.1, 1.7, 1.33].forEach((grow, i) => picture.fill(disk(x, y, r * grow), halo[i]));
+      picture.shade(disk(x, y, r), ['#8d9bb0', '#a3b0c0', '#aebac6'], 4);
+      for (const [dx, dy, size] of [[-0.3, -0.25, 0.2], [0.32, 0.27, 0.26], [0.2, -0.45, 0.12]]) picture.fill(disk(x + dx * r, y + dy * r, size * r, size * r * 0.8), '#93a1b4');
+    },
     // Blades of grass: short strokes that lean with the wind.
     grass(line, colors, count, height = 7, depth = HEIGHT) {
       for (let i = 0; i < count; i++) {
@@ -211,19 +237,53 @@ function createPicture(seed) {
   return picture;
 }
 
-function meadow(p) {
-  p.sky(['#4c8ea6', '#5698ad', '#62a2b2', '#70adb6'], 400);
-  for (const [x, y, w] of [[90, 92, 150], [470, 66, 190], [650, 178, 120], [270, 206, 110]]) p.cloud(x, y, w, ['#68a5b6', '#7ab1bd', '#89bcc3']);
-  p.below(ridge(p.random, 372, 26, 170), '#5b9a9c', '#66a4a2');
-  p.castle(566, 372, 118, ['#4f8a92', '#5f999c', '#73a9a7'], '#4b7f94');
-  p.below(ridge(p.random, 410, 22, 210), '#4c8d7c', '#5a9a84');
-  for (let x = 12; x < WIDTH; x += p.random(20, 46)) p.roundTree(x, 440 + p.random(-6, 6), p.random(34, 58), ['#3f7c6c', '#488775', '#569480'], '#3d6f66');
-  const near = ridge(p.random, 462, 16, 260);
-  p.below(near, '#4a8a5e', '#5a9a68', 4);
-  p.below(ridge(p.random, 530, 14, 300), '#417f56', '#4d8c5f', 4);
-  p.grass(near, ['#5a9a68', '#3b754f', '#64a36e'], 330);
-  p.liftPosts(['#4b7a80', '#5f8f90', '#7aa6a2'], 'cross');
+// A hillside cemetery under the moon. Its terraces hold the graves of level 1: [left end, height of the ground].
+const TERRACES = [[528, 150], [418, 285], [312, 420], [262, 560]];
+function graveyard(p) {
+  p.sky(['#3f4865', '#454f6d', '#4a5674', '#53607d', '#5d6b87'], 470);
+  for (const [r, color] of [[92, '#4d5977'], [74, '#566482'], [58, '#64738f']]) p.fill(disk(236, 128, r), color);
+  p.shade(disk(236, 128, 44), ['#93a1b4', '#a8b5c3', '#b0bbc6'], 5);
+  for (const [x, y, r] of [[222, 116, 9], [250, 140, 12], [246, 108, 5], [218, 146, 6]]) p.fill(disk(x, y, r, r * 0.8), '#97a5b7');
+  for (const [x, y, w] of [[120, 172, 150], [250, 78, 170], [560, 62, 190]]) p.cloud(x, y, w, ['#4c5876', '#586683', '#66748f']);
+  p.below(ridge(p.random, 372, 30, 160), '#485573', '#52607d');
+  // The chapel, roofless, with one arch still standing
+  const chapel = ['#3f4a67', '#475371', '#56637f'];
+  p.shade(join(rect(330, 268, 34, 130), polygon([326, 270], [347, 206], [368, 270]), polygon([364, 318], [392, 306], [408, 330], [430, 322], [430, 400], [364, 400])), chapel, 3);
+  p.fill(join(rect(342, 292, 10, 22), disk(347, 292, 5, 8)), '#5d6b87');
+  p.fill(join(rect(384, 350, 14, 50), disk(391, 350, 7, 11)), '#5d6b87');
+  p.fill(join(rect(345, 190, 3, 20), rect(340, 195, 13, 3)), chapel[1]);
+  p.below(ridge(p.random, 410, 18, 190), '#434f6a', '#4d5a75');
+  for (const [x, y, size, lean] of [[214, 440, 150, 0.12], [292, 412, 90, -0.1]]) p.bareTree(x, y, size, '#3b4560', lean);
+  // The iron fence
+  const low = ridge(p.random, 470, 10, 240);
+  for (let x = 108; x < 330; x += 15) { p.fill(rect(x, low(x) - 44, 3, 60), '#3a445e'); p.fill(polygon([x - 2, low(x) - 43], [x + 1.5, low(x) - 52], [x + 5, low(x) - 43]), '#3a445e'); }
+  p.fill(line(104, low(104) - 34, 330, low(330) - 34, 3), '#3a445e');
+  p.below(low, '#3f4c5e', '#4b596a', 4);
+  p.grass(low, ['#4b596a', '#38445a', '#536273'], 150);
+  // Terraces, each on a wall of stones
+  TERRACES.forEach(([left, ground], i) => {
+    const bottom = i + 1 < TERRACES.length ? TERRACES[i + 1][1] : HEIGHT;
+    const bank = polygon([left, ground], [WIDTH, ground], [WIDTH, bottom + 4], [left - 70, bottom + 4], [left - 34, ground + 46], [left - 12, ground + 12]);
+    p.fill(bank, '#414d61');
+    for (let y = ground + 16; y < bottom - 8; y += 15) {
+      for (let x = left - 60 + p.random(0, 20); x < WIDTH;) {
+        const wide = p.random(20, 46);
+        const stone = rect(x, y, wide - 3, 12);
+        if (p.random() < 0.55 && bank.has(x, y) && bank.has(x, y + 12)) p.shade(stone, ['#3c475b', '#465368', '#4e5c71'], 2);
+        x += wide;
+      }
+    }
+    p.fill({ box: bank.box, has: (x, y) => bank.has(x, y) && y < ground + 12 }, '#4a5a66');
+    p.fill({ box: bank.box, has: (x, y) => bank.has(x, y) && y < ground + 4 }, '#5b6c76');
+    for (let x = left; x < WIDTH; x += p.random(5, 15)) p.fill(polygon([x, ground + 1], [x + p.random(-3, 5), ground - p.random(3, 8)], [x + 3, ground + 1]), '#54656f');
+    for (let x = left; x < WIDTH; x += p.random(6, 18)) p.fill(rect(x, ground + 12, p.random(3, 9), p.random(2, 7)), '#4a5a66');
+  });
+  p.liftPosts(['#3b4258', '#4f586f', '#68728a'], 'cross');
 }
+// Night tones shared by the scenes: from the lowest ground to the sky by the horizon.
+const NIGHT_SKY = ['#3f4865', '#454f6d', '#4a5674', '#53607d', '#5d6b87'];
+const NIGHT_STONE = ['#3e4860', '#4a556e', '#5d6a83'];
+const NIGHT_EARTH = ['#3c485a', '#455265', '#53626f'];
 function village(p) {
   p.sky(['#4a7fa8', '#558ab0', '#6195b6', '#6fa0ba'], 380);
   for (const [x, y, w] of [[20, 150, 130], [330, 84, 170], [610, 124, 160]]) p.cloud(x, y, w, ['#6699b9', '#78a8c2', '#88b4c9']);
@@ -242,11 +302,29 @@ function village(p) {
   }
   const near = ridge(p.random, 470, 14, 240);
   p.below(near, '#47876b', '#559577', 4);
-  for (let x = 6; x < WIDTH; x += 34) p.shade(polygon([x, 520], [x + 4, 514], [x + 8, 520], [x + 8, 556], [x, 556]), ['#4e7f78', '#5e8f84', '#70a092'], 2);
-  for (const y of [526, 541]) p.shade(rect(0, y, WIDTH, 5), ['#4e7f78', '#5e8f84', '#70a092'], 2);
-  p.below(ridge(p.random, 552, 5, 200), '#3d7a5e', '#498768', 4);
-  p.grass(near, ['#559577', '#3a7159', '#5f9f7f'], 260);
-  p.liftPosts(['#4a7480', '#5e8a90', '#7ba3a2'], 'rungs');
+  p.night([84, 100, 140]);
+  p.moon(200, 96, 34);
+  // The houses whose windows open tonight
+  const { windows } = levelIn('village');
+  for (const [left, right, eaves] of [[306, 466, 104], [516, 676, 62], [692, 800, 134]]) {
+    p.shade(rect(left, eaves, right - left, 600), ['#414b65', '#4c5873', '#5a6782'], 4);
+    p.shade(polygon([left - 14, eaves + 6], [left + 26, eaves - 48], [right - 26, eaves - 48], [right + 14, eaves + 6]), ['#38415a', '#434d67', '#505c77'], 4);
+    for (let y = eaves - 36; y < eaves; y += 12) p.fill(rect(left + 24 - (y - eaves + 48) * 0.7, y, right - left - 48 + (y - eaves + 48) * 1.4, 2), '#3b445e');
+    p.shade(rect(left + 18, eaves - 76, 16, 44), ['#38415a', '#434d67', '#505c77'], 2);
+    // Timber
+    for (const x of [left, right - 8, (left + right) / 2 - 4]) p.fill(rect(x, eaves + 6, 8, 600), '#3c4660');
+  }
+  for (const [x, y] of windows) {
+    p.fill(rect(x - 24, y + 52, 80, 5), '#3c4660');
+    p.shade(rect(x - 5, y - 5, 42, 50), ['#3a435c', '#5f6c86', '#7482a0'], 2);
+    p.fill(rect(x, y, 32, 40), '#3c4259');
+    p.shade(rect(x - 8, y + 40, 48, 6), ['#46516b', '#66738d', '#7f8ca6'], 2);
+    for (const side of [-17, 38]) p.shade(rect(x + side, y - 3, 11, 44), ['#3a435c', '#46526e', '#586581'], 2);
+  }
+  const street = ridge(p.random, 552, 5, 200);
+  p.below(street, '#424e62', '#556276', 4);
+  for (let i = 0; i < 90; i++) p.shade(disk(p.random(0, WIDTH), p.random(566, 600), p.random(7, 14), 4), ['#3c475b', '#4a566a', '#57647a'], 2);
+  p.liftPosts(['#3b4258', '#4f586f', '#68728a'], 'rungs');
 }
 function garden(p) {
   p.sky(['#3f7a5c', '#458162', '#4c8867', '#54906c'], 420, 14);
@@ -255,81 +333,70 @@ function garden(p) {
   for (let x = 10; x < WIDTH; x += p.random(60, 96)) p.fill(line(x, 480, x + p.random(-10, 10), -10, p.random(14, 24), 12), '#3f7860');
   for (let i = 0; i < 34; i++) p.bush(i * 25 + p.random(-8, 8), p.random(2, 40), p.random(70, 110), ['#336a51', '#3a7357', '#457f60']);
   for (let i = 0; i < 24; i++) p.bush(i * 36 + p.random(-10, 10), 468 + p.random(-8, 8), p.random(80, 120), ['#3a7357', '#437d5e', '#4f8a68']);
-  const near = ridge(p.random, 478, 12, 220);
-  p.below(near, '#41805a', '#4f8f65', 4);
-  p.below(ridge(p.random, 545, 10, 260), '#397551', '#45825b', 4);
-  p.grass(near, ['#4f8f65', '#336b4a', '#5a996d'], 320);
-  for (let i = 0; i < 70; i++) {
-    const x = Math.floor(p.random(0, WIDTH));
-    const y = Math.floor(p.random(500, 594));
-    const color = ['#7f8fbe', '#9b86b8', '#8fb0a4'][i % 3];
-    p.fill(rect(x, y, 2, 9), '#336b4a');
-    p.fill(join(rect(x - 2, y - 2, 6, 2), rect(x, y - 4, 2, 6)), color);
-    p.fill(rect(x, y - 2, 2, 2), '#b9c4b4');
+  p.night([78, 104, 128], 0.7);
+  // Terraces of hedge with a paved path on top, where the statues stand
+  for (const ground of [...new Set(levelIn('garden').statues.map(([, y]) => y))].sort((a, b) => a - b)) {
+    p.fill(rect(0, ground - 5, WIDTH, HEIGHT), '#3f4d5d');
+    for (let x = -10; x < WIDTH; x += 30) p.bush(x + p.random(-6, 6), ground + 74 + p.random(-8, 8), p.random(56, 80), ['#3a4757', '#435363', '#4d5f6d'], 52);
+    p.fill(rect(0, ground - 5, WIDTH, 17), '#465265');
+    for (let x = -p.random(0, 30); x < WIDTH; x += 40) p.shade(rect(x, ground - 5, 38, 12), ['#4c586c', '#5c697d', '#6d7a8d'], 2);
+    for (let x = 0; x < WIDTH; x += p.random(8, 22)) p.fill(rect(x, ground + 7, p.random(3, 10), p.random(3, 11)), '#4d5f6d');
   }
-  p.bough(['#33664f', '#3c7359', '#4c8768']);
+  p.bough(['#38455a', '#435167', '#54637a']);
 }
 function swamp(p) {
-  p.sky(['#545470', '#5c5b77', '#66647e', '#716e86'], 430);
-  p.fill(disk(610, 96, 40), '#7b7890');
-  p.fill(disk(610, 96, 32), '#86839a');
-  p.below(ridge(p.random, 372, 20, 90), '#65637c');
-  for (const [x, size, lean] of [[70, 250, 0.1], [235, 180, -0.12], [420, 220, 0.06], [560, 170, 0.14], [735, 270, -0.1]]) p.bareTree(x, 442, size, '#5a5973', lean);
-  p.below(ridge(p.random, 424, 6, 160), '#5a6175', '#666c80');
-  // Still water with mist and reflections.
-  for (let i = 0; i < 46; i++) {
-    const y = Math.round(440 + (i / 46) ** 1.3 * 156);
-    p.fill(rect(Math.round(p.random(-40, 760)), y, Math.round(p.random(40, 150)), 2), ['#666c80', '#525a6d'][i % 2]);
+  // The far bank is high in the picture: the archer crosses the water on a raft, and never leaves it.
+  p.sky(NIGHT_SKY, 84);
+  p.moon(560, 32, 15);
+  p.below(ridge(p.random, 66, 7, 90), '#4b5772');
+  for (const [x, size, lean] of [[40, 96, -0.08], [130, 110, 0.1], [262, 76, -0.12], [402, 98, 0.06], [662, 88, 0.14], [770, 112, -0.1]]) p.bareTree(x, 80, size, '#424c67', lean);
+  // Still water up to the horizon, with mist and reflections
+  p.below(ridge(p.random, 74, 2, 160), '#48566d', '#6a7890');
+  p.fill(polygon([546, 78], [574, 78], [604, 290], [516, 290]), '#4f5e76');
+  for (let i = 0; i < 130; i++) {
+    const depth = p.random();
+    const y = Math.round(84 + depth * 512);
+    p.fill(rect(Math.round(p.random(-60, 780)), y, Math.round(p.random(24, 60 + depth * 110)), 2), ['#53627a', '#414e64', '#5b6a82'][i % 3]);
   }
-  for (const [x, y, w] of [[60, 498, 70], [300, 540, 90], [520, 490, 60], [690, 548, 84]]) {
-    p.shade(disk(x, y, w * 0.5, 7), ['#4a5a66', '#526671', '#5f747d'], 2);
-    p.fill(polygon([x, y], [x + w * 0.6, y - 7], [x + w * 0.6, y - 1]), '#5a6175');
+  for (const [x, y, size, lean] of [[214, 330, 170, -0.1], [262, 500, 150, 0.12], [786, 300, 130, -0.16]]) {
+    p.fill(disk(x, y, size * 0.16, 5), '#414e64');
+    p.bareTree(x, y, size, '#3f4a62', lean);
   }
-  for (let i = 0; i < 64; i++) {
+  for (let i = 0; i < 26; i++) {
+    const y = p.random(110, 590);
+    const w = 16 + y / 18;
+    p.shade(disk(p.random(110, 800), y, w * 0.5, w * 0.14), ['#3f4f5e', '#4a5b69', '#586a77'], 2);
+  }
+  for (let i = 0; i < 74; i++) {
     const x = p.random(0, WIDTH);
-    const y = p.random(575, 615);
-    const top = y - p.random(36, 84);
-    p.fill(line(x, y, x + p.random(-8, 8), top, 3, 1.5), ['#485566', '#526071'][i % 2]);
-    if (i % 3 === 0) p.fill(disk(x, top + 6, 3, 9), '#5f5a72');
+    const y = p.random(590, 620);
+    const top = y - p.random(24, 56);
+    p.fill(line(x, y, x + p.random(-8, 8), top, 3, 1.5), ['#3e4a5e', '#495670'][i % 2]);
+    if (i % 3 === 0) p.fill(disk(x, top + 6, 3, 8), '#545063');
   }
-  p.bough(['#4c4b64', '#5a5973', '#6d6b84']);
 }
-function tournament(colors) {
-  return p => {
-    p.sky(colors.sky, 390);
-    for (const [x, y, w] of [[60, 110, 160], [380, 70, 140], [560, 190, 130]]) p.cloud(x, y, w, colors.cloud);
-    p.below(ridge(p.random, 372, 22, 160), colors.far[0], colors.far[1]);
-    p.castle(96, 380, 170, colors.castle, colors.roof);
-    p.below(ridge(p.random, 402, 10, 200), colors.trees[1], colors.trees[2]);
-    for (let x = 0; x < WIDTH; x += p.random(16, 30)) p.pine(x, 432 + p.random(-3, 5), p.random(40, 74), colors.trees);
-    // Tents of the archers, in the colors of the distance.
-    for (const [x, size] of [[330, 62], [440, 76], [560, 60]]) {
-      p.shade(polygon([x - size * 0.5, 446], [x - size * 0.42, 446 - size * 0.45], [x + size * 0.42, 446 - size * 0.45], [x + size * 0.5, 446]), colors.tent, 3);
-      for (const side of [-0.25, 0.08]) p.fill(polygon([x + side * size, 446], [x + side * size * 0.9, 446 - size * 0.45], [x + (side + 0.15) * size * 0.9, 446 - size * 0.45], [x + (side + 0.17) * size, 446]), colors.tent[0]);
-      p.shade(polygon([x - size * 0.52, 448 - size * 0.45], [x, 446 - size * 0.95], [x + size * 0.52, 448 - size * 0.45]), colors.tent, 3);
-      p.fill(line(x, 446 - size * 0.9, x, 446 - size * 1.25, 2), colors.tent[0]);
-      p.fill(polygon([x + 1, 446 - size * 1.25], [x + 15, 451 - size * 1.25], [x + 1, 456 - size * 1.25]), colors.tent[2]);
-    }
-    const near = () => 444;
-    p.below(near, colors.field[0], colors.field[1], 3);
-    // Mown stripes that meet at the horizon.
-    for (let i = -9; i < 10; i++) p.fill(polygon([400 + i * 48, 447], [424 + i * 48, 447], [450 + i * 150, 600], [375 + i * 150, 600]), colors.field[2]);
-    p.grass(near, colors.blades, 210, 6);
-    p.liftPosts(colors.tower, 'cross');
-  };
+// The lists at dusk: one track per lane, seen from the stands.
+function tournamentDusk(p) {
+  p.sky(['#4c4e76', '#575881', '#646289', '#716a8d'], 100, 4);
+  for (const [x, y, w] of [[130, 40, 130], [380, 30, 170], [640, 46, 130]]) p.cloud(x, y, w, ['#605e86', '#6c6890', '#787297']);
+  p.below(ridge(p.random, 74, 7, 160), '#5c5d80', '#676789');
+  p.castle(180, 80, 76, ['#4b4d70', '#585a7d', '#69698a'], '#474a6c');
+  for (let x = 100; x < WIDTH; x += p.random(12, 22)) p.pine(x, 94 + p.random(-2, 3), p.random(20, 40), ['#434b68', '#4c5672', '#59637e']);
+  for (const [x, size] of [[330, 40], [420, 48], [520, 40], [700, 46]]) {
+    p.shade(rect(x - size * 0.45, 94 - size * 0.45, size * 0.9, size * 0.45), ['#57587a', '#69698a', '#7c7a99'], 2);
+    p.shade(polygon([x - size * 0.55, 95 - size * 0.45], [x, 94 - size], [x + size * 0.55, 95 - size * 0.45]), ['#57587a', '#69698a', '#7c7a99'], 2);
+  }
+  p.below(() => 94, '#4a5a6d', '#59697b', 3);
+  for (const ground of levelIn('tournament_dusk').lanes) {
+    // Trodden earth, and the low barrier behind it
+    p.fill(rect(0, ground - 12, WIDTH, 24), '#535a70');
+    for (let i = 0; i < 60; i++) p.fill(rect(Math.round(p.random(0, WIDTH)), Math.round(p.random(ground - 10, ground + 9)), Math.round(p.random(5, 22)), 2), ['#4b5268', '#5e657b'][i % 2]);
+    p.shade(rect(0, ground - 34, WIDTH, 6), ['#4e506f', '#5f6080', '#737293'], 2);
+    for (let x = 112; x < WIDTH; x += 58) p.shade(rect(x, ground - 38, 6, 28), ['#4e506f', '#5f6080', '#737293'], 2);
+  }
+  p.grass(() => 94, ['#59697b', '#415063'], 160, 5);
+  p.liftPosts(['#474a68', '#5d5e7e', '#757494'], 'cross');
 }
-const tournamentDay = tournament({
-  sky: ['#4a86a0', '#548fa6', '#6099ab', '#6da4b0'], cloud: ['#669eaf', '#77aab7', '#86b5be'],
-  far: ['#5a9396', '#669d9d'], castle: ['#4e848f', '#5f9499', '#73a4a4'], roof: '#4a7990', tower: ['#4e7f88', '#648f94', '#80aaa8'],
-  trees: ['#3c746c', '#457e74', '#548b7e'], tent: ['#5d8f98', '#77a6a8', '#90b8b4'],
-  field: ['#4a8a62', '#5a9a6e', '#458259'], blades: ['#5a9a6e', '#3b744e'],
-});
-const tournamentDusk = tournament({
-  sky: ['#575a86', '#64638d', '#706990', '#7c7296'], cloud: ['#6a658e', '#78719a', '#867ca2'],
-  far: ['#686789', '#747194'], castle: ['#54567c', '#626389', '#767499'], roof: '#4f5279', tower: ['#54567c', '#6b6a8e', '#8682a3'],
-  trees: ['#464f70', '#505a79', '#5e6785'], tent: ['#65668c', '#7a799c', '#918dab'],
-  field: ['#526a78', '#617986', '#4c6371'], blades: ['#617986', '#445a69'],
-});
 function volcano(p) {
   p.sky(['#4b5b6e', '#536375', '#5c6c7c', '#667583'], 430);
   const smoke = ['#566677', '#617081', '#6d7b8a'];
@@ -338,7 +405,7 @@ function volcano(p) {
   const cone = polygon([226, 600], [452, 206], [478, 196], [500, 204], [528, 196], [556, 210], [817, 600]);
   p.shade(cone, ['#4a5768', '#546274', '#637183'], 8);
   p.fill(polygon([540, 210], [556, 210], [817, 600], [634, 600], [566, 330]), '#4a5768');
-  // Lava, cooled enough to stay behind the fireballs.
+  // Lava, cooled enough to stay behind the furnaces.
   p.fill(polygon([458, 208], [500, 205], [546, 211], [528, 222], [517, 268], [530, 330], [518, 330], [502, 268], [497, 226], [484, 250], [474, 300], [464, 300], [474, 240]), '#7d6470');
   p.fill(polygon([470, 211], [500, 208], [530, 213], [515, 222], [508, 262], [502, 222], [482, 226]), '#8d6f76');
   const slope = peaks(p.random, 500, 60, 130);
@@ -351,11 +418,18 @@ function volcano(p) {
     const r = p.random(8, 24);
     p.shade(polygon([x - r, y], [x - r * 0.7, y - r * 0.6], [x - r * 0.1, y - r * 0.9], [x + r * 0.6, y - r * 0.6], [x + r, y]), ['#435060', '#546171', '#657382'], 3);
   }
-  // The mine shaft, cut in the rock.
+  p.night([98, 92, 118], 0.62, 71);
+  // Shelves of rock that hold the furnaces, and the light of the tallow under them
+  for (const [x, ground] of levelIn('volcano').vats) {
+    p.shade(polygon([x - 16, ground], [x + 74, ground], [x + 66, ground + 14], [x + 44, ground + 30], [x + 20, ground + 24], [x - 4, ground + 12]), ['#48455c', '#544f66', '#6e687c'], 4);
+    p.fill(rect(x - 14, ground, 86, 3), '#7d7482');
+    for (const dx of [8, 30, 52]) p.fill(rect(x + dx, ground + 3, 3, p.random(8, 20)), '#857566');
+  }
+  // The shaft, cut in the rock.
   const rock = Array.from({ length: 21 }, (_, i) => [104 + p.random(-7, 9), i * 30]);
-  p.shade(polygon([-9, -9], [104, -9], ...rock, [104, 609], [-9, 609]), ['#435060', '#4d5a6a', '#5e6c7b'], 5);
-  for (let i = 0; i < 26; i++) p.shade(rect(p.random(-10, 84), p.random(0, 590), p.random(12, 30), p.random(5, 12)), ['#435060', '#526070', '#5a6877'], 2);
-  p.liftPosts(['#4a5768', '#667583', '#7f8c98'], 'rails');
+  p.shade(polygon([-9, -9], [104, -9], ...rock, [104, 609], [-9, 609]), ['#46445a', '#504e65', '#625f76'], 5);
+  for (let i = 0; i < 26; i++) p.shade(rect(p.random(-10, 84), p.random(0, 590), p.random(12, 30), p.random(5, 12)), ['#46445a', '#504e65', '#5a576e'], 2);
+  p.liftPosts(['#46445b', '#615e75', '#7a778b'], 'rails');
 }
 function skies(p) {
   p.sky(['#4b7ea3', '#5487aa', '#5f91b0', '#6b9bb5', '#78a5ba'], 520);
@@ -364,6 +438,8 @@ function skies(p) {
   p.below(far, '#6590a8', '#7ba4b7', 5);
   p.below(peaks(p.random, 580, 120, 240), '#5882a0', '#6f9ab1', 5);
   for (let i = 0; i < 13; i++) p.cloud(i * 70 - 60, 606 + p.random(-6, 10), p.random(140, 200), ['#6b99b4', '#7aa5bb', '#8ab1c3']);
+  p.night([80, 98, 142], 0.74);
+  p.moon(664, 96, 42, ['#4d6a92', '#55739b', '#5e7ba3']);
 }
 function windmills(p) {
   p.sky(['#3f7f7c', '#478883', '#51918a', '#5d9b91'], 400);
@@ -393,86 +469,114 @@ function windmills(p) {
   // The wall of a mill, with the hoist that takes its sacks up.
   p.shade(rect(-9, -9, 113, 620), ['#437d79', '#4f8a83', '#5a958b'], 4);
   for (let row = 0; row < 25; row++) for (let i = 0; i < 4; i++) if (p.random() < 0.45) p.shade(rect(i * 28 - row % 2 * 14, row * 24 + 3, 24, 18), ['#437d79', '#548f87', '#5f9a90'], 2);
-  p.liftPosts(['#437d79', '#6aa195', '#82b3a5'], 'rungs');
+  p.night([86, 98, 128], 0.76);
+  p.liftPosts(['#3b4258', '#4f586f', '#68728a'], 'rungs');
 }
 function darkForest(p) {
-  p.sky(['#3e5f6e', '#456876', '#4d717d', '#567b84'], 440, 12);
-  p.fill(disk(250, 120, 54), '#5b8089');
-  p.fill(disk(250, 120, 42), '#6d9197');
-  p.fill(disk(238, 108, 8, 6), '#61868e');
-  p.fill(disk(266, 132, 11, 8), '#61868e');
-  for (let x = -10; x < WIDTH; x += p.random(38, 60)) p.pine(x, 470, p.random(200, 300), ['#456875', '#4a6e7a', '#517681']);
-  p.below(ridge(p.random, 440, 8, 130), '#496d77', '#527781');
-  for (const [x, size, lean] of [[110, 330, 0.05], [330, 380, -0.06], [560, 350, 0.04], [700, 300, -0.05]]) p.bareTree(x, 520, size, '#3f606d', lean);
-  for (let i = 0; i < 20; i++) p.bush(i * 43 + p.random(-10, 10), 516, p.random(70, 110), ['#395965', '#3f616c', '#486b75'], 44);
-  const near = ridge(p.random, 514, 10, 180);
-  p.below(near, '#3e636a', '#4a7076', 4);
-  p.below(ridge(p.random, 562, 8, 200), '#385b62', '#44696f', 4);
-  p.grass(near, ['#4a7076', '#325259', '#527a7e'], 280, 9);
-  p.bough(['#35535f', '#3f606d', '#517681']);
+  p.sky(NIGHT_SKY, 130);
+  p.moon(300, 50, 24);
+  for (let x = -10; x < WIDTH; x += p.random(26, 44)) p.pine(x, 122, p.random(70, 130), ['#424d67', '#4a5670', '#556279']);
+  // One slope after another, down to the archer
+  for (let i = 0; i < 6; i++) {
+    const slope = ridge(p.random, 116 + i * 88, 9, 190);
+    p.below(slope, ['#445266', '#404e62'][i % 2], '#53626f', 4);
+    p.grass(slope, ['#4d5c6e', '#394659', '#586875'], 90, 7, 86);
+    for (let x = p.random(110, 190); x < WIDTH; x += p.random(130, 250)) {
+      const y = slope(Math.min(799, x)) + 6;
+      if (p.random() < 0.6) p.pine(x, y, p.random(70, 112), ['#3b465c', '#434f66', '#4e5b72']);
+      else p.bush(x, y + 2, p.random(40, 70), ['#3b4659', '#445063', '#4f5d70'], 26);
+    }
+  }
+  p.bough(['#38425a', '#434e67', '#56617b']);
 }
 function ashValley(p) {
-  p.sky(['#627c83', '#6a848b', '#738c91', '#7d9597'], 400);
-  for (const [x, y, w] of [[30, 90, 220], [360, 130, 260], [610, 70, 170], [140, 230, 190]]) p.cloud(x, y, w, ['#718b8f', '#7b9496', '#859c9e']);
-  p.below(peaks(p.random, 420, 120, 230), '#6f888c', '#7d9597', 4);
-  p.below(peaks(p.random, 452, 90, 170), '#667f84', '#758d91', 4);
-  // Basalt columns on both sides of the road.
-  for (let x = -6; x < WIDTH; x += 21) {
-    const middle = Math.abs(x - 400) / 400;
-    const top = 470 - middle * 60 + p.random(-12, 12);
-    p.shade(polygon([x, top + 4], [x + 5, top], [x + 17, top], [x + 22, top + 4], [x + 22, 540], [x, 540]), ['#5c757c', '#657e84', '#758d91'], 4);
+  p.sky(NIGHT_SKY, 90, 4);
+  for (const [x, y, w] of [[90, 40, 180], [400, 30, 220], [640, 48, 150]]) p.cloud(x, y, w, ['#525e79', '#5d6984', '#687590']);
+  p.below(peaks(p.random, 78, 56, 170), '#525e78', '#606d86', 3);
+  // Basalt columns at the far side of the valley
+  for (let x = -6; x < WIDTH; x += 17) p.shade(rect(x, 66 + p.random(-9, 9), 17, 60), ['#48536a', '#525e76', '#637086'], 3);
+  p.below(ridge(p.random, 88, 3, 200), '#4f5a6d', '#5f6a7c', 3);
+  for (const ground of levelIn('ash_valley').lanes) {
+    p.fill({ box: [0, ground - 14, WIDTH, ground + 14], has: (x, y) => Math.abs(y - ground) < 11 + 2 * Math.sin(x / 31 + ground) }, '#606a7a');
+    for (let i = 0; i < 46; i++) p.fill(disk(p.random(0, WIDTH), p.random(ground - 8, ground + 8), p.random(2, 5), 1.5), ['#6d7786', '#555f70'][i % 2]);
+    // Stumps of old candles along the way
+    for (let x = p.random(10, 60); x < WIDTH; x += p.random(60, 130)) p.shade(rect(x, ground + 13 + p.random(0, 6), 6, p.random(7, 14)), ['#5c6170', '#70757f', '#80858c'], 2);
   }
-  p.below(ridge(p.random, 490, 6, 200), '#698281', '#79908d', 4);
-  p.below(ridge(p.random, 548, 6, 240), '#617a79', '#708885', 4);
-  for (let i = 0; i < 40; i++) {
-    const x = p.random(0, WIDTH);
-    const y = p.random(505, 598);
+  for (let i = 0; i < 50; i++) {
     const r = p.random(4, 13);
-    p.shade(disk(x, y, r, r * 0.55), ['#587173', '#657d7e', '#798f8d'], 2);
+    const lane = Math.floor(p.random(0, 5));
+    p.shade(disk(p.random(0, WIDTH), 178 + lane * 115 + p.random(-16, 16), r, r * 0.55), ['#434d60', '#4e596c', '#5d687b'], 2);
   }
 }
 function dungeon(p) {
-  const stone = ['#5b5b6b', '#646474', '#6d6d7c'];
-  const joint = '#535363';
+  const joint = '#3f455a';
   p.below(() => 0, joint);
   for (let row = 0; row * 40 < HEIGHT; row++) {
     for (let x = row % 2 ? -44 : 0; x < WIDTH;) {
       const w = Math.round(p.random(62, 100));
-      const tone = p.random() < 0.2 ? 1 : 0;
-      p.shade(rect(x + 1, row * 40 + 1, w - 2, 38), [stone[0], tone ? '#686879' : stone[1], stone[2]], 3);
-      if (p.random() < 0.25) p.fill(line(x + w * 0.4, row * 40 + 8, x + w * 0.55, row * 40 + 22, 2, 1), joint);
+      const y = row * 40;
+      const tone = p.random() < 0.2 ? '#505870' : '#4a5269';
+      p.shade(rect(x + 1, y + 1, w - 2, 38), ['#434a60', tone, '#575f77'], 3);
+      // A name on a stone, worn by time
+      if (p.random() < 0.34) for (const line of [12, 21]) for (let at = x + 10; at < x + w - 14;) { const size = p.random(4, 13); p.fill(rect(Math.round(at), y + line, Math.round(size), 3), joint); at += size + 4; }
+      else if (p.random() < 0.25) p.fill(line(x + w * 0.4, y + 8, x + w * 0.55, y + 22, 2, 1), joint);
       x += w;
     }
   }
-  // Barred windows: the sky outside is as dim as the wall, so nothing hides in them.
-  for (const x of [150, 400, 650]) {
-    const hole = (grow, y = 130) => join(rect(x - 42 - grow, y, 84 + grow * 2, 110 + grow), disk(x, y, 42 + grow));
-    p.shade(hole(14), ['#575767', '#747483', '#838391'], 4);
-    p.fill(hole(0), '#4f6078');
-    if (x === 400) p.fill(disk(x + 18, 112, 9), '#62738a');
-    for (const bar of [-28, -10, 8, 26]) p.shade(rect(x + bar, 88 + (Math.abs(bar + 1) > 20 ? 12 : 1), 6, 152 - (Math.abs(bar + 1) > 20 ? 12 : 1)), ['#454556', '#555566', '#6d6d7c'], 2);
-    p.shade(rect(x - 42, 158, 84, 6), ['#454556', '#555566', '#6d6d7c'], 2);
-    p.shade(rect(x - 64, 252, 128, 12), ['#575767', '#747483', '#838391'], 3);
+  // Ribs of the vault
+  for (const x of [368, 560, 764]) p.shade(rect(x, 0, 14, HEIGHT), ['#434a60', '#545c74', '#666f87'], 3);
+  p.shade(rect(0, 0, WIDTH, 11), ['#434a60', '#5b637b', '#6d768e'], 3);
+  p.shade(rect(0, 589, WIDTH, 11), ['#434a60', '#5b637b', '#6d768e'], 3);
+  p.shade(rect(789, 0, 11, HEIGHT), ['#434a60', '#5b637b', '#6d768e'], 3);
+  p.fill(rect(15, 0, 70, HEIGHT), '#434a5f');
+  p.liftPosts(['#3b4258', '#525b72', '#68728a'], 'rails');
+}
+// The hall of the king: the tournament ground, closed by walls of tallow and stone.
+function throne(p) {
+  p.below(() => 0, '#474a65');
+  for (let row = 0; row * 34 < 520; row++) for (let x = row % 2 ? -30 : 0; x < WIDTH; x += 60) if (p.random() < 0.6) p.shade(rect(x + 1, row * 34 + 1, 58, 32), ['#424560', '#4b4e6a', '#535672'], 2);
+  // Tall windows with the night outside
+  for (const x of [190, 350, 510]) {
+    const hole = grow => join(rect(x - 26 - grow, 110, 52 + 2 * grow, 220 + grow), disk(x, 110, 26 + grow, 48 + grow));
+    p.shade(hole(9), ['#424560', '#5c5f7b', '#6f728d'], 3);
+    p.fill(hole(0), '#566786');
+    p.fill({ box: hole(0).box, has: (px, py) => hole(0).has(px, py) && py > 240 }, '#4e5d7b');
+    p.fill(join(rect(x - 1.5, 62, 3, 268), ...[130, 190, 250].map(y => rect(x - 26, y, 52, 3))), '#424560');
   }
-  // Chains without prisoners, and the floor.
-  for (const x of [40, 276, 524, 760]) {
-    for (let y = 300; y < 392; y += 12) p.fill(cut(disk(x, y, 5, 8), disk(x, y, 2, 5)), '#4d4d5e');
-    p.fill(cut(disk(x, 402, 12), disk(x, 402, 7)), '#4d4d5e');
+  // Banners of the old tournament
+  for (const x of [270, 430]) {
+    p.shade(polygon([x - 20, 60], [x + 20, 60], [x + 20, 250], [x, 274], [x - 20, 250]), ['#4b3f5a', '#594a65', '#695773'], 3);
+    p.fill(join(disk(x, 150, 10, 13), polygon([x - 5, 140], [x, 112], [x + 5, 140])), '#75647f');
   }
-  p.below(() => 540, '#5a5a69', '#73737f', 4);
-  for (let i = -9; i < 10; i++) p.fill(line(400 + i * 74, 544, 400 + i * 120, 602, 2), joint);
-  p.fill(rect(0, 566, WIDTH, 2), joint);
-  p.fill(rect(15, 0, 70, HEIGHT), '#565666');
-  p.liftPosts(['#4d4d5e', '#6d6d7c', '#838391'], 'rails');
+  // The back of the throne, as high as the hall
+  p.shade(polygon([548, 600], [560, 60], [600, 20], [640, 44], [664, -4], [690, 44], [730, 20], [772, 60], [784, 600]), ['#3f4059', '#4d4e69', '#62637e'], 6);
+  p.fill(polygon([586, 600], [592, 90], [664, 50], [740, 90], [746, 600]), '#45465f');
+  // Columns with tallow run down over them
+  for (const x of [124, 306, 474]) {
+    p.shade(rect(x, 0, 26, 520), ['#424560', '#5a5d79', '#70738e'], 4);
+    p.shade(rect(x - 7, 0, 40, 18), ['#424560', '#5a5d79', '#70738e'], 3);
+    p.shade(rect(x - 7, 500, 40, 24), ['#424560', '#5a5d79', '#70738e'], 3);
+    for (let i = 0; i < 5; i++) p.fill(join(rect(x + 1 + i * 5, 18, 4, 14 + p.random(0, 90)), rect(x, 18, 26, 8)), '#7a7680');
+  }
+  p.below(() => 520, '#4b4d67', '#66687f', 4);
+  for (let i = -9; i < 14; i++) p.fill(line(400 + i * 70, 524, 400 + i * 130, 602, 2), '#424560');
+  p.fill(polygon([108, 548], [WIDTH, 548], [WIDTH, 580], [104, 580]), '#5a4a64');
+  p.fill(polygon([108, 548], [WIDTH, 548], [WIDTH, 551], [108, 551]), '#75647f');
+  // Dead candles on the floor
+  for (let i = 0; i < 46; i++) {
+    const x = p.random(110, 560);
+    const y = p.random(526, 598);
+    p.shade(rect(x, y - p.random(8, 24), 7, 24), ['#66646f', '#7e7a82', '#8f8b90'], 2);
+  }
+  p.liftPosts(['#3e4058', '#55576f', '#6e7089'], 'rails');
 }
 
 // Named by the scene of each level in js/config.js. The number seeds the random details.
 const BACKGROUNDS = {
-  meadow: [meadow, 11],
+  graveyard: [graveyard, 11],
   village: [village, 22],
   garden: [garden, 33],
   swamp: [swamp, 44],
-  tournament_day: [tournamentDay, 55],
   volcano: [volcano, 66],
   skies: [skies, 77],
   windmills: [windmills, 88],
@@ -480,6 +584,7 @@ const BACKGROUNDS = {
   tournament_dusk: [tournamentDusk, 55],
   ash_valley: [ashValley, 111],
   dungeon: [dungeon, 122],
+  throne: [throne, 133],
 };
 function drawBackground(name) {
   const [draw, seed] = BACKGROUNDS[name];
@@ -487,4 +592,4 @@ function drawBackground(name) {
   draw(picture);
   return { width: WIDTH, height: HEIGHT, pixels: picture.pixels };
 }
-module.exports = { BACKGROUNDS, drawBackground };
+module.exports = { BACKGROUNDS, TERRACES, drawBackground };

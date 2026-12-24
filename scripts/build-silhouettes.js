@@ -7,35 +7,43 @@ const vm = require('vm');
 const { readPng } = require('./png.js');
 
 const ROOT = path.join(__dirname, '..');
-// rows limits the solid part: a balloon's knot and string do not count as a hit.
 // shape replaces the drawing: an arrow hits with its shaft and feathers, however wide its head looks.
-// filled also counts the transparent inside, such as the air in a bubble.
+// rows limits the solid part: it keeps the wax of a candle out of its flame, which is all an arrow can hit.
 const SHAPES = {
   arrow: { sprite: 'arrow', shape: ['########', '########', '#'.repeat(50), '########', '########'] },
-  balloon: { sprite: 'balloon_red', rows: 25, frames: 1 },
-  bubble: { sprite: 'bubble', filled: true },
-  slime: { sprite: 'slime' },
-  fireball: { sprite: 'fireball' },
-  vulture: { sprite: 'vulture' },
-  whirl: { sprite: 'whirl' },
-  dove: { sprite: 'dove' },
-  tree: { sprite: 'tree', frames: 1 },
-  flame: { sprite: 'flame' },
-  apple: { sprite: 'apple' },
-  pyronian: { sprite: 'pyronian' },
+  candle: { sprite: 'candle', rows: 24 },
+  wax: { sprite: 'candle_pop', frames: 16 },
+  grave: { sprite: 'grave' },
+  candle_cold: { sprite: 'candle_cold', rows: 24 },
+  crown_flame: { sprite: 'crown_flame', rows: 19 },
+  servant: { sprite: 'servant' },
+  villager: { sprite: 'villager' },
+  statue: { sprite: 'statue' },
+  statue_awake: { sprite: 'statue_awake' },
+  prisoner: { sprite: 'prisoner' },
+  wolf: { sprite: 'wolf' },
+  knight: { sprite: 'knight' },
+  shield: { sprite: 'shield' },
+  moth: { sprite: 'moth' },
+  mothling: { sprite: 'mothling' },
+  penitent: { sprite: 'penitent' },
+  ringer: { sprite: 'ringer' },
+  glob: { sprite: 'glob' },
+  king: { sprite: 'king' },
+  bone: { sprite: 'bone' },
+  vat: { sprite: 'vat', frames: 1 },
 };
 
 function readConfig() {
   const code = fs.readFileSync(path.join(ROOT, 'js/config.js'), 'utf8');
-  return vm.runInNewContext(code + '\n({ SPRITES })');
+  return vm.runInNewContext(code + '\n({ SPRITES, LEVELS })');
 }
-function silhouette({ SPRITES }, { sprite, shape, rows, filled, frames }) {
+function silhouette({ SPRITES }, { sprite, shape, rows, frames }) {
   const { w, h, frames: count } = SPRITES[sprite];
   if (shape) return [shape.map(row => row.padEnd(w, '.'))];
   const image = readPng(path.join(ROOT, 'images', sprite + '.png'));
   return Array.from({ length: frames ?? count }, (_, frame) => Array.from({ length: rows ?? h }, (_, y) => {
-    const row = Array.from({ length: w }, (_, x) => (image.data[(y * image.width + frame * w + x) * 4 + 3] ? '#' : '.')).join('');
-    return filled ? row.replace(/#.*#/, solid => '#'.repeat(solid.length)) : row;
+    return Array.from({ length: w }, (_, x) => (image.data[(y * image.width + frame * w + x) * 4 + 3] ? '#' : '.')).join('');
   }));
 }
 function buildSilhouettes() {

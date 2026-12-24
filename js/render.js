@@ -63,26 +63,29 @@ function archerFrame() {
   return { name: 'archer_empty', frame: loopFrame('archer_empty', currLevel.time - remainingTime) };
 }
 function drawArrow(arrow) {
-  if (!arrow.lit) return drawSprite('arrow', arrow);
-  const y = arrow.y - (SPRITES.arrow_fire.h - SPRITES.arrow.h) / 2;
-  drawSprite('arrow_fire', { x: arrow.x, y }, loopFrame('arrow_fire', flame.motionTime));
-}
-function drawForest() {
-  if (flame) drawSprite('flame', flame, loopFrame('flame', flame.motionTime));
-  apples.forEach(apple => drawSprite('apple', apple, loopFrame('apple', apple.motionTime)));
+  const { flight } = arrow;
+  if (!flight || (flight.dx > 0 && !flight.dy)) return drawSprite('arrow', arrow);
+  // Turned by a ricochet: it spins around its tip.
+  ctx.save();
+  ctx.translate(Math.round(flight.tx), Math.round(flight.ty));
+  ctx.rotate(Math.atan2(flight.dy, flight.dx));
+  drawSprite('arrow', { x: -arrow.w, y: -2 });
+  ctx.restore();
 }
 function render() {
   fitCanvas();
   drawBackground();
+  const { drawBack, draw, drawFront } = currLevel ? currentStage() : {};
+  drawBack?.();
   const ride = currentRide();
   ride.draw(ride);
   drawArcher();
   ride.drawFront?.(ride);
+  draw?.();
   targets.forEach(renderTarget);
   // In front of the targets, so the tip is visible where it strikes.
   arrows.forEach(drawArrow);
-  drawForest();
-  clouds.forEach(cloud => drawSprite('cloud', cloud, loopFrame('cloud', cloud.motionTime)));
+  globs.forEach(glob => drawSprite('glob', glob, loopFrame('glob', glob.motionTime)));
   targets.forEach(target => targetTypeOf(target).drawFront?.(target));
-  if (dove && !dove.hit) drawSprite('dove', dove, loopFrame('dove', dove.motionTime));
+  drawFront?.();
 }

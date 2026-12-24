@@ -13,8 +13,8 @@ function overlayContent() {
     case 'countdown': return { title: String(Math.max(1, Math.ceil(resumeCountdown))) };
     case 'transition': return { title: 'Level ' + currLevel.id + ' complete!', text: 'Next: ' + (LEVELS[levelIndex + 1]?.goal ?? '') };
     case 'lost': return { title: 'Game Over', text: defeatReason };
-    case 'won': return { title: 'You win!', text: 'Final score: ' + score };
-    default: return { title: 'Bow and Arrow' };
+    case 'won': return { title: 'The last candle is out', text: 'The king is gone and the dead can rest. Final score: ' + score };
+    default: return { title: 'The Tallow King', text: 'While his candles burn, the king cannot die. Take back the souls.' };
   }
 }
 function updateOverlay() {
@@ -35,7 +35,7 @@ function updateInfo() {
   ui.stageIntro.hidden = state !== 'ready';
   ui.stageBrief.textContent = LEVELS[levelIndex].goal ?? '';
   ui.beginButton.disabled = state !== 'ready';
-  ui.shootButton.setAttribute('data-feedback', feedbackTime > 0 ? feedbackAction : '');
+  ui.shootButton.setAttribute('data-feedback', state === 'playing' && feedbackTime > 0 ? feedbackAction : '');
   ui.startButton.hidden = ['loading', 'error', 'ready', 'countdown'].includes(state);
   ui.startButton.disabled = state === 'loading' || state === 'error';
   ui.continueButton.hidden = !checkpoint || !['idle', 'lost'].includes(state);
