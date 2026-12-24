@@ -149,7 +149,7 @@ function registerTargetHit(t) {
   if (t.friendly) {
     score = Math.max(0, score - YELLOW_PENALTY);
   } else {
-    score += 10;
+    score += targetTypeOf(t).points ?? 10;
     arrowsLeft++;
     levelHits++;
     if (levelHits % BONUS_HITS === 0) {
@@ -198,6 +198,7 @@ function updateArrows(dt) {
       const type = targetTypeOf(t);
       if (targetCollision(a, t)) {
         registerTargetHit(t);
+        type.onArrowHit?.(a, t);
         if (type.stopsArrow) a.spent = true;
       } else {
         type.onArrowMiss?.(a, t);

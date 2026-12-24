@@ -262,6 +262,13 @@ function targetArt(lit) {
   return ellipse(44, 40, 13.5, 39.3, silver, black) + rect(35, 1, 9, 78, silver) + line([[35, 0.7], [44, 0.7]], black) + line([[35, 79.3], [44, 79.3]], black) +
     ring(13, 39.7, lit ? gray : black) + ring(8.5, 26, lit ? white : red) + ring(5.7, 16, lit ? cyan : blue) + ring(3.2, 8, yellow);
 }
+// The original's target at its own size: a side view with a white center. swing turns the face a little.
+function targetSmallArt(swing) {
+  const x = 7 + 1.4 * swing;
+  const turn = 1 + 0.22 * swing;
+  const ring = (rx, ry, fill) => ellipse(x, 20, rx * turn, ry, fill);
+  return ellipse(x + 4.2, 20, 5.6, 19.4, silver, black) + ring(5.4, 19.8, black) + ring(4, 14, red) + ring(2.7, 7, blue) + rect(Math.round(x) - 1, 18, 2, 4, white);
+}
 
 function appleArt(x, y, tilt = 0) {
   return `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(tilt)})">` +
@@ -350,5 +357,6 @@ const DRAWINGS = {
   arrow_fire: arrowFireArt,
   dove: doveArt,
   target: (t, frame) => targetArt(frame === 1),
+  target_small: (t, frame, frames) => targetSmallArt(Math.cos(t * TAU * 3) * (1 - frame / (frames - 1)) ** 1.5),
 };
 module.exports = { DRAWINGS, PALETTE, MIXES };

@@ -520,7 +520,7 @@ test('new checkpoints replace previous progress and final victory removes the sa
   const g=await game();
   g.run('start(); targets=[]; checkGameOver(); nextLevel(); targets=[]; checkGameOver()');
   assert.equal(JSON.parse(g.store.get('bowArrow.checkpoint')).levelIndex,2);
-  g.run('nextLevel(); targets=[]; checkGameOver(); nextLevel(); targets=[]; checkGameOver(); nextLevel(); targets=[]; checkGameOver(); nextLevel(); targets=[]; checkGameOver(); nextLevel(); targets=[]; messageDelivered=true; checkGameOver(); nextLevel(); targets=[]; checkGameOver(); nextLevel(); targets=[]; checkGameOver()');
+  g.run('nextLevel(); targets=[]; checkGameOver(); nextLevel(); targets=[]; checkGameOver(); nextLevel(); targets=[]; checkGameOver(); nextLevel(); targets=[]; checkGameOver(); nextLevel(); targets=[]; messageDelivered=true; checkGameOver(); nextLevel(); targets=[]; checkGameOver(); nextLevel(); targets=[]; checkGameOver(); nextLevel(); targets=[]; checkGameOver()');
   assert.equal(g.run('state'),'won');
   assert.equal(g.run('checkpoint'),null);
   assert.equal(g.store.has('bowArrow.checkpoint'),false);
@@ -675,7 +675,44 @@ test('stage 9 trees stop plain arrows and burn only with a lit one', async () =>
   assert.equal(g.run('arrows.length'),0);
   assert.equal(g.run('score'),10);
   g.run('targets=targets.slice(1); targets.forEach(t=>t.hit=true); update(1/120)');
+  assert.equal(g.run('state'),'transition');
+  assert.equal(g.run('checkpoint.levelIndex'),9);
+});
+test('stage 10 target leaves the screen at both ends and comes back at the same speed', async () => {
+  const g=await game();
+  g.run('startLevel(9)');
+  assert.equal(g.run('currLevel.id'),10);
+  assert.equal(g.run('targets.length'),1);
+  g.run('targets[0].y=HEIGHT-1; updateTargetMotion(targets[0],0.1)');
+  assert.equal(g.run('targets[0].direction'),-1);
+  assert.ok(Math.abs(g.run('targets[0].y')-595.6)<1e-6);
+  g.run('targets[0].y=-39; updateTargetMotion(targets[0],0.1)');
+  assert.equal(g.run('targets[0].direction'),1);
+  assert.ok(Math.abs(g.run('targets[0].y')+35.6)<1e-6);
+});
+test('stage 10 rings score and keep the arrow stuck; only the center clears the level', async () => {
+  const g=await game();
+  g.run('startLevel(9); const shot=offset=>{ const t=targets[0]; t.y=300; t.speed=0; arrows=[{x:660,y:300+20-2.5+offset,w:50,h:5}]; for(let i=0;i<60 && state==="playing";i++) update(1/120); }');
+  g.run('shot(-25)');
+  assert.equal(g.run('score'),0);
+  assert.equal(g.run('arrows[0].passed'),true);
+  let total=0;
+  for (const [offset, points] of [[-18,10],[-10,20],[5,30]]) {
+    g.run('shot('+offset+')');
+    total+=points;
+    assert.equal(g.run('score'),total);
+    assert.equal(g.run('arrows.length'),0);
+    assert.equal(g.run('state'),'playing');
+  }
+  assert.equal(g.run('targets[0].stuck.length'),3);
+  assert.equal(g.run('levelHits'),0);
+  assert.equal(g.run('arrowsLeft'),20);
+  g.run('remainingTime=10; arrowsLeft=0; shot(2)');
   assert.equal(g.run('state'),'won');
+  assert.equal(g.run('targets[0].stuck.length'),4);
+  // The hit returns one arrow, which counts in the final bonus.
+  assert.equal(g.run('score'),total+200+10+Math.ceil(g.run('remainingTime'))*10);
+  assert.equal(g.run('checkpoint'),null);
 });
 test('stage 9 flame lights the arrows that cross it and returns from below', async () => {
   const g=await game();
