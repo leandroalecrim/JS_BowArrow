@@ -1,46 +1,63 @@
-// Level 5: one moving target. Only the gold center scores; the outer rings absorb the arrow.
-// Center and radius of the gold inside the 80px sprite. The tilt shifts it to the left.
-const GOLD = { x: 35, y: 40, radius: 8 };
+// Levels 5 and 10: the original's bullseye test, at its real size. The target slides out of the screen at
+// both ends, arrows stay stuck in it and each ring has its own points. Only the center ends the level.
+// Where the face is inside the sprite.
+const FACE = { x: 7, y: 20 };
+// The original gives 100, 200, 300 and 2000 points, and 100 for a balloon, which is worth 10 here.
+// reach is the distance from the center, in pixels, that still counts as the ring.
+const CENTER = { reach: 3, points: 200 };
+const RINGS = [{ reach: 7, points: 30 }, { reach: 14, points: 20 }, { reach: 20, points: 10 }];
+// From the tail of a stuck arrow to the middle of the face.
+const STUCK_LENGTH = 38;
+const QUIVER_TIME = 0.4;
 
-function arrowTip(box) {
-  return { x: box.x + box.w - 2, y: box.y, w: 2, h: box.h };
+// Distance from the arrow's shaft to the center, or null unless the tip is reaching the face.
+function shaftOffset(arrow, target) {
+  if (arrow.passed || arrow.x + arrow.w < target.x + FACE.x) return null;
+  return arrow.y + arrow.h / 2 - (target.y + FACE.y);
 }
-function targetDiskCollision(box, target) {
-  // The tilted target occupies the middle 40px of its 80px sprite cell.
-  const cx = target.x + target.w / 2;
-  const cy = target.y + target.h / 2;
-  const rx = target.w / 4;
-  const ry = target.h / 2;
-  return circleCollision({ x: (box.x - cx) / rx, y: (box.y - cy) / ry, w: box.w / rx, h: box.h / ry }, 0, 0, 1);
-}
-// The face is seen from the side: a level arrow crosses the front rim and strikes at the gold's column.
-function reachedFace(tip, target) {
-  return tip.x + tip.w >= target.x + GOLD.x && targetDiskCollision(tip, target);
+function stickArrow(arrow, target) {
+  arrow.spent = true;
+  target.stuck.push(arrow.y - target.y);
+  target.quiverTime = 0;
 }
 
 TARGET_TYPES.bullseye = {
   popDuration: 0.45,
   stopsArrow: true,
+  points: CENTER.points,
   create(index, level) {
-    return baseTarget('bullseye', { x: 680, y: 260, w: 80, h: 80, speed: level.speed, direction: -1, missTime: 0 });
+    const { w, h } = SPRITES.target;
+    return baseTarget('bullseye', { x: 724, w, h, speed: level.speed, ...level.start, stuck: [], quiverTime: QUIVER_TIME });
   },
   move(target, dt) {
-    target.missTime = Math.max(0, target.missTime - dt);
-    moveBetweenEdges(target, dt);
+    target.quiverTime = Math.min(QUIVER_TIME, target.quiverTime + dt);
+    moveBetweenEdges(target, dt, -target.h);
   },
   collides(arrow, target) {
-    const tip = arrowTip(arrow);
-    return reachedFace(tip, target) &&
-      circleCollision({ ...tip, x: target.x + GOLD.x }, target.x + GOLD.x, target.y + GOLD.y, GOLD.radius);
+    const offset = shaftOffset(arrow, target);
+    return offset !== null && Math.abs(offset) <= CENTER.reach;
   },
+  onArrowHit: stickArrow,
   onArrowMiss(arrow, target) {
-    const tip = arrowTip(arrow);
-    if (!reachedFace(tip, target)) return;
-    arrow.spent = true;
-    target.missTime = 0.2;
+    const offset = shaftOffset(arrow, target);
+    if (offset === null) return;
+    const ring = RINGS.find(({ reach }) => Math.abs(offset) <= reach);
+    // An arrow that went by cannot hit the target from behind.
+    if (!ring) { arrow.passed = true; return; }
+    score += ring.points;
+    stickArrow(arrow, target);
+    playSound('hit');
   },
   draw(target) {
-    // The second frame is lit up, after any hit.
-    drawSprite('target', target, target.hit || target.missTime > 0 ? 1 : 0, hitFade(target, this.popDuration));
+    const faceX = target.x + FACE.x;
+    ctx.save();
+    // The part of the arrows beyond the face is inside the target.
+    ctx.beginPath();
+    ctx.rect(0, 0, faceX, HEIGHT);
+    ctx.clip();
+    target.stuck.forEach(y => drawSprite('arrow', { x: faceX - STUCK_LENGTH, y: Math.round(target.y) + Math.round(y) }));
+    ctx.restore();
+    // Past the end of the animation, this is its last frame: the target at rest.
+    drawSprite('target', target, onceFrame('target', target.hit ? target.popTime : target.quiverTime, QUIVER_TIME));
   },
 };

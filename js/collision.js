@@ -17,8 +17,3 @@ function silhouettesTouch(rowsA, a, rowsB, b) {
   }
   return false;
 }
-function circleCollision(box, cx, cy, radius) {
-  const nearestX = Math.max(box.x, Math.min(cx, box.x + box.w));
-  const nearestY = Math.max(box.y, Math.min(cy, box.y + box.h));
-  return (nearestX - cx) ** 2 + (nearestY - cy) ** 2 <= radius ** 2;
-}
