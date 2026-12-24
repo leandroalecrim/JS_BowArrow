@@ -4,6 +4,7 @@
 
 ### Changed
 
+- New design for the archer: a hooded Robin Hood with a cloak, leather and shading. Size, bow, arrows, quiver and rules are the same.
 - The HUD is part of the game's picture: a strip in the level's color with icons, warnings for low arrows and time, and a time bar. The text line below the game is gone, so the picture is larger on computers.
 - The pause menu shows the goal of the level.
 - Only the tip of a flying arrow hits, as in the original. Balloons and bubbles that drift into the shaft or the feathers stay whole.

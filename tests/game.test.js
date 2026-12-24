@@ -2,7 +2,7 @@ const assert = require('assert/strict');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
-const { PALETTE } = require('../scripts/art/drawings.js');
+const { paletteOf } = require('../scripts/art/drawings.js');
 const { readPng } = require('../scripts/png.js');
 const { readConfig, buildSilhouettes } = require('../scripts/build-silhouettes.js');
 // Load the same scripts, in the same order, as the page does.
@@ -51,8 +51,8 @@ test('every sprite strip has the size and number of frames in the config', async
   for (const [name, { w, h, frames }] of Object.entries(SPRITES)) {
     const { width, height, data } = readPng(path.join(__dirname, '../images', name + '.png'));
     assert.deepEqual([width, height], [w * frames, h], name);
-    // The original's look: hard edges and only its 16 colors.
-    const palette = new Set(Object.values(PALETTE).map(hex => parseInt(hex.slice(1) + 'ff', 16)));
+    // Hard edges, and only the original's 16 colors or, for the archer, its own.
+    const palette = new Set(paletteOf(name).map(hex => parseInt(hex.slice(1) + 'ff', 16)));
     for (let i = 0; i < data.length; i += 4) assert.ok(data[i + 3] === 0 || palette.has(data.readUInt32BE(i)), name + ' leaves the palette');
     for (let frame = 0; frame < frames; frame++) {
       let visible = 0;

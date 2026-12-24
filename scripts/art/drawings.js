@@ -1,5 +1,6 @@
 // Drawings of every sprite in the style of the original Windows 3.x game: flat colors from the
-// 16-color palette, black outlines and checkerboard mixes. build-sprites.js turns them into pixels.
+// 16-color palette, black outlines and checkerboard mixes. The archer is the exception: a modern
+// design with its own shaded colors. build-sprites.js turns them into pixels.
 // Coordinates are canvas pixels. t runs from 0 to just below 1: loops wrap around, one-shot
 // animations go from start to end.
 const TAU = Math.PI * 2;
@@ -18,6 +19,21 @@ const MIXES = {
 };
 const BARK = '#c04000';
 const EMBER = '#c00000';
+// The archer has its own colors: each material has a shadow, a middle tone and a light.
+const INK = '#1a1626';
+const CLOTH = ['#1f6b4a', '#35a05a', '#86d672'];
+const LEATHER = ['#5f3524', '#935632', '#c98a4b'];
+const LINEN = ['#a99a8c', '#ddd0b4', '#fbf4de'];
+const PANTS = ['#2f3350', '#4a5278', '#7480a6'];
+const FACE = ['#b8694c', '#eda878', '#ffd2a3'];
+const HAIR = ['#6e2f1c', '#b9552a', '#ea8f43'];
+const FEATHER = ['#a81f38', '#e23c43', '#ff8a70'];
+const WOOD = ['#5f3524', '#b06a35', '#eab268'];
+const GOLD = ['#935632', '#e3a53a', '#ffe08a'];
+const STRAP = '#3f2430';
+const IRIS = '#2c6fb0';
+// The arrow keeps its colors in the archer's hand, so it is the same one that flies.
+const ARCHER_PALETTE = [...new Set([INK, CLOTH, LEATHER, LINEN, PANTS, FACE, HAIR, FEATHER, WOOD, GOLD, STRAP, IRIS, PALETTE.black, PALETTE.red, PALETTE.silver, PALETTE.white].flat())];
 const { black, maroon, green, silver, gray, red, lime, yellow, blue, pink, cyan, white } = PALETTE;
 const [SKIN, TUNIC, ORANGE] = Object.keys(MIXES);
 
@@ -68,61 +84,93 @@ const STRING = { hand: [77, 43.5], elbow: [47, 47] };
 function poseBetween(a, b, t) {
   return { hand: mix(a.hand, b.hand, ease(t)), elbow: mix(a.elbow, b.elbow, ease(t)) };
 }
+// A shape with shadows and lights painted only inside its outline.
+let clips = 0;
+function shaded(d, fill, shades, width = 1) {
+  const id = 'clip' + clips++;
+  return `<clipPath id="${id}"><path d="${d}"/></clipPath>` + path(d, fill, 'none') +
+    `<g clip-path="url(#${id})">${shades.map(([shade, color]) => path(shade, color, 'none')).join('')}</g>` + path(d, 'none', INK, width);
+}
+// A sleeve or bracer: a limb lit from above.
+function sleeve(list, [dark, base, light], width) {
+  const shift = (dy, color, size) => line(list.map(([x, y]) => [x, y + dy]), color, size);
+  return line(list, INK, width + 2) + line(list, dark, width) + shift(-width * 0.12, base, width * 0.76) + shift(-width * 0.3, light, width * 0.22);
+}
 // string is the x of the string's middle, 80.5 at rest. arrow is the x of its tail, or null.
+// The bow, string, arrow, quiver opening and hands are where the original's archer has them.
 function archerArt({ pose = CHIN, string = 80.5, arrow = null, breath = 0, loose = false }) {
   const bend = Math.max(0, 80.5 - string) / 26;
   const tip = [80.5 - 2 * bend, 5.5 + 3 * bend];
   const flutter = 1.3 * wave(breath, 0.2);
+  const sway = 1.6 * wave(breath, 0.45);
   const head = Math.round(0.8 * wave(breath));
   const limbOf = side => {
     const at = (x, y) => [x - (y < 20 ? 2 * bend : 0), 46 - side * (46 - y - (y < 20 ? 3 * bend : 0))];
-    return line([at(92.5, 42), at(92.5, 35), at(90, 26), at(84.5, 16)], black, 2.6) + line([at(84.5, 16), at(82, 10), at(82.2, 4.5)], black, 1.8) + line([at(82.2, 4.5), at(84.5, 0), at(89, -1.5)], black, 1.1);
+    const belly = [at(92.5, 42), at(92.5, 35), at(90, 26), at(84.5, 16)];
+    const end = [at(84.5, 16), at(82, 10), at(82.2, 4.5)];
+    return line(belly, INK, 4) + line(end, INK, 3) + line([at(82.2, 4.5), at(84.5, 0), at(89, -1.5)], INK, 2.2) +
+      line(belly, WOOD[1], 2) + line(end, WOOD[1], 1.1) + line(belly.map(([x, y]) => [x + 0.6, y]), WOOD[2], 0.9) +
+      line([at(91.8, 33), at(91, 29.8)], GOLD[1], 2.2);
   };
   const { hand, elbow } = pose;
+  const wrist = mix(elbow, hand, 0.8);
   return '<g transform="translate(0 6)">' + [
+    // Short cloak behind the back
+    shaded(`M 47 38 Q 34 44 31 58 Q 29 68 ${n(20 + sway)} 75 L ${n(27 + sway)} 75.5 L ${n(28 + sway * 0.8)} 81 L ${n(35 + sway * 0.5)} 77.5 L ${n(40 + sway * 0.3)} 81 L 50 72 Z`, CLOTH[1], [
+      [`M 40 50 Q 37 66 ${n(28 + sway)} 82 L 52 84 L 52 44 Z`, CLOTH[0]],
+      [`M 36 46 Q 31 56 30.5 64 Q 28 70 ${n(22 + sway)} 75 L ${n(24.5 + sway)} 75 Q 32 69 33 62 Q 34 53 39 45 Z`, CLOTH[2]],
+    ]),
     // Quiver on the back, with spare arrows
     rect(31, 28, 5, 8, red) + rect(37, 28, 3, 8, red) + rect(41, 32, 3, 5, red) + line([[33.5, 27.5], [33.5, 38]], black) + line([[38.5, 27.5], [38.5, 38]], black),
-    polygon([[32.5, 40.5], [35, 38], [43.5, 37.5], [43.5, 41], [33, 41]], gray, black, 0.8),
-    // Shins and pointed shoes
-    polygon([[39.5, 80], [45.5, 82], [43.5, 90], [37, 93], [35.5, 90]], SKIN),
-    polygon([[52.5, 82], [59, 82], [59, 93.5], [52.5, 93.5]], SKIN),
-    polygon([[33.5, 89], [33.5, 95], [20.5, 97], [15, 99.5], [18.5, 101.5], [34.5, 101.5], [41.5, 99], [43.5, 93], [45, 90], [41, 92], [36.5, 92.5]], lime),
-    polygon([[49.5, 91], [49, 100], [51.5, 102.5], [57.5, 103.4], [70.5, 103.5], [75.5, 101.5], [72, 99], [61, 97], [60, 90.5], [58.5, 93.5], [52.5, 93.5]], lime),
-    // Torn shorts with a patch
-    polygon([[40, 68], [50.5, 70], [49.5, 82], [46.5, 82.5], [44.5, 79.5], [42.5, 81.5], [40.5, 79.5], [36.5, 82], [35.5, 79], [38.5, 74]], lime),
-    polygon([[51, 72], [62, 72], [59.8, 84.5], [56.5, 82.5], [55, 84.5], [53, 82], [51, 83.5]], lime),
-    rect(40, 73, 4, 4, TUNIC),
-    // Tunic, pockets, seam with buttons and quiver strap
-    polygon([[43, 42], [55, 39.5], [60, 41.5], [70.5, 41.5], [70.5, 53.5], [62.5, 53.5], [62.5, 66.5], [59.5, 73.5], [51.5, 73.5], [49.5, 71], [42.5, 70], [36.5, 68.5], [35, 61], [34.8, 49]], TUNIC),
-    polygon([[41, 61.5], [48.3, 61.5], [48.3, 64.5], [46.5, 66.8], [42.8, 66.8], [41, 64.5]], green),
-    polygon([[56.5, 62.5], [62.5, 62.5], [62.5, 66.8], [59, 66.8], [56.5, 64.5]], green),
-    line([[51.5, 45], [51.5, 58], [53.5, 61], [53.5, 73]], black) + [[50, 48.5], [50, 52.5], [50.5, 56.5], [52, 67.5], [52, 71.5]].map(([x, y]) => line([[x, y], [x + 4, y]], black)).join(''),
-    line([[39.5, 48.5], [63, 71.5]], black, 2.2) + polygon([[62, 69], [66.5, 70.5], [66, 73.5], [62.5, 73]], 'none', black, 1.4),
-    // Bow arm
-    polygon([[70.5, 43.5], [91, 43.5], [91, 51], [80, 51], [78, 51.8], [70.5, 51.8]], SKIN),
-    // Neck and head
+    shaded('M 32.5 40.5 L 43.5 38 L 46 61 L 36.5 64 Z', LEATHER[1], [['M 38.5 38 L 44 38 L 47 64 L 41 66 Z', LEATHER[0]], ['M 33 41 L 35 41 L 38.8 66 L 37 66 Z', LEATHER[2]]]),
+    polygon([[31.8, 39.5], [43.6, 36.8], [44.6, 40.2], [32.8, 43]], GOLD[1], INK, 1) + line([[33.4, 40.2], [39, 38.9]], GOLD[2], 0.9),
+    // Trousers
+    shaded('M 40 70 L 52 70 L 50 80 L 46 90 L 37 88 L 39.5 79 Z', PANTS[1], [['M 48 70 L 54 70 L 48 92 L 42.5 90 L 46.5 80 Z', PANTS[0]], ['M 41 72 L 43.5 72 L 41 86 L 38.5 86 Z', PANTS[2]]]),
+    shaded('M 50 70 L 62.5 70 L 61.5 80 L 60 92 L 51.5 92 L 51.5 80 Z', PANTS[1], [['M 50 70 L 53.5 70 L 54 92 L 50 92 Z', PANTS[0]], ['M 58 74 L 60.5 74 L 59.5 88 L 57.8 88 Z', PANTS[2]]]),
+    // Boots with a folded cuff
+    shaded('M 35.5 88 L 46 90 L 43.5 97 L 43 102 Q 34 103.3 22 102.6 Q 19.5 100 24 98.2 L 33 95 Z', LEATHER[1], [['M 40 88 L 48 88 L 44 104 L 20 104 L 20 101.2 L 37 100.5 Z', LEATHER[0]], ['M 36 91 L 38 91.5 L 35.5 96 L 27 98.8 L 26 98 L 33.5 95 Z', LEATHER[2]]]),
+    shaded('M 50.5 90 L 60.8 90 L 61.5 96.5 L 71 99.5 Q 75.5 101.3 73.5 103.4 L 50.5 103.4 Z', LEATHER[1], [['M 50 90 L 53 90 L 53.5 101 L 76 101.8 L 76 105 L 50 105 Z', LEATHER[0]], ['M 57.5 92 L 59.5 92 L 60.3 97.2 L 68 99.6 L 66 100 L 58.5 98.5 Z', LEATHER[2]]]),
+    polygon([[35, 85.5], [47.8, 87.8], [46.6, 91.8], [33.8, 89.5]], LEATHER[2], INK) + polygon([[49.4, 87.6], [62, 87.6], [62, 91.6], [49.4, 91.6]], LEATHER[2], INK),
+    // Tunic skirt, leather jerkin, belt and quiver strap
+    shaded('M 39.5 63 L 62.8 63 L 65 75.5 L 58 78.5 L 53.5 75.5 L 46 79 L 36.5 75.5 Z', CLOTH[1], [['M 50 63 L 54 63 L 54 80 L 45 80 Z', CLOTH[0]], ['M 36 72.5 L 46 76 L 53.5 72.5 L 58 75.5 L 66 72.5 L 66 80 L 36 80 Z', CLOTH[0]], ['M 41 65 L 43.5 65 L 41.5 73 L 39 72.5 Z', CLOTH[2]], ['M 58 65 L 60.5 65 L 61.5 73 L 59.5 73.5 Z', CLOTH[2]]]),
+    shaded('M 41.5 43 Q 48 39 56 39.5 L 67 41 L 67.5 50 Q 64 53 63.2 58 L 63 66 L 39.8 66 Q 39.5 56 38.5 50 Z', LEATHER[1], [['M 36 40 L 44 46 Q 43.5 56 46 67 L 36 67 Z', LEATHER[0]], ['M 40 60.5 L 64 60.5 L 64 67 L 40 67 Z', LEATHER[0]], ['M 57.5 42 L 65 43 Q 63 49 61 53 L 57.5 52 Z', LEATHER[2]]]),
+    line([[54.5, 45], [54.5, 62]], INK),
+    line([[42.5, 44.5], [61.5, 63]], INK, 4) + line([[42.5, 44.5], [61.5, 63]], STRAP, 2.1),
+    polygon([[39, 62.6], [63.8, 62.6], [63.8, 67.4], [39, 67.4]], STRAP, INK) + polygon([[51.5, 61.8], [57.5, 61.8], [57.5, 68.2], [51.5, 68.2]], GOLD[1], INK) + rect(53, 63, 3, 1, GOLD[2]) + rect(53, 65, 3, 1, STRAP),
+    // Bow arm: linen sleeve and leather bracer
+    sleeve([[66, 46.6], [77, 47.2]], LINEN, 7.4) + sleeve([[79, 47], [88.5, 46.4]], LEATHER, 6) + line([[81.5, 44], [81.5, 50]], GOLD[1], 1) + line([[86, 44], [86, 49.4]], GOLD[1], 1),
+    // Shoulder cape of the hood
+    shaded('M 41 43.5 Q 44 37.5 50 36.5 L 61 37 Q 68 38.5 70.5 43 L 70 48.5 L 64 46.5 L 58 50 L 51 46.5 L 45 50 L 39 48 Z', CLOTH[1], [['M 38 45.5 L 45 47 L 51 43.5 L 58 47 L 64 43.5 L 72 46 L 72 52 L 38 52 Z', CLOTH[0]], ['M 62 39.5 Q 66.5 40.5 68.5 43.2 L 64.5 42 Z', CLOTH[2]]]),
     `<g transform="translate(0 ${head})">`,
-    polygon([[47, 30], [47.5, 36], [50, 40], [58, 40], [60, 36]], SKIN),
-    polygon([[46.5, 25], [67.5, 25], [67.5, 30.5], [69.5, 33.5], [69.5, 36], [67.5, 38.2], [58, 39], [52, 38], [46.5, 35]], SKIN),
-    polygon([[40, 21.5], [69.5, 21.5], [69.5, 25], [53, 25], [52, 31], [49.5, 32], [44, 26], [44, 33.5], [41.5, 33], [40, 30]], yellow),
-    polygon([[43.8, 25.5], [50.5, 31.8], [49, 35.5], [46.5, 36], [44.5, 32.5]], SKIN) + line([[46.5, 32], [48, 33.5]], black),
-    // Eyes under slanted brows, nose and mouth, pixel by pixel
-    rect(58, 29, 1, 2, black) + rect(59, 28, 2, 1, black) + rect(59, 29, 1, 2, white) + rect(60, 29, 1, 2, blue) +
-    rect(62, 28, 1, 3, black) + rect(63, 27, 2, 1, black) + rect(65, 26, 2, 1, black) + rect(63, 28, 1, 2, white) + rect(64, 28, 1, 1, white) + rect(65, 27, 1, 2, blue),
-    rect(65, 31, 3, 1, black) + rect(63, 33, 4, 1, black) + rect(63, 34, 1, 1, black) + rect(63, 35, 5, 1, black) + rect(59, 37, 4, 1, black),
-    polygon([[37, 2.5], [38.2, 9], [38.8, 21.5], [72.5, 21.5], [72.5, 20.8], [58, 14.5]], lime) + line([[38.5, 21.7], [72.5, 21.7]], black, 1.4),
-    polygon([[4.5, -0.5 + flutter], [15.5, 0.8 + flutter * 0.8], [24, 3.8 + flutter * 0.5], [36, 8.5], [45, 15.5], [36, 15.2], [24, 13 + flutter * 0.4], [15.5, 9.5 + flutter * 0.7], [9.5, 5 + flutter * 0.9]], red),
-    line([[7, 1.5 + flutter], [22, 7.5 + flutter * 0.5], [42, 14]], black) + line([[44, 15.5], [47.5, 17.5]], black) + line([[16, 6.2 + flutter * 0.7], [24, 10.8 + flutter * 0.4], [32, 12.8]], black, 0.8),
+    // Face, with the shade of the hood on it
+    shaded('M 52 18 L 66.5 18 L 67.3 26.5 Q 69.6 29 69.4 31 L 68.4 32 L 68.8 34 L 67.6 38 Q 64 40.6 58.5 39.4 L 52 35 Z', FACE[1], [['M 50 16 L 69 16 L 69 25 L 57.5 25.5 L 57 33 L 61.5 40.5 L 50 41 Z', FACE[0]], ['M 65 28.5 L 67 28 L 69.4 30.6 L 66 30.8 Z', FACE[2]], ['M 60 31.5 L 63.5 31.5 L 63 33.5 L 60.5 33.5 Z', FACE[2]]]),
+    // Eyes, brows and mouth, pixel by pixel
+    rect(59, 26, 4, 1, HAIR[0]) + rect(65, 26, 2, 1, HAIR[0]) + rect(59, 28, 4, 1, INK) + rect(60, 29, 1, 2, white) + rect(61, 29, 2, 2, IRIS) + rect(65, 28, 2, 1, INK) + rect(65, 29, 1, 2, IRIS),
+    rect(64, 35, 4, 1, INK) + rect(63, 34, 1, 1, FACE[0]),
+    // Feather held by the hood
+    shaded(`M 4.5 ${n(-0.5 + flutter)} Q 15 ${n(-1.5 + flutter * 0.8)} 25 ${n(2.8 + flutter * 0.5)} Q 37 7 46 16 Q 34 16.5 24 ${n(12.6 + flutter * 0.4)} Q 12 ${n(8.5 + flutter * 0.7)} 4.5 ${n(-0.5 + flutter)} Z`, FEATHER[1], [
+      [`M 4.5 ${n(-0.5 + flutter)} Q 22 ${n(5 + flutter * 0.5)} 46 16 L 34 18 L 4 ${n(10 + flutter)} Z`, FEATHER[0]],
+      [`M 9 ${n(0.4 + flutter)} Q 18 ${n(0.6 + flutter * 0.7)} 27 ${n(5 + flutter * 0.5)} L 24 ${n(5.2 + flutter * 0.5)} Q 16 ${n(1.8 + flutter * 0.7)} 9 ${n(0.4 + flutter)} Z`, FEATHER[2]],
+    ]) + line([[17, 9 + flutter * 0.7], [20, 6.4 + flutter * 0.6]], INK, 0.9) + line([[27, 12.6 + flutter * 0.4], [29.5, 9.8 + flutter * 0.4]], INK, 0.9),
+    // Hood, its dark inside and a lock of hair
+    shaded('M 69.5 21.5 Q 66 8.5 54 5 Q 46 4.3 37.5 4.6 Q 42 9 42 17 Q 42.5 24 44.5 29 Q 44.5 35 44 39.5 Q 50 43 58.5 41 Q 52.5 33 55.5 25 Q 60 19.5 69.5 21.5 Z', CLOTH[1], [
+      ['M 36 3 Q 44.5 9 45 17 Q 45.5 24 47.5 29 Q 47.5 36 50 43 L 40 42 Z', CLOTH[0]],
+      ['M 53 26 Q 50 34 55 43 L 50 43 Q 46 33 50 23 Q 56 15.5 68 18 L 71 23 L 60 20.5 Z', CLOTH[0]],
+      ['M 48 6.5 Q 60 8 65.5 16 Q 58 12 50 13.5 Q 49.5 9 48 6.5 Z', CLOTH[2]],
+    ]),
+    polygon([[56, 24.5], [60, 20.8], [67.5, 21.5], [63.5, 22.5], [64, 24.8], [60.5, 23.4], [59.5, 26], [57.5, 25], [56.4, 28.5]], HAIR[1], 'none') + line([[58, 23.5], [62, 21.8]], HAIR[2], 0.9),
+    rect(43, 14, 5, 5, INK) + rect(44, 15, 3, 3, GOLD[1]) + rect(44, 15, 2, 1, GOLD[2]),
     '</g>',
-    // Bow, string, arrow and the hand on the grip
-    limbOf(1) + limbOf(-1) + rect(90, 41, 5, 11, maroon),
+    // Bow, string, arrow and the gloved hand on the grip
+    limbOf(1) + limbOf(-1) + rect(90, 40, 5, 13, INK) + rect(91, 41, 3, 11, STRAP),
     line([tip, [string, 42.5], [tip[0], 92 - tip[1]]], white),
     arrow === null ? '' : arrowArt(arrow, 40),
-    rect(91, 43, 5, 6, white) + rect(91, 42, 5, 1, black) + rect(90, 43, 1, 6, black) + rect(96, 44, 1, 4, black) + rect(91, 49, 4, 1, black) + rect(95, 48, 1, 1, black) + rect(92, 45, 1, 2, black) + rect(93, 44, 1, 2, black) + rect(93, 47, 2, 1, black),
-    // Drawing arm and its fingers
-    limb([elbow, mix(elbow, hand, 0.5)], SKIN, 8) + limb([mix(elbow, hand, 0.3), hand], SKIN, 5.6) + line([elbow, mix(elbow, hand, 0.5)], SKIN, 8),
-    loose ? line([[hand[0] + 1, hand[1] - 3], [hand[0] + 4, hand[1] - 5]], black) + line([[hand[0] + 2, hand[1] + 1], [hand[0] + 5, hand[1] + 2]], black)
-      : [-3, -1, 1].map(dy => rect(Math.round(hand[0]) - 3, Math.round(hand[1]) + dy, 5, 1, black)).join(''),
+    shaded('M 89.5 43 L 95 42.5 L 97 44.5 L 97 48.5 L 95 50 L 89.5 50 Z', LEATHER[1], [['M 89 47.5 L 98 47.5 L 98 51 L 89 51 Z', LEATHER[0]], ['M 91 43.5 L 95 43.5 L 95 44.6 L 91 44.6 Z', LEATHER[2]]]) + line([[93, 46.5], [96.5, 46.5]], INK, 0.9),
+    // Drawing arm: linen sleeve, bracer and fingers
+    sleeve([[44.5, 47], elbow], LINEN, 7) + sleeve([elbow, mix(elbow, hand, 0.55)], LINEN, 7) + sleeve([mix(elbow, hand, 0.42), wrist], LEATHER, 5.8),
+    line([wrist, hand], INK, 6.6) + line([wrist, hand], FACE[1], 4.6) + line([[wrist[0], wrist[1] - 1.4], [hand[0], hand[1] - 1.4]], FACE[2], 1.2),
+    loose ? line([[hand[0] + 1, hand[1] - 3], [hand[0] + 4, hand[1] - 5]], INK) + line([[hand[0] + 2, hand[1] + 1], [hand[0] + 5, hand[1] + 2]], INK)
+      : [-1, 1].map(dy => rect(Math.round(hand[0]) - 1, Math.round(hand[1]) + dy, 4, 1, INK)).join(''),
   ].join('') + '</g>';
 }
 // Reload: reach back to the quiver, bring an arrow to the string and draw it to the chin.
@@ -420,4 +468,8 @@ const DRAWINGS = {
   dove: doveArt,
   target: (t, frame, frames) => targetArt(Math.cos(t * TAU * 3) * (1 - frame / (frames - 1)) ** 1.5),
 };
-module.exports = { DRAWINGS, PALETTE, MIXES };
+// Colors each sprite may use.
+function paletteOf(name) {
+  return name.startsWith('archer_') ? ARCHER_PALETTE : Object.values(PALETTE);
+}
+module.exports = { DRAWINGS, PALETTE, MIXES, paletteOf };

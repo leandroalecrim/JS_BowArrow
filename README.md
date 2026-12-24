@@ -82,13 +82,15 @@ The game preloads sprites and uses a fixed simulation step for consistent moveme
 
 ## Sprites
 
-All sprites are drawn in `scripts/art/drawings.js` in the style of the original Windows 3.x game: its 16 flat colors, black outlines and checkerboards for skin, cloth and fur. Shapes, proportions and poses follow the original's screens, and most sprites have the size they had there; the vultures are somewhat smaller, with colors and shape taken from a [playthrough of the original](https://www.youtube.com/watch?v=dcv-XKmUPjo). They are new drawings, not copies of the original's images. What is modern is the motion: 12 to 24 frames per animation, including the archer taking an arrow from the quiver, nocking and drawing it. `SPRITES` in `js/config.js` lists each sprite's size, number of frames and speed. The game loads `images/<name>.png`, a strip with every frame side by side. The canvas is enlarged by whole numbers on dense and full-screen displays, so the pixels stay crisp and even. Names ending in `_pop` play once after a hit.
+All sprites are drawn in `scripts/art/drawings.js` in the style of the original Windows 3.x game: its 16 flat colors, black outlines and checkerboards for skin, cloth and fur. Shapes, proportions and poses follow the original's screens, and most sprites have the size they had there; the vultures are somewhat smaller, with colors and shape taken from a [playthrough of the original](https://www.youtube.com/watch?v=dcv-XKmUPjo). They are new drawings, not copies of the original's images. The archer is the first sprite with a modern design: a hooded Robin Hood with a short cloak, shaded in its own palette (`ARCHER_PALETTE`). Its size, bow, string, arrow, quiver opening and hand positions are the same as before, and the arrow in its hand is the one that flies. What is modern is the motion: 12 to 24 frames per animation, including the archer taking an arrow from the quiver, nocking and drawing it. `SPRITES` in `js/config.js` lists each sprite's size, number of frames and speed. The game loads `images/<name>.png`, a strip with every frame side by side. The canvas is enlarged by whole numbers on dense and full-screen displays, so the pixels stay crisp and even. Names ending in `_pop` play once after a hit.
 
 After changing a drawing or `SPRITES`, run:
 
 ```sh
 node scripts/build-sprites.js
 ```
+
+Add sprite names to render only those, such as `node scripts/build-sprites.js archer_draw archer_release archer_empty`. Browser versions may differ in a few pixels, so this keeps the other images untouched.
 
 It needs Chrome or Edge to render the drawings, and also updates `js/silhouettes.js`, the solid pixels of each frame. Arrow collision uses the silhouette of the frame on screen. A test fails if the images, the configuration and the silhouettes disagree.
 
@@ -117,7 +119,7 @@ The players are models, not people: use them to compare levels and changes, not 
 The original help file describes carrying unused arrows forward, awarding arrows for targets, and granting protective magic feathers alongside target bonuses. The thresholds and quantities above are explicit adaptation choices. Timers remain part of this adaptation.
 
 Visual verification of stage 3 remains pending: it has not been compared with the [original-game walkthrough](https://www.youtube.com/watch?v=dcv-XKmUPjo) yet. The current vertical-only movement has therefore been retained; it must not be described as visually verified against the original.
-The Robin Hood inspired archer is drawn together with the bow, in three animations: drawing the string on reload, releasing it after a shot, and waiting with an empty bow.
+The archer, a hooded Robin Hood, is drawn together with the bow, in three animations: drawing the string on reload, releasing it after a shot, and waiting with an empty bow.
 
 ## Level 4: SLIMED
 
