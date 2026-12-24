@@ -35,7 +35,7 @@ function updateInfo() {
   ui.stageIntro.hidden = state !== 'ready';
   ui.stageBrief.textContent = LEVELS[levelIndex].goal ?? '';
   ui.beginButton.disabled = state !== 'ready';
-  ui.shootButton.setAttribute('data-feedback', feedbackTime > 0 ? feedbackAction : '');
+  ui.shootButton.setAttribute('data-feedback', state === 'playing' && feedbackTime > 0 ? feedbackAction : '');
   ui.startButton.hidden = ['loading', 'error', 'ready', 'countdown'].includes(state);
   ui.startButton.disabled = state === 'loading' || state === 'error';
   ui.continueButton.hidden = !checkpoint || !['idle', 'lost'].includes(state);
