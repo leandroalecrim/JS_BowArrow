@@ -26,14 +26,18 @@ function readPng(filename) {
       const left = i >= CHANNELS ? data[at - CHANNELS] : 0;
       const up = y > 0 ? data[at - stride] : 0;
       const corner = y > 0 && i >= CHANNELS ? data[at - stride - CHANNELS] : 0;
-      data[at] = raw[y * (stride + 1) + 1 + i] + [0, left, up, (left + up) >> 1, paeth(left, up, corner)][filter];
+      data[at] = raw[y * (stride + 1) + 1 + i] + predict(filter, left, up, corner);
     }
   }
   return { width, height, data };
 }
-function paeth(left, up, corner) {
+function predict(filter, left, up, corner) {
+  if (filter === 0) return 0;
+  if (filter === 1) return left;
+  if (filter === 2) return up;
+  if (filter === 3) return (left + up) >> 1;
   const estimate = left + up - corner;
-  const [a, b, c] = [left, up, corner].map(value => Math.abs(estimate - value));
+  const [a, b, c] = [Math.abs(estimate - left), Math.abs(estimate - up), Math.abs(estimate - corner)];
   if (a <= b && a <= c) return left;
   return b <= c ? up : corner;
 }

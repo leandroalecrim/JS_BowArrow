@@ -1,4 +1,5 @@
 // Full screen, landscape orientation and screen wake lock. All three APIs are optional.
+// The layout always fills the window; immersive only tracks full screen.
 let immersive = false;
 let landscapeLocked = false;
 let screenWakeLock = null;
@@ -41,6 +42,13 @@ function updateFullscreen() {
   ui.fullscreenButton.setAttribute('aria-pressed', String(immersive));
   syncScreenWakeLock();
 }
+// Without native full screen (iPhone) the button would change nothing: hide it and keep the screen awake while playing.
+function adaptToMissingFullscreen() {
+  const root = document.documentElement;
+  if (!root || root.requestFullscreen) return;
+  immersive = true;
+  ui.fullscreenButton.hidden = true;
+}
 async function lockLandscape() {
   const orientation = window.screen?.orientation;
   if (!document.fullscreenElement || !orientation?.lock) return;
@@ -69,6 +77,7 @@ async function toggleFullscreen() {
     await lockLandscape();
   }
   updateFullscreen();
+  focusGame();
 }
 document.addEventListener('fullscreenchange', () => {
   immersive = Boolean(document.fullscreenElement);

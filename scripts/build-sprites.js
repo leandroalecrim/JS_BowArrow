@@ -67,9 +67,14 @@ const COLORS = [
 ];
 const BLACK = COLORS.findIndex(({ key }) => key.every(value => value === 0));
 
+const nearestCache = new Map();
 function nearestColor(r, g, b) {
-  const gap = ({ key }) => (key[0] - r) ** 2 + (key[1] - g) ** 2 + (key[2] - b) ** 2;
-  return COLORS.reduce((best, color, i) => (gap(color) < gap(COLORS[best]) ? i : best), 0);
+  const id = r << 16 | g << 8 | b;
+  if (!nearestCache.has(id)) {
+    const gap = ({ key }) => (key[0] - r) ** 2 + (key[1] - g) ** 2 + (key[2] - b) ** 2;
+    nearestCache.set(id, COLORS.reduce((best, color, i) => (gap(color) < gap(COLORS[best]) ? i : best), 0));
+  }
+  return nearestCache.get(id);
 }
 // The most common color of each block wins, but outlines need less to survive.
 function pixelate(image, size) {

@@ -1,4 +1,4 @@
-// Canvas drawing. Reads the game state, never changes it.
+// Canvas drawing of the scene; the menu shown over it lives in ui.js. Reads the game state, never changes it.
 const ctx = cnv.getContext('2d');
 const MAX_CANVAS_SCALE = 4;
 const images = new Map();
@@ -45,29 +45,6 @@ function archerFrame() {
   if (time < BOW_ANIMATION_TIME) return { name: 'archer_release', frame: onceFrame('archer_release', time, BOW_ANIMATION_TIME) };
   return { name: 'archer_empty', frame: loopFrame('archer_empty', currLevel.time - remainingTime) };
 }
-function overlayMessage() {
-  if (state === 'countdown') return 'Ready: ' + Math.max(1, Math.ceil(resumeCountdown));
-  if (state === 'transition') return 'Level ' + currLevel?.id + ' complete!';
-  return {
-    loading: 'Loading...', error: 'Unable to load sprites', idle: 'Press Start',
-    paused: 'Paused', lost: 'Game Over', won: 'You win!',
-  }[state];
-}
-function drawOverlay() {
-  const message = overlayMessage();
-  if (!message) return;
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
-  ctx.fillRect(0, 0, WIDTH, HEIGHT);
-  ctx.fillStyle = 'white';
-  ctx.font = '50px Arial';
-  ctx.textAlign = 'center';
-  ctx.fillText(message, WIDTH / 2, HEIGHT / 2);
-  if (state !== 'lost') return;
-  ctx.font = '22px Arial';
-  ctx.fillText(defeatReason, WIDTH / 2, HEIGHT / 2 + 45, WIDTH - 48);
-  ctx.font = '18px Arial';
-  ctx.fillText(checkpoint ? 'Continue retries your saved level.' : 'Restart begins a new game.', WIDTH / 2, HEIGHT / 2 + 78, WIDTH - 48);
-}
 function render() {
   fitCanvas();
   ctx.clearRect(0, 0, WIDTH, HEIGHT);
@@ -78,5 +55,4 @@ function render() {
   // In front of the targets, so the tip is visible where it strikes.
   arrows.forEach(a => drawSprite('arrow', a));
   if (dove && !dove.hit) drawSprite('dove', dove, loopFrame('dove', dove.motionTime));
-  drawOverlay();
 }

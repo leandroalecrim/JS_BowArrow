@@ -12,6 +12,7 @@ function loop(timestamp) {
   window.requestAnimationFrame(loop);
 }
 
+adaptToMissingFullscreen();
 updateFullscreen();
 updateHandPreference();
 updateSensitivity();

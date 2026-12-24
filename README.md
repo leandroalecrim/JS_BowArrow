@@ -23,7 +23,7 @@ The game uses plain scripts, loaded in order by `index.html`, so it still opens 
 | `js/targets/` | One definition per target type: creation, movement, collision and drawing |
 | `js/messenger.js` | The white dove mission |
 | `js/audio.js` | Sound effects |
-| `js/ui.js` | HUD, buttons and status text |
+| `js/ui.js` | HUD, menu over the canvas, buttons and status text |
 | `js/render.js` | Canvas drawing and sprite loading |
 | `js/screen.js` | Full screen, orientation and wake lock |
 | `js/game.js` | Rules, level flow, scoring and the simulation step |
@@ -47,10 +47,14 @@ Merge with `--no-ff` so each feature, release and hotfix stays visible in the hi
 ## Controls
 
 - Mouse: position the bow, then click to shoot. Click again to reload. Touch/pen: canvas gestures only move the archer; use the Shoot/Reload button to fire.
-- Keyboard: focus the game canvas; use Up/Down to move and Space to shoot or reload.
+- Keyboard: use Up/Down to move and Space to shoot or reload. Keys work wherever the focus is, except that Space still activates a focused button.
 - P, Escape, or the Pause button pauses/resumes. Losing window focus or hiding the tab automatically pauses gameplay.
 - On touch screens, drag to move; the Shoot/Reload button is also available.
 - After clearing a level, use Next Level to continue. Restart returns to level 1 and resets the score.
+
+## Screen layout
+
+The page is only the game: a thin HUD, the canvas at the largest 4:3 size that fits the window without scrolling, and a status line. The start screen, pause, level results, defeat and "How to play" appear as a menu over the canvas, which disappears during play. Restart is in that menu, so pause first to restart during a level. On devices with a touch screen the Shoot/Reload button sits beside the picture in landscape and below it in portrait.
 
 ## Gameplay improvements
 
@@ -125,10 +129,10 @@ The stage grants 20 arrows on top of carried stock and lasts 90 seconds. Continu
 The bird sprites are images/vulture.png (40x28, facing LEFT toward the archer) and images/dove.png (32x24, facing RIGHT toward its delivery destination). The dove carries the message.
 ## Mobile and full screen
 
-Full Screen uses native browser fullscreen when supported, and otherwise expands the layout within the browser viewport. Exit Full Screen returns to the normal layout. The compact HUD and controls remain visible; the game preserves its 4:3 aspect ratio and input mapping accounts for letterboxing. The layout uses dynamic viewport height and safe-area padding. Touch and pen input on the canvas never fires: movement and shooting are separate, so dragging cannot spend arrows. Mouse clicks and Space retain their existing behavior. The Shoot/Reload button has a larger touch target. Native fullscreen availability depends on the browser; real-device visual verification is still pending.
+The layout always fills the browser window. Full Screen uses native browser fullscreen; the button is hidden where it is not supported, such as on iPhone. The HUD and controls remain visible and the game preserves its 4:3 aspect ratio. The layout uses dynamic viewport height and safe-area padding. Touch and pen input on the canvas never fires: movement and shooting are separate, so dragging cannot spend arrows. Mouse clicks and Space retain their existing behavior. The Shoot/Reload button has a larger touch target. Native fullscreen availability depends on the browser; real-device visual verification is still pending.
 ### Mobile comfort
 
-Touch/pen dragging is relative: the initial touch never repositions the archer, and subsequent finger movement follows the current canvas scale. A separate second finger can press Shoot/Reload immediately while dragging continues; generated click events are suppressed to avoid duplicate actions. Gestures clear on pause, restart, pointer cancellation and resize. Controls: Left/Right chooses the shooting button side and saves that preference. Coarse-pointer devices show the stage objective and Begin Level before the timer starts, including checkpoint retries. Portrait displays a rotation hint; landscape uses compact HUD spacing. Shot/reload buttons briefly change color and status text announces shots, reloads and feather protection. Real Android/iPhone testing remains pending.
+Touch/pen dragging is relative: the initial touch never repositions the archer, and subsequent finger movement follows the current canvas scale. A separate second finger can press Shoot/Reload immediately while dragging continues; generated click events are suppressed to avoid duplicate actions. Gestures clear on pause, restart, pointer cancellation and resize. Controls: Left/Right chooses the shooting button side and saves that preference. Coarse-pointer devices show the stage objective and Begin Level before the timer starts, including checkpoint retries. In portrait, the menu suggests rotating the phone. Shot/reload buttons briefly change color and status text announces shots, reloads and feather protection. Real Android/iPhone testing remains pending.
 
 Drag sensitivity cycles through Normal (1x), Fast (1.5x), and Slow (0.65x) using the Drag button. It affects touch/pen relative movement and preserves mouse/keyboard behavior. The chosen preset is saved in browser storage; invalid preferences fall back to Normal. Changing sensitivity ends the current movement gesture; touch the canvas again to continue dragging.
 
@@ -138,6 +142,6 @@ Native full screen requests landscape orientation through Screen Orientation API
 
 On coarse-pointer devices, Resume displays a three-second countdown before gameplay restarts. Stage time, enemies, animations and ammunition remain frozen during the countdown. Pause, opening Options or leaving the tab cancels it; the next Resume starts again at three. Desktop resume remains immediate.
 
-Fullscreen play requests a screen wake lock to prevent automatic dimming/locking on supported secure browser contexts. Pausing, leaving fullscreen or completing/losing a stage releases it. Resume requests it again. Options shows active/inactive/unavailable status. Unsupported or denied requests do not affect gameplay; system power settings may release the lock. Real-device validation remains pending.
+Fullscreen play (or any play where native fullscreen is not supported) requests a screen wake lock to prevent automatic dimming/locking on supported secure browser contexts. Pausing, leaving fullscreen or completing/losing a stage releases it. Resume requests it again. Options shows active/inactive/unavailable status. Unsupported or denied requests do not affect gameplay; system power settings may release the lock. Real-device validation remains pending.
 
 Defeat messages explain whether the cause was timeout, exhausted arrows, an unprotected enemy hit, friendly fire on the dove, capture, or an escaped vulture. The canvas and status text indicate Continue when a checkpoint exists, otherwise Restart. Starting/retrying a level clears the old reason.
