@@ -1,8 +1,10 @@
 // Mutable state shared by the other scripts. Only game rules and input should change it.
-// state: loading, error, idle, ready, playing, paused, countdown, transition, lost or won.
+// state: loading, error, idle, ready, playing, paused, countdown, transition, cutscene, lost or won.
 let state = 'loading';
 let resumeCountdown = 0;
 let defeatReason = '';
+// The scene on screen (js/cutscenes.js): its name, shot, seconds of that shot and what comes after it.
+let cutscene = null;
 
 // Current level
 let levelIndex = 0;

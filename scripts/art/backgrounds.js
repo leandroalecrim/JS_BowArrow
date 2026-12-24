@@ -72,13 +72,13 @@ function line(x1, y1, x2, y2, width, end = width) {
   return polygon([x1 + nx * width, y1 + ny * width], [x2 + nx * end, y2 + ny * end], [x2 - nx * end, y2 - ny * end], [x1 - nx * width, y1 - ny * width]);
 }
 
-function createPicture(seed) {
-  const pixels = new Array(WIDTH * HEIGHT).fill('#000000');
+function createPicture(seed, wide = WIDTH, tall = HEIGHT) {
+  const pixels = new Array(wide * tall).fill('#000000');
   const random = randomizer(seed);
-  const set = (x, y, color) => { if (x >= 0 && x < WIDTH && y >= 0 && y < HEIGHT) pixels[y * WIDTH + x] = color; };
+  const set = (x, y, color) => { if (x >= 0 && x < wide && y >= 0 && y < tall) pixels[y * wide + x] = color; };
   function each({ box, has }, draw) {
-    for (let y = Math.max(0, Math.floor(box[1])); y < Math.min(HEIGHT, Math.ceil(box[3]) + 1); y++) {
-      for (let x = Math.max(0, Math.floor(box[0])); x < Math.min(WIDTH, Math.ceil(box[2]) + 1); x++) if (has(x + 0.5, y + 0.5)) draw(x, y);
+    for (let y = Math.max(0, Math.floor(box[1])); y < Math.min(tall, Math.ceil(box[3]) + 1); y++) {
+      for (let x = Math.max(0, Math.floor(box[0])); x < Math.min(wide, Math.ceil(box[2]) + 1); x++) if (has(x + 0.5, y + 0.5)) draw(x, y);
     }
   }
   const picture = {
@@ -94,9 +94,9 @@ function createPicture(seed) {
     },
     // Everything under a line, with an optional lighter rim along it.
     below(line, color, rim, size = 3) {
-      for (let x = 0; x < WIDTH; x++) {
+      for (let x = 0; x < wide; x++) {
         const top = Math.round(line(x));
-        for (let y = Math.max(0, top); y < HEIGHT; y++) set(x, y, rim && y < top + size ? rim : color);
+        for (let y = Math.max(0, top); y < tall; y++) set(x, y, rim && y < top + size ? rim : color);
       }
     },
     // The sky, from top to bottom: each tone ends in a soft wavy line.
@@ -110,7 +110,7 @@ function createPicture(seed) {
         const r = width / puffs * (0.45 + 0.5 * side) * random(0.85, 1.15);
         return disk(x + (i + 0.5) / puffs * width, y - r * 0.45, r, r * 0.85);
       });
-      const base = { box: [-WIDTH, -HEIGHT, 2 * WIDTH, y], has: (px, py) => py < y };
+      const base = { box: [-wide, -tall, 2 * wide, y], has: (px, py) => py < y };
       const all = join(...shapes);
       picture.shade({ box: all.box, has: (px, py) => base.has(px, py) && all.has(px, py) }, tones, 4);
     },
@@ -135,10 +135,10 @@ function createPicture(seed) {
       for (const [dx, dy, size] of [[-0.3, -0.25, 0.2], [0.32, 0.27, 0.26], [0.2, -0.45, 0.12]]) picture.fill(disk(x + dx * r, y + dy * r, size * r, size * r * 0.8), '#93a1b4');
     },
     // Blades of grass: short strokes that lean with the wind.
-    grass(line, colors, count, height = 7, depth = HEIGHT) {
+    grass(line, colors, count, height = 7, depth = tall) {
       for (let i = 0; i < count; i++) {
-        const x = Math.floor(random(0, WIDTH));
-        const y = Math.floor(random(line(x) + 6, Math.min(HEIGHT, line(x) + depth)));
+        const x = Math.floor(random(0, wide));
+        const y = Math.floor(random(line(x) + 6, Math.min(tall, line(x) + depth)));
         const color = colors[Math.floor(random(0, colors.length))];
         for (const lean of [-1, 0, 1]) {
           const size = Math.round(height * (lean ? 0.6 : 1) * random(0.7, 1.2));
@@ -203,15 +203,15 @@ function createPicture(seed) {
     // The guide posts of the archer's lift, on the left edge. js/rides.js draws the parts that move.
     liftPosts(tones, brace) {
       if (brace === 'cross') {
-        for (let y = 14; y < HEIGHT; y += 118) {
+        for (let y = 14; y < tall; y += 118) {
           picture.fill(join(line(10, y, 90, y + 110, 5), line(90, y, 10, y + 110, 5)), tones[0]);
           picture.shade(rect(10, y + 110, 80, 7), tones, 2);
         }
       }
-      if (brace === 'rungs') for (let y = 30; y < HEIGHT; y += 44) picture.shade(rect(10, y, 80, 5), tones, 2);
+      if (brace === 'rungs') for (let y = 30; y < tall; y += 44) picture.shade(rect(10, y, 80, 5), tones, 2);
       for (const x of [6, 85]) {
-        picture.shade(rect(x, 0, 9, HEIGHT), tones, 2);
-        if (brace === 'rails') for (let y = 26; y < HEIGHT; y += 62) picture.shade(rect(x - 3, y, 15, 7), tones, 2);
+        picture.shade(rect(x, 0, 9, tall), tones, 2);
+        if (brace === 'rails') for (let y = 26; y < tall; y += 62) picture.shade(rect(x - 3, y, 15, 7), tones, 2);
       }
       picture.shade(rect(0, 0, 104, 9), tones, 2);
     },
@@ -592,4 +592,4 @@ function drawBackground(name) {
   draw(picture);
   return { width: WIDTH, height: HEIGHT, pixels: picture.pixels };
 }
-module.exports = { BACKGROUNDS, TERRACES, drawBackground };
+module.exports = { BACKGROUNDS, TERRACES, drawBackground, createPicture, ridge, disk, rect, polygon, join, line };

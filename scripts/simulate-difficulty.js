@@ -159,7 +159,7 @@ function simulatedPlayer(p, seed) {
       update(STEP);
       clock += STEP;
     }
-    return { won: state === 'transition' || state === 'won', reason: defeatReason, time: clock, timeLeft: remainingTime, shots: spent, hits: levelHits, arrows: arrowsLeft, feathers: magicFeathers };
+    return { won: state === 'transition' || state === 'cutscene', reason: defeatReason, time: clock, timeLeft: remainingTime, shots: spent, hits: levelHits, arrows: arrowsLeft, feathers: magicFeathers };
   }
   return { play };
 }

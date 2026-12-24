@@ -195,6 +195,28 @@ const SPRITES = {
   raft: { w: 124, h: 40, frames: 16, fps: 7 },
   perch_rope: { w: 70, h: 66, frames: 16, fps: 7 },
   crows: { w: 122, h: 64, frames: 16, fps: 14 },
+  // Cutscenes.
+  edran_back: { w: 74, h: 112, frames: 16, fps: 8 },
+  crow: { w: 30, h: 28, frames: 12, fps: 12 },
+  // Oswin has a drawing of his own in each scene. Those without fps play once, along the shot.
+  oswin_dying: { w: 120, h: 172, frames: 32 },
+  oswin_turning: { w: 176, h: 194, frames: 22 },
+  oswin_listening: { w: 162, h: 180, frames: 24 },
+  oswin_hand: { w: 180, h: 184, frames: 20 },
+  oswin_bent: { w: 178, h: 162, frames: 16, fps: 9 },
+  oswin_dread: { w: 194, h: 194, frames: 20 },
+  oswin_fall: { w: 178, h: 162, frames: 23 },
+  chandler: { w: 80, h: 106, frames: 16, fps: 7 },
+  chandler_dips: { w: 80, h: 106, frames: 16, fps: 7 },
+  taker: { w: 74, h: 106, frames: 16, fps: 8 },
+  edran_shoulder: { w: 130, h: 160, frames: 12, fps: 6 },
+  edran_pole: { w: 114, h: 126, frames: 24, fps: 8 },
+  edran_reach: { w: 102, h: 112, frames: 16, fps: 8 },
+  edran_kneel: { w: 92, h: 94, frames: 16, fps: 8 },
+  brother: { w: 48, h: 86, frames: 16, fps: 10 },
+  shade: { w: 68, h: 28, frames: 16, fps: 12 },
+  flame: { w: 14, h: 24, frames: 16, fps: 12 },
+  flame_tall: { w: 32, h: 56, frames: 16, fps: 12 },
 };
 
 // Seconds to take an arrow and draw it, and for the string to settle after a shot.

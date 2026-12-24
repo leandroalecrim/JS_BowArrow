@@ -5,6 +5,7 @@ const vm = require('vm');
 const { paletteOf } = require('../scripts/art/drawings.js');
 const { readPng } = require('../scripts/png.js');
 const { BACKGROUNDS, TERRACES, drawBackground } = require('../scripts/art/backgrounds.js');
+const { CUTSCENE_PICTURES, drawCutscenePicture } = require('../scripts/art/cutscenes.js');
 const { encodeIndexedPng } = require('../scripts/png.js');
 const { readConfig, buildSilhouettes } = require('../scripts/build-silhouettes.js');
 // Load the same scripts, in the same order, as the page does.
@@ -34,6 +35,8 @@ async function game({ blockedStorage = false, failImage = false, failScenes = fa
   await new Promise(resolve => setImmediate(resolve));
   return { run, elements, store };
 }
+// Skips the scene on screen, if there is one.
+const SKIP = 'if (state === "cutscene") endCutscene();';
 const tests = [];
 function test(name, fn) { tests.push({ name, fn }); }
 
@@ -231,7 +234,7 @@ test('deadline loses even with arrows in flight', async () => {
 test('last hit wins before pop finishes and final bonus persists', async () => {
   const g = await game();
   g.run('startLevel(LEVELS.length - 1); score=100; remainingTime=10; arrowsLeft=2; targets.forEach(t=>t.hit=true); checkGameOver()');
-  assert.equal(g.run('state'), 'won');
+  assert.equal(g.run(SKIP+' state'), 'won');
   assert.equal(g.run('score'), 220);
   assert.equal(g.elements.score.textContent, '220');
   assert.equal(g.elements.highScore.textContent, 'High Score: 220');
@@ -474,7 +477,7 @@ test('level 12 king lights his candles again without paying twice, and only a da
   g.run('registerTargetHit(targets[2])');
   assert.equal(g.run('score'), 30);
   g.run('targets.forEach(t=>{if(!t.hit) registerTargetHit(t)}); checkGameOver()');
-  assert.equal(g.run('state'), 'won');
+  assert.equal(g.run(SKIP+' state'), 'won');
 });
 test('level 12 every candle of the crown can be shot from the lift, and the king stops arrows', async () => {
   const g = await level(12);
@@ -664,7 +667,9 @@ test('new checkpoints replace previous progress and final victory removes the sa
   const g=await game();
   g.run('start(); targets=[]; checkGameOver(); nextLevel(); targets=[]; checkGameOver()');
   assert.equal(JSON.parse(g.store.get('bowArrow.checkpoint')).levelIndex,2);
-  g.run('nextLevel(); targets=[]; checkGameOver(); nextLevel(); targets=[]; checkGameOver(); nextLevel(); targets=[]; checkGameOver(); nextLevel(); targets=[]; checkGameOver(); nextLevel(); targets=[]; checkGameOver(); nextLevel(); targets=[]; checkGameOver(); nextLevel(); targets=[]; checkGameOver(); nextLevel(); targets=[]; checkGameOver(); nextLevel(); targets=[]; checkGameOver(); nextLevel(); targets=[]; checkGameOver()');
+  for (let level=2; level<12; level++) g.run('nextLevel(); '+SKIP+' targets=[]; checkGameOver()');
+  assert.equal(g.run('cutscene.name'),'ending');
+  g.run('endCutscene()');
   assert.equal(g.run('state'),'won');
   assert.equal(g.run('checkpoint'),null);
   assert.equal(g.store.has('bowArrow.checkpoint'),false);
@@ -919,6 +924,104 @@ test('defeat reports timer, ammunition and unprotected enemy contact', async () 
     assert.ok(g.elements.bowStatus.textContent.includes('Restart'));
     g.run('start()');
     assert.equal(g.run('defeatReason'),'');
+  }
+});
+test('the opening plays from the title, one picture at a time, and ends in level 1', async () => {
+  const g = await game();
+  const shots = g.run('CUTSCENES.opening.length');
+  g.elements.startButton.handlers.click();
+  assert.equal(g.run('state'), 'cutscene');
+  assert.equal(g.elements.cutscene.hidden, false);
+  assert.equal(g.elements.overlay.hidden, true);
+  assert.equal(g.elements.cutsceneText.textContent, g.run('CUTSCENES.opening[0].text'));
+  // A double click shows the second picture, not the third.
+  g.run('update(1)');
+  g.elements.cutscene.handlers.click();
+  g.elements.cutscene.handlers.click();
+  assert.equal(g.run('cutscene.shot'), 1);
+  assert.equal(g.elements.cutsceneText.textContent, g.run('CUTSCENES.opening[1].text'));
+  // Left alone, it goes on by itself.
+  g.run('for (let i = 0; i < 120 * 60 && state === "cutscene"; i++) update(1 / 120)');
+  assert.ok(shots > 1);
+  assert.equal(g.run('state'), 'playing');
+  assert.equal(g.run('levelIndex'), 0);
+  assert.equal(g.run('remainingTime'), 60);
+  assert.equal(g.elements.cutscene.hidden, true);
+  // Restart does not tell the story again.
+  g.run('pauseOrResume()');
+  g.elements.startButton.handlers.click();
+  assert.equal(g.run('state'), 'playing');
+});
+test('a scene can be skipped with the button or Escape, and Space shows the next picture', async () => {
+  const g = await game();
+  const press = code => g.run('document').handlers.keydown({ code, target: {}, preventDefault() {} });
+  g.elements.startButton.handlers.click();
+  g.run('update(1)');
+  press('Space');
+  assert.equal(g.run('cutscene.shot'), 1);
+  press('Escape');
+  assert.equal(g.run('state'), 'playing');
+  assert.equal(g.run('arrowsLeft'), 20);
+  const other = await game();
+  other.elements.startButton.handlers.click();
+  other.elements.skipButton.handlers.click({ stopPropagation() {} });
+  assert.equal(other.run('state'), 'playing');
+  assert.equal(other.run('levelIndex'), 0);
+});
+test('a scene waits while the options are open, and a click closes them first', async () => {
+  const g = await game();
+  g.elements.startButton.handlers.click();
+  g.run('update(1)');
+  g.elements.settingsMenu.open = true;
+  g.elements.settingsMenu.handlers.toggle();
+  g.run('update(30)');
+  assert.deepEqual(JSON.parse(g.run('JSON.stringify([state, cutscene.shot, cutscene.time])')), ['cutscene', 0, 1]);
+  g.elements.cutscene.handlers.click();
+  assert.equal(g.elements.settingsMenu.open, false);
+  assert.equal(g.run('cutscene.shot'), 0);
+});
+test('the scene before level 4 plays on arrival and on Continue, not after a defeat', async () => {
+  const g = await game();
+  g.run('startLevel(2); score=50; targets=[]; checkGameOver()');
+  const saved = g.store.get('bowArrow.checkpoint');
+  g.elements.nextLevelButton.handlers.click();
+  assert.equal(g.run('cutscene.name'), 'before4');
+  g.run('endCutscene()');
+  assert.equal(g.run('currLevel.id'), 4);
+  g.run("loseGame('Time ran out.')");
+  g.elements.continueButton.handlers.click();
+  assert.equal(g.run('state'), 'playing');
+  const reloaded = await game({ savedCheckpoint: saved });
+  reloaded.elements.continueButton.handlers.click();
+  assert.equal(reloaded.run('cutscene.name'), 'before4');
+  reloaded.run('window.matchMedia=()=>({matches:true}); endCutscene()');
+  assert.equal(reloaded.run('state'), 'ready');
+  assert.equal(reloaded.run('arrowsLeft'), g.run('arrowsLeft'));
+});
+test('every scene draws valid frames, has its picture and sounds, and time to read it', async () => {
+  const g = await game();
+  g.run('var drawn=[]; drawSprite=(name,box,frame=0,alpha=1)=>drawn.push([name,frame,alpha,box.x,box.y])');
+  const { SPRITES, LEVELS } = readConfig();
+  const scenes = JSON.parse(g.run('JSON.stringify(CUTSCENES)'));
+  for (const name of Object.keys(scenes)) assert.ok(['opening', 'ending', ...LEVELS.map(level => 'before' + level.id)].includes(name), name);
+  const pictures = new Set(Object.values(scenes).flat().map(shot => shot.picture));
+  assert.deepEqual([...pictures].sort(), Object.keys(CUTSCENE_PICTURES).sort());
+  assert.deepEqual(fs.readdirSync(path.join(__dirname, '../images/cutscenes')).sort(), [...pictures].map(name => name + '.png').sort());
+  for (const name of pictures) {
+    const picture = drawCutscenePicture(name);
+    assert.ok(encodeIndexedPng(picture).equals(fs.readFileSync(path.join(__dirname, '../images/cutscenes', name + '.png'))), name + ' is out of date');
+  }
+  const audio = fs.readFileSync(path.join(__dirname, '../js/audio.js'), 'utf8');
+  for (const { text, seconds, pan, sounds } of Object.values(scenes).flat()) {
+    assert.ok(text.length <= 85 && seconds >= 2 + text.length / 18, text);
+    assert.ok(pan.every(x => x >= 0 && x <= 40), text);
+    for (const [at, sound] of sounds) assert.ok(at > 0 && at < seconds && audio.includes(sound + ': [['), sound);
+  }
+  g.run('for (const shots of Object.values(CUTSCENES)) for (const shot of shots) for (let i = 0; i <= 240; i++) drawShot(shot, shot.seconds * i / 240, 1)');
+  for (const [name, frame, alpha, x, y] of JSON.parse(g.run('JSON.stringify(drawn)'))) {
+    assert.ok(SPRITES[name], name);
+    assert.ok(Number.isInteger(frame) && frame >= 0 && frame < SPRITES[name].frames, name + ' ' + frame);
+    assert.ok(alpha >= 0 && alpha <= 1 && Number.isFinite(x) && Number.isFinite(y), name + ' ' + alpha);
   }
 });
 test('page has no duplicate element ids', () => {

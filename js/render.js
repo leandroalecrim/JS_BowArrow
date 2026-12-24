@@ -74,6 +74,8 @@ function drawArrow(arrow) {
 }
 function render() {
   fitCanvas();
+  if (cutscene) return drawCutscene();
+  if (state === 'won') return drawLastShot();
   drawBackground();
   const { drawBack, draw, drawFront } = currLevel ? currentStage() : {};
   drawBack?.();

@@ -29,12 +29,15 @@ function clearCheckpoint() {
 }
 function continueCheckpoint() {
   if (!checkpoint || !['idle', 'lost'].includes(state)) return;
+  const retry = state === 'lost';
   unlockAudio();
   score = checkpoint.score;
   arrowsLeft = checkpoint.arrowsLeft;
   magicFeathers = checkpoint.magicFeathers;
   // The saved stock excludes the next level's supply; startLevel adds it once.
-  startLevel(checkpoint.levelIndex);
+  // Who lost has just seen the scene.
+  if (retry) startLevel(checkpoint.levelIndex);
+  else enterLevel(checkpoint.levelIndex);
   ui.startButton.textContent = 'Restart';
   focusGame();
 }
@@ -63,6 +66,21 @@ function startLevel(index) {
   setState(isCoarsePointer() ? 'ready' : 'playing');
   if (state === 'ready') ui.beginButton.focus({ preventScroll: true });
 }
+// Some levels have a scene before them.
+function enterLevel(index) {
+  const scene = 'before' + LEVELS[index].id;
+  const begin = () => { startLevel(index); focusGame(); };
+  if (CUTSCENES[scene]) playCutscene(scene, begin);
+  else begin();
+}
+// From the title the story comes first; Restart goes straight to the game.
+function beginStory() {
+  if (state !== 'idle') return start();
+  unlockAudio();
+  ui.settingsMenu.open = false;
+  playCutscene('opening', start);
+  focusGame();
+}
 function start() {
   if (state === 'loading' || state === 'error') return;
   unlockAudio();
@@ -76,7 +94,8 @@ function start() {
 function nextLevel() {
   if (state !== 'transition') return;
   unlockAudio();
-  startLevel(levelIndex + 1);
+  ui.settingsMenu.open = false;
+  enterLevel(levelIndex + 1);
   focusGame();
 }
 function pauseOrResume() {
@@ -94,7 +113,10 @@ function pauseOrResume() {
 function finishLevel() {
   score += Math.ceil(remainingTime) * 10 + arrowsLeft * 10;
   updateHighScore();
-  if (levelIndex === LEVELS.length - 1) { clearCheckpoint(); setState('won'); playSound('win'); }
+  if (levelIndex === LEVELS.length - 1) {
+    clearCheckpoint();
+    playCutscene('ending', () => { setState('won'); playSound('win'); });
+  }
   else {
     saveCheckpoint();
     setState('transition');
@@ -241,6 +263,7 @@ function resolveEnemyContact() {
   }
 }
 function update(dt) {
+  if (state === 'cutscene') return updateCutscene(dt);
   if (state === 'countdown') {
     resumeCountdown = Math.max(0, resumeCountdown - dt);
     if (resumeCountdown < 1e-9) setState('playing');

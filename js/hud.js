@@ -44,7 +44,7 @@ function showLevelInHud() {
   });
 }
 function updateHud() {
-  setFlag(ui.stats, 'idle', !currLevel);
+  setFlag(ui.stats, 'idle', !currLevel || state === 'cutscene');
   if (currLevel) showLevelInHud();
   setText(ui.level, String(currLevel?.id ?? 0));
   setCount(ui.score, score);

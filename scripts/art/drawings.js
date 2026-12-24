@@ -154,17 +154,9 @@ function lanternArt(x, y) {
   return line([[x, y - 4], [x, y]], INK, 1.4) + rect(x - 3, y, 7, 2, INK) + rect(x - 4, y + 2, 9, 9, INK) + rect(x - 3, y + 3, 7, 7, AMBER[1]) + rect(x - 1, y + 4, 3, 5, AMBER[2]) + rect(x, y + 5, 1, 3, white) +
     rect(x - 3, y + 3, 1, 7, AMBER[0]) + rect(x + 3, y + 3, 1, 7, AMBER[0]) + rect(x - 3, y + 11, 7, 1, INK);
 }
-// string is the x of the string's middle, 80.5 at rest. arrow is the x of its tail, or null.
-// The string, the arrow and the grip have fixed places: js/game.js shoots from them.
-function archerArt({ pose = ANCHOR, string = 80.5, arrow = null, breath = 0, loose = false }) {
-  const bend = Math.max(0, 80.5 - string) / 26;
-  const tip = [79.5 - 2.4 * bend, 2 + 3 * bend];
-  const wind = 2 * wave(breath, 0.45);
-  const lift = 1.3 * wave(breath, 0.7);
-  const head = Math.round(0.7 * wave(breath));
-  const { hand, elbow } = pose;
-  const wrist = mix(elbow, hand, 0.8);
-  return '<g transform="translate(0 6)">' + [
+// Parts of Edran that his poses share: cloak, legs and coat; the head; the collar.
+function edranBody(wind, lift) {
+  return [
     // The cloak falls to the calves, torn at the hem
     shaded(`M 50 38 Q 36 42 31 56 Q 26 72 ${n(11 + wind)} ${n(88 + lift)} L ${n(17 + wind)} ${n(88 + lift)} L ${n(14 + wind)} ${n(96 + lift)} L ${n(22 + wind * 0.8)} ${n(91 + lift)} L ${n(23 + wind * 0.7)} 99 L ${n(30 + wind * 0.5)} 91 L ${n(34 + wind * 0.4)} 97 L ${n(39 + wind * 0.3)} 89 L ${n(45 + wind * 0.2)} 93 L 54 74 L 60 42 Z`, ASH[1], [
       [`M 47 44 Q 42 66 ${n(24 + wind)} 100 L 60 100 L 62 40 Z`, ASH[0]],
@@ -183,13 +175,11 @@ function archerArt({ pose = ANCHOR, string = 80.5, arrow = null, breath = 0, loo
     shaded('M 44 42 Q 50 39 57 39.5 L 67 42 L 67 50 Q 64 54 64 60 L 64 65 L 42.5 65 Q 43 56 42 50 Z', SOOTY[1], [['M 40 42 L 48 45 Q 47 56 50 66 L 40 66 Z', SOOTY[0]], ['M 59 43 L 65 44 Q 62 51 61 58 L 58.5 57 Z', SOOTY[2]]]),
     [48, 52, 56].map(y => rect(54, y, 5, 1, INK) + rect(55, y - 1, 2, 1, BONE[1])).join(''),
     polygon([[42, 62], [64.6, 62], [64.6, 66.6], [42, 66.6]], STRAP) + rect(55, 63, 5, 3, BONE[0]) + rect(56, 64, 3, 1, INK),
-    lanternArt(66, 71 + Math.round(0.6 * wave(breath, 0.2))),
-    // The quiver at the hip: arrows lean back, within reach of a lowered hand
-    `<g transform="translate(32 60) rotate(24)">` + spareArrow(-6, -14) + spareArrow(1, -12) + spareArrow(-3, -16) +
-      shaded('M -6 -3 L 7 -3 L 5.5 24 Q 0 27 -4.5 24 Z', LEATHER[0], [['M -5 -3 L -1.5 -3 L -1.5 24 L -4 24 Z', LEATHER[1]]]) + polygon([[-7, -5], [8, -5], [8, -1], [-7, -1]], BONE[0]) + line([[-5.5, 12], [6, 12]], BONE[0], 1.4) + '</g>',
-    // Bow arm
-    sleeve([[65, 46], [78, 47]], SOOTY, 7) + sleeve([[79, 47], [89, 46.4]], LEATHER, 5.8) + line([[82, 44], [82, 50]], BONE[0], 1.1) + line([[86, 44], [86, 49.6]], BONE[0], 1.1),
-    `<g transform="translate(0 ${head})">`,
+  ].join('');
+}
+// Face, hair and beard, turned to the right.
+function edranHead(wind, lift) {
+  return [
     // Hair tied behind the neck
     shaded(`M 49 22 Q 42 23 ${n(37 + wind * 0.5)} ${n(29 - lift)} Q ${n(33 + wind)} ${n(32 - lift)} ${n(29 + wind)} ${n(31 - lift)} Q ${n(35 + wind * 0.7)} ${n(37 - lift)} 43 33 L 51 29 Z`, LOCKS[0], [[`M 49 23 Q 42 24.5 ${n(37 + wind * 0.5)} ${n(30 - lift)} L ${n(38 + wind * 0.5)} ${n(31.5 - lift)} Q 43 27 50 26 Z`, LOCKS[2]]]),
     // Face
@@ -203,10 +193,38 @@ function archerArt({ pose = ANCHOR, string = 80.5, arrow = null, breath = 0, loo
     // Loose strands, some of them gray, and the ear
     line([[50, 26], [51.5, 19], [56, 13]], LOCKS[0], 1.2) + line([[54, 21], [57, 15], [62, 11.5]], LOCKS[0], 1.2) + line([[50, 16], [54, 11.5], [59, 9.5]], LOCKS[2], 1.3) + line([[56, 18], [59.5, 13.5], [65, 11.5]], LOCKS[2], 1.2) + line([[48.5, 21], [50, 18]], LOCKS[2]),
     ellipse(56, 26.5, 2.4, 3.2, SKIN[1], INK) + rect(56, 26, 1, 2, SKIN[0]),
-    '</g>',
+  ].join('');
+}
+// Crow feathers.
+function edranCollar(breath) {
+  return [
     // Collar of crow feathers, over the shoulders
     [[[48, 41], [33, 38]], [[46, 43], [29, 45]], [[46, 45], [31, 52]], [[49, 46], [38, 57]], [[53, 46], [46, 57]], [[58, 45], [55, 55]], [[62, 44], [64, 53]], [[64, 42], [72, 48]]].map(([from, to], i) => plume(from, [to[0] + 0.5 * wave(breath, i / 8), to[1]], 3)).join(''),
     [[[52, 38], [41, 41]], [[54, 39], [46, 47]], [[58, 40], [54, 48]], [[61, 40], [62, 47]], [[62, 39], [69, 43]]].map(([from, to]) => plume(from, to, 2.6)).join(''),
+  ].join('');
+}
+// string is the x of the string's middle, 80.5 at rest. arrow is the x of its tail, or null.
+// The string, the arrow and the grip have fixed places: js/game.js shoots from them.
+function archerArt({ pose = ANCHOR, string = 80.5, arrow = null, breath = 0, loose = false }) {
+  const bend = Math.max(0, 80.5 - string) / 26;
+  const tip = [79.5 - 2.4 * bend, 2 + 3 * bend];
+  const wind = 2 * wave(breath, 0.45);
+  const lift = 1.3 * wave(breath, 0.7);
+  const head = Math.round(0.7 * wave(breath));
+  const { hand, elbow } = pose;
+  const wrist = mix(elbow, hand, 0.8);
+  return '<g transform="translate(0 6)">' + [
+    edranBody(wind, lift),
+    lanternArt(66, 71 + Math.round(0.6 * wave(breath, 0.2))),
+    // The quiver at the hip: arrows lean back, within reach of a lowered hand
+    `<g transform="translate(32 60) rotate(24)">` + spareArrow(-6, -14) + spareArrow(1, -12) + spareArrow(-3, -16) +
+      shaded('M -6 -3 L 7 -3 L 5.5 24 Q 0 27 -4.5 24 Z', LEATHER[0], [['M -5 -3 L -1.5 -3 L -1.5 24 L -4 24 Z', LEATHER[1]]]) + polygon([[-7, -5], [8, -5], [8, -1], [-7, -1]], BONE[0]) + line([[-5.5, 12], [6, 12]], BONE[0], 1.4) + '</g>',
+    // Bow arm
+    sleeve([[65, 46], [78, 47]], SOOTY, 7) + sleeve([[79, 47], [89, 46.4]], LEATHER, 5.8) + line([[82, 44], [82, 50]], BONE[0], 1.1) + line([[86, 44], [86, 49.6]], BONE[0], 1.1),
+    `<g transform="translate(0 ${head})">`,
+    edranHead(wind, lift),
+    '</g>',
+    edranCollar(breath),
     // Bow, string, arrow and the hand on the grip
     boneLimb(1, bend) + boneLimb(-1, bend) + polygon([[90.4, 39], [96, 39], [97, 43], [97, 49], [96, 53], [90.4, 53]], STRAP) + rect(91, 40, 5, 1, LEATHER[2]) + rect(91, 51, 5, 1, LEATHER[2]),
     line([tip, [string, 42.5], [tip[0], 92 - tip[1]]], white),
@@ -635,7 +653,44 @@ function crowsArt(t) {
     shaded('M 24 25.5 L 100 25.5 Q 98 31.5 84 32 L 40 32 Q 26 31.5 24 25.5 Z', CROW[1], [['M 24 29 L 100 29 L 98 34 L 26 34 Z', CROW[0]], ['M 26 26 L 98 26 L 97 27.4 L 27 27.4 Z', CROW[2]]]) + [32, 44, 56, 68, 80, 92].map((x, i) => plume([x, 27], [x - 7, 35 + i % 2 * 2], 2.4)).join('');
 }
 
+// Cutscenes. Edran from behind, looking at what lies ahead: torn cloak, the bow across his back and the lantern in his hand.
+function edranBackArt(t) {
+  const wind = 1.8 * wave(t);
+  const lift = 1.2 * wave(t, 0.3);
+  const sway = 0.7 * wave(t, 0.15);
+  // A corner of the cloak: the hem moves with the wind, more at the sides.
+  const hem = (x, y, loose = 1) => `${n(x + wind * loose)} ${n(y + lift)}`;
+  const boot = x => shaded(`M ${x} 92 L ${x + 9} 92 L ${x + 10} 109.4 L ${x - 1} 109.4 Z`, LEATHER[0], [[`M ${x + 1} 92 L ${x + 4} 92 L ${x + 3} 108 L ${x} 108 Z`, LEATHER[1]]]) + line([[x, 100], [x + 9, 100]], BONE[0], 1.2);
+  const bow = [[13, 18], [9, 30], [13, 44], [26, 59], [40, 70], [52, 80], [60, 92]];
+  return boot(25) + boot(40) +
+    // The arm that holds the lantern
+    sleeve([[52, 48], [62, 58], [64, 68]], SOOTY, 7) + sleeve([[63, 62], [64, 69]], LEATHER, 5.4) + ellipse(64, 72, 2.6, 2.6, SKIN[1], INK) + `<g transform="translate(${n(sway)} 0)">` + lanternArt(64, 78) + '</g>' +
+    shaded(`M 26 40 Q 17 62 ${hem(12, 93)} L ${hem(17, 92)} L ${hem(19, 101)} L ${hem(26, 94, 0.8)} L ${hem(31, 104, 0.6)} L ${hem(38, 95, 0.6)} L ${hem(45, 103, 0.8)} L ${hem(50, 94)} L ${hem(58, 97)} Q 58 60 50 40 Z`, ASH[1], [
+      [`M 42 40 Q 46 70 ${hem(43, 106)} L 68 106 L 60 40 Z`, ASH[0]],
+      [`M 27 44 Q 20 64 ${hem(15, 92)} L ${hem(19, 92)} Q 24 66 31 46 Z`, ASH[2]],
+      [`M 34 50 Q 31 74 ${hem(28, 96)} L ${hem(31, 97)} Q 35 74 37 50 Z`, ASH[0]],
+      [`M 50 52 Q 53 74 ${hem(53, 95)} L ${hem(55, 95)} Q 55 74 52 52 Z`, ASH[1]],
+    ]) +
+    // Collar of crow feathers
+    [[[28, 40], [16, 44]], [[30, 41], [20, 52]], [[33, 42], [27, 57]], [[37, 42], [36, 59]], [[41, 42], [46, 57]], [[45, 41], [54, 52]], [[47, 40], [58, 44]]].map(([from, to], i) => plume(from, [to[0], to[1] + 0.5 * wave(t, i / 7)], 3.2)).join('') +
+    [[[31, 37], [23, 44]], [[34, 38], [31, 49]], [[38, 38], [40, 50]], [[42, 38], [48, 46]]].map(([from, to]) => plume(from, to, 2.8)).join('') +
+    // The bow, over the cloak and the collar
+    line(bow, INK, 5) + line(bow, BONE[1], 3) + line(bow.map(([x, y]) => [x - 0.7, y - 0.7]), BONE[2], 1) + line([bow[0], bow[bow.length - 1]], white, 0.9) + line([[24, 57], [31, 63]], STRAP, 4.4) +
+    // Head: ears, then the hair swept back and tied
+    ellipse(26.5, 26, 2.4, 3.4, SKIN[1], INK) + ellipse(49.5, 26, 2.4, 3.4, SKIN[0], INK) +
+    shaded('M 27 26 L 25.6 18 L 28.4 16 L 28 11 L 32 11.4 L 34 7.4 L 38 9.4 L 42 7 L 44 11 L 48 11.6 L 47.4 16 L 50.4 19 L 49 27 L 47 35 L 43 38 L 41 36 L 38.6 42 L 35 36.6 L 32 38 L 29 34 Z', LOCKS[1], [['M 40 6 L 54 6 L 54 42 L 39 42 Q 45 26 40 6 Z', LOCKS[0]], ['M 31 13 L 34 12 L 32 26 L 33 35 L 31 34 L 29.6 24 Z', LOCKS[2]]]) +
+    line([[37, 12], [36, 24], [38, 36]], LOCKS[0], 1.2) + line([[42, 12], [43, 24], [41, 33]], LOCKS[1], 1.2) + rect(35, 31, 7, 2, STRAP);
+}
+// Oswin and the others who are seen only in the cutscenes.
+const STORY = require('./story.js')({
+  TAU, INK, white, SKIN, LOCKS, BONE, GOLD, WAX, TABARD, SHROUD, COLD, SPIRIT, AMBER, STONE, HEMP, LEATHER, STRAP, SOOTY, ASH, CROW, WOOD, TIMBER,
+  n, lerp, wave, ease, path, ellipse, line, polygon, rect, oval, shaded, ball, sleeve, plume, flameTongue, lanternArt, arrowArt, boneLimb, edranHead, edranBody, edranCollar,
+});
+
 const DRAWINGS = {
+  edran_back: edranBackArt,
+  crow: t => crowBird(15, 14, t, 0.95),
+  ...STORY.drawings,
   lift_timber: () => platformArt(TIMBER, IRON),
   lift_cloth: () => platformArt(TIMBER, GOLD, clothTrim()),
   lift_iron: () => platformArt(IRON, GRANITE, grateTrim()),
@@ -734,6 +789,8 @@ const PALETTES = {
   king_skirt: [WAX, TABARD, SHROUD],
   crown_flame: [WAX, AMBER, SPIRIT, white],
   crows: [CROW, AMBER],
+  crow: [CROW, AMBER],
+  ...STORY.palettes,
   lift_timber: [TIMBER, IRON],
   lift_cloth: [TIMBER, GOLD, HERALDRY],
   lift_iron: [IRON, GRANITE],
