@@ -140,11 +140,21 @@ The sprite images/whirl.png is 32x32.
 
 ## Level 9: Dark Forest
 
-Seven angry trees line the right edge and take turns throwing apples straight at the archer's side. A plain arrow is lost against the bark. An arrow that crosses the flame rising through the middle of the screen catches fire, and a burning arrow destroys a tree. An apple consumes a feather and grants one second of protection; without feathers it ends the game. The stage ends when every tree has burned. Stage 9 is currently the last implemented stage, so completing it wins and clears the checkpoint.
+Seven angry trees line the right edge and take turns throwing apples straight at the archer's side. A plain arrow is lost against the bark. An arrow that crosses the flame rising through the middle of the screen catches fire, and a burning arrow destroys a tree. An apple consumes a feather and grants one second of protection; without feathers it ends the game. The stage ends when every tree has burned. Completing it unlocks stage 10.
 
 Seen or measured on the original, from the [full playthrough](https://www.youtube.com/watch?v=dcv-XKmUPjo) (8:25 to 8:51): the plain green background, the trees' two poses, size and spacing, the two alternating groups that each throw about every 3 seconds, the apples' straight flight at about 125 pixels per second, the flame a little right of the center and its 9.1-second cycle from bottom to top, plain arrows stopping at the trees, burning arrows destroying them, and the charred snag left for an instant.
 
 Adaptation choices: seven trees instead of five, because this screen is taller (the original's five also fill its edge); a flame faster than the original's 56 pixels per second, to keep its cycle on the taller screen; arrows passing through apples, and the penalty for being hit by one, neither of which the video shows; the frames between the two poses; the rewards; the 20 arrows and the 120-second limit.
+
+## Level 10: Bulls Eye
+
+The second accuracy test. One small target slides up and down near the right edge, leaves the screen at both ends and comes back. The black, red and blue rings give 10, 20 and 30 points, keep the arrow stuck in the target and do not return it. The white center gives 200 points and ends the stage. Nothing attacks here. Stage 10 is currently the last implemented stage, so completing it wins and clears the checkpoint.
+
+Seen or measured on the original, from the [full playthrough](https://www.youtube.com/watch?v=dcv-XKmUPjo) (9:11 to 10:22): the plain green background, the target's size, colors and distance from the right edge, its constant speed of about 54 pixels per second, the turn only after leaving the screen, the start low on the screen moving down, the arrows that stay stuck and move with the target, the points of each ring (100, 200, 300 and 2000, in a game where a balloon gives 100; here everything is ten times smaller) and the center ending the stage. The original's stage 5 is the same test, with the same target and speed; stage 5 here is still an earlier, easier adaptation.
+
+Adaptation choices: the center accepts a shaft up to 3 pixels away, a little more than its drawing; the target quivers when struck; arrows are not returned by the outer rings, which the video does not make clear; the 20 arrows and the 90-second limit. This screen is taller than the original's, so each crossing takes longer.
+
+The sprite images/target_small.png is 20x40.
 
 ## Mobile and full screen
 

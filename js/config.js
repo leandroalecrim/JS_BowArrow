@@ -50,6 +50,10 @@ const LEVELS = [
     id: 9, description: 'Dark Forest — burn the angry trees', goal: 'Shoot through the rising flame to light your arrow and burn every tree. Dodge the apples.',
     targetType: 'tree', targets: 7, arrow: 20, time: 120, speed: 0, forest: true,
   },
+  {
+    id: 10, description: 'Bulls Eye — test your skill again', goal: 'You need a bull\'s eye to continue. The outer rings only give points.',
+    targetType: 'smallBullseye', targets: 1, arrow: 20, time: 90, speed: 54,
+  },
 ];
 
 // images/<name>.png holds the frames side by side. w and h are the size of a frame.
@@ -82,6 +86,8 @@ const SPRITES = {
   arrow_fire: { w: 50, h: 13, frames: 12, fps: 24 },
   dove: { w: 28, h: 26, frames: 20, fps: 30 },
   target: { w: 80, h: 80, frames: 2 },
+  // Quivers when an arrow strikes; the last frame is the target at rest.
+  target_small: { w: 20, h: 40, frames: 16 },
 };
 
 // Seconds to take an arrow and draw it, and for the string to settle after a shot.
