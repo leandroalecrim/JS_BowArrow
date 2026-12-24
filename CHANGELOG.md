@@ -6,9 +6,13 @@
 
 - Only the tip of a flying arrow hits, as in the original. Balloons and bubbles that drift into the shaft or the feathers stay whole.
 - In level 2 each balloon has its own column, so a yellow one no longer covers a red one.
+- Level 2 allows 90 seconds instead of 75.
+- At most 10 unused arrows carry to the next level.
+- Level 7: the dove flies across the sky and leaves, as in the original, and the vultures fly straight, slower and farther apart.
 
 ### Fixed
 
+- Level 7 could hardly be won: the vultures lined up behind the waiting dove.
 - Enemies, apples and vultures no longer cause harm with the empty corners of their pictures.
 
 ## 1.0.0

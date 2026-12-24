@@ -253,7 +253,7 @@ const NEAR_WING = [[10.5, 15], [11.3, 10.7], [12.1, 5.8], [12.6, 0.6], [14.6, 0.
 function doveArt(t) {
   const lift = wingLift(t);
   // The original faces left; here it leaves to the right.
-  return `<g transform="translate(28 ${Math.round(1.5 - 0.7 * lift)}) scale(-1 1)">` +
+  return `<g transform="translate(0 ${Math.round(1.5 - 0.7 * lift)})">` +
     polygon(flap(FAR_WING, 12, lift), white) +
     polygon([[3, 12], [4.5, 10.5], [8, 10.5], [10.5, 12.5], [19.5, 12.5], [21.3, 13.6], [23, 11.5], [25.3, 11.7], [25.5, 14.5], [26.8, 15.5], [26, 17], [23, 17.6], [20, 18.8], [16, 19.8], [9, 19.8], [5, 18.5], [3, 16.5]], white) +
     line([[23.2, 14.5], [25, 13.2]], black) + rect(0, 13, 3, 3, black) + rect(0, 14, 2, 1, yellow) + rect(4, 12, 1, 2, blue) +

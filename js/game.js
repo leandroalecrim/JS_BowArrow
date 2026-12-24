@@ -51,7 +51,7 @@ function startLevel(index) {
   levelIndex = index;
   currLevel = LEVELS[index];
   remainingTime = currLevel.time;
-  arrowsLeft += currLevel.arrow;
+  arrowsLeft = Math.min(MAX_CARRIED_ARROWS, arrowsLeft) + currLevel.arrow;
   levelHits = 0;
   protectionTime = 0;
   arrows = [];

@@ -7,9 +7,11 @@ const BOW_SPEED = 300;
 const BONUS_HITS = 10;
 const BONUS_POINTS = 100;
 const YELLOW_PENALTY = 10;
+// More unused arrows than this stay behind when a level starts, so a miss keeps its cost.
+const MAX_CARRIED_ARROWS = 10;
 const DEFAULT_BACKGROUND = 'green';
 
-// targetType names an entry of TARGET_TYPES (js/targets/). messenger adds the dove to protect,
+// targetType names an entry of TARGET_TYPES (js/targets/). messenger adds the dove that must not be hit,
 // forest the flame that lights arrows and the apples the trees throw, clouds the ones that hide arrows.
 const LEVELS = [
   {
@@ -19,7 +21,7 @@ const LEVELS = [
   },
   {
     id: 2, description: 'Avoid the yellow balloons', goal: 'Shoot red balloons. Avoid yellow balloons.',
-    targetType: 'balloon', targets: 15, friendlyTargets: 5, arrow: 20, time: 75, speed: 80,
+    targetType: 'balloon', targets: 15, friendlyTargets: 5, arrow: 20, time: 90, speed: 80,
     firstColumn: 290, spawnType: 'random', sway: 10, swayRate: 1.0,
   },
   {
@@ -40,7 +42,7 @@ const LEVELS = [
   },
   {
     id: 7, description: 'Unfriendly Skies — protect the white dove', goal: 'Shoot every vulture. Protect the white dove and let none pass.',
-    targetType: 'vulture', targets: 12, arrow: 20, time: 90, speed: 80, background: '#688c9d', messenger: true,
+    targetType: 'vulture', targets: 12, arrow: 20, time: 90, speed: 60, background: '#688c9d', messenger: true,
   },
   {
     id: 8, description: 'Whrrrrrrrrr — survive the whirling blades', goal: 'Shoot or dodge the whirling blades. Feathers protect against contact.',
