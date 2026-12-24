@@ -54,6 +54,10 @@ const LEVELS = [
     id: 10, description: 'Bulls Eye — test your skill again', goal: 'You need a bull\'s eye to continue. The outer rings only give points.',
     targetType: 'bullseye', targets: 1, arrow: 20, time: 90, speed: 54, start: { y: 390, direction: 1 },
   },
+  {
+    id: 11, description: 'Marching Pyronians — shoot them while they are dark', goal: 'Bright Pyronians burn your arrows. Shoot them while they are dark, or get out of their way.',
+    targetType: 'pyronian', targets: 100, arrow: 20, time: 90, speed: 127,
+  },
 ];
 
 // images/<name>.png holds the frames side by side. w and h are the size of a frame.
@@ -84,6 +88,9 @@ const SPRITES = {
   apple: { w: 12, h: 13, frames: 12, fps: 16 },
   flame: { w: 22, h: 28, frames: 16, fps: 20 },
   arrow_fire: { w: 50, h: 13, frames: 12, fps: 24 },
+  // One loop is a step: cool in the first half, burning in the second.
+  pyronian: { w: 32, h: 48, frames: 24, fps: 44 },
+  pyronian_pop: { w: 32, h: 48, frames: 12 },
   dove: { w: 28, h: 26, frames: 20, fps: 30 },
   // Quivers when an arrow strikes; the last frame is the target at rest.
   target: { w: 20, h: 40, frames: 16 },

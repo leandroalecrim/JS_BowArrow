@@ -147,13 +147,23 @@ Adaptation choices: seven trees instead of five, because this screen is taller (
 
 ## Level 10: Bulls Eye
 
-The second accuracy test. One small target slides up and down near the right edge, leaves the screen at both ends and comes back. The black, red and blue rings give 10, 20 and 30 points, keep the arrow stuck in the target and do not return it. The white center gives 200 points and ends the stage. Nothing attacks here. Stage 10 is currently the last implemented stage, so completing it wins and clears the checkpoint.
+The second accuracy test. One small target slides up and down near the right edge, leaves the screen at both ends and comes back. The black, red and blue rings give 10, 20 and 30 points, keep the arrow stuck in the target and do not return it. The white center gives 200 points and ends the stage. Nothing attacks here. Completing it unlocks stage 11.
 
 Seen or measured on the original, from the [full playthrough](https://www.youtube.com/watch?v=dcv-XKmUPjo) (9:11 to 10:22): the plain green background, the target's size, colors and distance from the right edge, its constant speed of about 54 pixels per second, the turn only after leaving the screen, the start low on the screen moving down, the arrows that stay stuck and move with the target, the points of each ring (100, 200, 300 and 2000, in a game where a balloon gives 100; here everything is ten times smaller) and the center ending the stage. The original's stage 5 is the same test, with the same target and speed.
 
 Adaptation choices: the center accepts a shaft up to 3 pixels away, a little more than its drawing; the target quivers when struck; arrows are not returned by the outer rings, which the video does not make clear; the 20 arrows and the 90-second limit. This screen is taller than the original's, so each crossing takes longer.
 
 The sprite images/target.png is 20x40.
+
+## Level 11: Marching Pyronians
+
+One hundred fire walkers march in a straight line from the right edge. Each one keeps switching between dark and bright red, about twice a second. An arrow puts out a dark one, for 20 points and the standard rewards, and flies on; a bright one burns the arrow and keeps marching. Contact consumes a feather and grants one second of protection; without feathers it ends the game. The stage ends when the whole march has been shot or has passed. It is currently the last implemented stage, so completing it wins and clears the checkpoint.
+
+Seen or measured on the original, from the [full playthrough](https://www.youtube.com/watch?v=dcv-XKmUPjo) (10:22 to 13:10, three attempts): the plain green background, the two poses, their colors and size, the 100 walkers, one every 80 pixels at random heights, the straight march at about 127 pixels per second, the 0.55-second cycle, half dark and half bright, that starts dark as each one enters, the arrow destroyed by a bright one, the arrow that flies on after hitting a dark one, the 200 points per hit (20 here, where everything is ten times smaller), the yellow outline left for an instant, contact ending the game, and the stage ending once the march has passed.
+
+Adaptation choices: the frames between the two poses; the outline crumbling before it disappears; the feather rule on contact, since the video never shows whether feathers help here; the returned arrows and the bonus every ten hits; the 20 arrows and the 90-second limit. This screen is taller and wider than the original's, which leaves more room to dodge.
+
+The sprite images/pyronian.png is 32x48. Its first half is dark and its second half bright, and the game uses that to decide which arrows burn.
 
 ## Mobile and full screen
 
