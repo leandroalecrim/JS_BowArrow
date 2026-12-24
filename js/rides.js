@@ -5,7 +5,7 @@ const FLOOR = 90; // from the top of the archer's box to the soles
 const HOIST = { x: 54, weightX: 26, wheelX: 40, wheelY: 20, radius: 14 };
 
 const RIDES = {
-  castle_lift: { draw: drawLift, floor: 'lift_timber', rope: 'rope', pulley: 'pulley_wood', weight: 'weight_stone' },
+  grave_hoist: { draw: drawLift, floor: 'lift_timber', rope: 'rope', pulley: 'pulley_wood', weight: 'weight_coffin' },
   barn_lift: { draw: drawLift, floor: 'lift_timber', rope: 'rope', pulley: 'pulley_wood', weight: 'weight_sack' },
   tournament_lift: { draw: drawLift, floor: 'lift_cloth', rope: 'rope', pulley: 'pulley_wood', weight: 'weight_stone' },
   mine_lift: { draw: drawLift, floor: 'lift_iron', rope: 'chain', pulley: 'pulley_iron', weight: 'weight_iron' },

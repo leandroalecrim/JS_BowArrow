@@ -158,7 +158,7 @@ function registerTargetHit(t) {
       magicFeathers++;
     }
   }
-  playSound('hit');
+  playSound(targetTypeOf(t).sound ?? 'hit');
 }
 // Enemy stages can call this once on contact/projectile collision.
 function receivePlayerHit() {
@@ -169,7 +169,7 @@ function receivePlayerHit() {
     updateInfo();
     return true;
   }
-  loseGame('An enemy hit you with no magic feathers left.');
+  loseGame('An enemy hit you with no crow feathers left.');
   return true;
 }
 
@@ -195,8 +195,10 @@ function updateArrows(dt) {
   for (const a of arrows) {
     a.x += ARROW_SPEED * dt;
     for (const t of targets) {
-      if (t.hit || a.spent) continue;
+      if (a.spent) continue;
       const type = targetTypeOf(t);
+      if (type.blocks?.(a, t)) { a.spent = true; playSound('block'); continue; }
+      if (t.hit) continue;
       if (targetCollision(a, t)) {
         registerTargetHit(t);
         type.onArrowHit?.(a, t);

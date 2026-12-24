@@ -4,7 +4,7 @@ const path = require('path');
 const vm = require('vm');
 const { paletteOf } = require('../scripts/art/drawings.js');
 const { readPng } = require('../scripts/png.js');
-const { BACKGROUNDS, drawBackground } = require('../scripts/art/backgrounds.js');
+const { BACKGROUNDS, TERRACES, drawBackground } = require('../scripts/art/backgrounds.js');
 const { encodeIndexedPng } = require('../scripts/png.js');
 const { readConfig, buildSilhouettes } = require('../scripts/build-silhouettes.js');
 // Load the same scripts, in the same order, as the page does.
@@ -119,7 +119,7 @@ test('every level has a ride that follows the archer and changes nothing in the 
   for (const name of ['lift_timber', 'lift_cloth', 'lift_iron', 'chain', 'rope', 'vine', 'vine_dry', 'perch_vine', 'perch_dry', 'perch_rope', 'airship', 'basket', 'eagle']) assert.ok(seen.has(name), name);
   // Before the first level the menu already shows the archer in the first scene.
   g.run('currLevel=null');
-  assert.equal(g.run('currentRide() === RIDES.castle_lift'), true);
+  assert.equal(g.run('currentRide() === RIDES.grave_hoist'), true);
 });
 test('the archer releases the string after a shot and draws it on reload', async () => {
   const g = await game();
@@ -180,11 +180,11 @@ test('HUD shows the level, its numbers and warns about low arrows and time', asy
   assert.equal(g.elements.stats['data-idle'], 'true');
   g.run('start()');
   assert.equal(g.elements.stats['data-idle'], 'false');
-  assert.equal(g.elements.levelName.textContent, 'Practice');
+  assert.equal(g.elements.levelName.textContent, 'The Vigil');
   assert.equal(g.elements.arrowStat['data-low'], 'false');
   assert.equal(g.elements.featherStat['data-empty'], 'true');
   g.run('startLevel(6); arrowsLeft=3; magicFeathers=1; remainingTime=10; updateInfo()');
-  assert.equal(g.elements.levelName.textContent, 'Unfriendly Skies');
+  assert.equal(g.elements.levelName.textContent, 'The Messenger');
   assert.equal(g.elements.arrowStat['data-low'], 'true');
   assert.equal(g.elements.featherStat['data-empty'], 'false');
   assert.equal(g.elements.timeStat['data-low'], 'true');
@@ -303,7 +303,7 @@ test('Restart button resets every active and terminal state and resumes animatio
     assert.equal(g.run('score'), 0, previousState);
     assert.equal(g.run('remainingTime'), 60, previousState);
     assert.equal(g.run('arrowsLeft'), 20, previousState);
-    assert.equal(g.run('targets.length'), 15, previousState);
+    assert.equal(g.run('targets.length'), 14, previousState);
 
     assert.equal(g.run('bow.empty'), false, previousState);
     assert.equal(g.run('bow.y'), 268, previousState);
@@ -381,9 +381,43 @@ test('arrows hit only where the target is visible', async () => {
 test('only the tip of a flying arrow hits', async () => {
   const g = await game();
   // Rising through the shaft or the feathers leaves a balloon whole; meeting the tip pops it.
-  const rise = x => g.run(`startLevel(0); targets=targets.slice(0,1); Object.assign(targets[0],{x:300,baseX:300,y:320,speed:80}); arrows=[{x:${x},y:310,w:50,h:5}]; for(let i=0;i<40;i++) update(1/120); targets[0].hit`);
+  const rise = x => g.run(`startLevel(1); targets=targets.slice(0,1); Object.assign(targets[0],{x:300,baseX:300,y:320,speed:80}); arrows=[{x:${x},y:310,w:50,h:5}]; for(let i=0;i<40;i++) update(1/120); targets[0].hit`);
   assert.equal(rise(290), false);
   assert.equal(rise(245), true);
+});
+test('every candle of level 1 can be put out from the hoist, whatever its flame is doing', async () => {
+  const g = await game();
+  // A single arrow at the lowest flame of each candle, with all the other graves in place.
+  const result = JSON.parse(g.run(`JSON.stringify(LEVELS[0].graves.map((_, i) => {
+    startLevel(0);
+    const { x, y } = targets[i];
+    // The tip is the middle row of the arrow; 19 is inside the flame even when it gutters.
+    const height = y + 19 - 2;
+    arrows = [{ x: 80, y: height, w: 50, h: 5 }];
+    for (let step = 0; step < 600 && arrows.length && state === 'playing'; step++) update(1/120);
+    return [targets[i].hit, height >= bow.h / 2 - 2 && height <= HEIGHT - bow.h / 2 - 2];
+  }))`));
+  result.forEach(([hit, reachable], i) => assert.deepEqual([hit, reachable], [true, true], 'candle ' + (i + 1)));
+});
+test('wax and stone stop arrows, before and after the flame is out', async () => {
+  const g = await game();
+  const shoot = dy => g.run(`arrows=[{x:100,y:targets[0].y+${dy},w:50,h:5}]; for(let i=0;i<500;i++) update(1/120); [targets[0].hit, targets[0].stuck.length, arrows.length].join()`);
+  g.run('startLevel(0); targets=targets.slice(0,2)');
+  assert.equal(shoot(28), 'false,1,0', 'wax');
+  assert.equal(shoot(50), 'false,2,0', 'stone');
+  const before = g.run('arrowsLeft');
+  g.run('remainingTime=60');
+  assert.equal(shoot(17), 'true,2,0', 'the arrow puts out the flame and flies on');
+  assert.equal(g.run('arrowsLeft'), before + 1);
+  assert.equal(g.run('score'), 10);
+  g.run('remainingTime=60');
+  assert.equal(shoot(28), 'true,3,0', 'cold wax');
+  assert.equal(g.run('targets.length'), 2, 'the grave stays');
+});
+test('the graves of level 1 stand on the terraces of its scene', () => {
+  const { LEVELS } = require('vm').runInNewContext(fs.readFileSync(path.join(__dirname, '../js/config.js'), 'utf8') + '\n({ LEVELS })');
+  assert.equal(LEVELS[0].graves.length, LEVELS[0].targets);
+  for (const [x, ground] of LEVELS[0].graves) assert.ok(TERRACES.some(([left, height]) => height === ground && x >= left && x + 40 <= 800), x + ',' + ground);
 });
 test('an arrow hits an enemy that already stands before the bow', async () => {
   const g = await game();
@@ -1036,7 +1070,7 @@ test('shot feedback expires and feather damage is announced', async () => {
   g.run('update(0.3)');
   assert.equal(g.elements.shootButton['data-feedback'],'');
   g.run('magicFeathers=1; receivePlayerHit()');
-  assert.equal(g.elements.bowStatus.textContent,'Magic feather absorbed the hit!');
+  assert.equal(g.elements.bowStatus.textContent,'Crow feather absorbed the hit!');
 });
 test('drag presets scale relative movement and persist across reloads', async () => {
   for (const [preset, expected] of [[0,281],[1,288],[2,298]]) {
@@ -1168,7 +1202,7 @@ test('defeat reports timer, ammunition and unprotected enemy contact', async () 
   for(const [setup,reason] of [
     ['remainingTime=0; checkGameOver()','Time ran out.'],
     ['arrowsLeft=0; arrows=[]; checkGameOver()','No arrows left.'],
-    ['receivePlayerHit()','An enemy hit you with no magic feathers left.']
+    ['receivePlayerHit()','An enemy hit you with no crow feathers left.']
   ]) {
     const g=await game();
     g.run('start(); '+setup);
@@ -1203,7 +1237,7 @@ test('every target type draws valid frames alive and through its whole hit anima
   g.run(`for (const level of LEVELS) for (const target of createTargets(level)) {
     for (let i=0;i<60;i++) { target.motionTime=i/30; renderTarget(target); targetTypeOf(target).drawFront?.(target); }
     target.hit=true;
-    for (let i=0;i<60;i++) { target.popTime=i/60*targetTypeOf(target).popDuration; renderTarget(target); }
+    for (let i=0;i<120;i++) { target.popTime=i/120*Math.min(2.5, targetTypeOf(target).popDuration); renderTarget(target); targetTypeOf(target).drawFront?.(target); }
   }`);
   const { SPRITES } = readConfig();
   const seen = new Map();
@@ -1212,7 +1246,7 @@ test('every target type draws valid frames alive and through its whole hit anima
     assert.ok(SPRITES[name], name);
     assert.deepEqual([...frames].sort((a, b) => a - b), Array.from({ length: SPRITES[name].frames }, (_, i) => i), name);
   }
-  for (const name of ['balloon_red', 'balloon_yellow', 'balloon_yellow_pop', 'bubble_pop', 'butterfly', 'slime_pop', 'fireball_pop', 'vulture_pop', 'whirl_pop', 'tree', 'tree_pop', 'target', 'pyronian', 'pyronian_pop', 'fairy']) assert.ok(seen.has(name), name);
+  for (const name of ['candle', 'candle_pop', 'grave', 'glow', 'soul', 'balloon_red', 'balloon_yellow', 'balloon_yellow_pop', 'bubble_pop', 'butterfly', 'slime_pop', 'fireball_pop', 'vulture_pop', 'whirl_pop', 'tree', 'tree_pop', 'target', 'pyronian', 'pyronian_pop', 'fairy']) assert.ok(seen.has(name), name);
 });
 test('page loads every script and every level has a complete target type', async () => {
   const root = path.join(__dirname, '..');

@@ -10,6 +10,8 @@
 //   sprite(target)         name of the looping sprite; the default is the target type
 //   stopsArrow             a hit consumes the arrow instead of letting it fly on
 //   points                 score for a hit; the default is 10
+//   blocks(arrow, target)  whether something solid around the target stops the arrow, before or after a hit
+//   sound                  effect played by a hit; the default is 'hit'
 //   onArrowHit(arrow, target)  runs for each arrow that hits
 //   onArrowMiss(arrow, target)  runs for each arrow that does not hit
 //   hostile                touching the archer costs a feather; leaving the screen counts as dodged
@@ -39,7 +41,7 @@ function targetRows(target) {
   const frames = SILHOUETTES[target.type ?? 'balloon'];
   return frames[targetFrame(target) % frames.length];
 }
-// Only the tip pierces: as in the original, a target that drifts into the shaft or the feathers is unharmed.
+// Only the tip pierces: a target that drifts into the shaft or the feathers is unharmed.
 // The tip is a few pixels long so that no thin outline slips by between two steps.
 const TIP_LENGTH = 4;
 const ARROW_TIP = SILHOUETTES.arrow[0].map(row => row.slice(-TIP_LENGTH));

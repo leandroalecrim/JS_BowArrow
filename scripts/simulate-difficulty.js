@@ -52,7 +52,8 @@ function simulatedPlayer(p, seed) {
       if (at < 0) at += 2 * range;
       return margin + (at > range ? 2 * range - at : at) + half;
     }
-    return t.y + half;
+    // Only the flame of a candle counts.
+    return t.y + (t.type === 'candle' ? 15 : half);
   }
   const hostile = t => Boolean(targetTypeOf(t).hostile);
   // Seconds an arrow shot after `wait` needs to meet the target, counted from now.

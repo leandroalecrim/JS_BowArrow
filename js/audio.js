@@ -27,6 +27,7 @@ function playSound(effect) {
   if (!soundEnabled || !audioContext || audioContext.state !== 'running') return;
   const notes = {
     shoot: [[520, 140, 0.12, 0]], reload: [[200, 420, 0.08, 0]], hit: [[900, 180, 0.09, 0]],
+    block: [[150, 70, 0.1, 0]], snuff: [[420, 110, 0.1, 0], [587, 880, 0.4, 0.08]],
     level: [[440, 440, 0.12, 0], [660, 660, 0.18, 0.14]],
     win: [[440, 440, 0.12, 0], [554, 554, 0.12, 0.14], [660, 660, 0.24, 0.28]],
     lose: [[300, 100, 0.3, 0]],

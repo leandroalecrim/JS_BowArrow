@@ -9,10 +9,14 @@ const { readPng } = require('./png.js');
 const ROOT = path.join(__dirname, '..');
 // rows limits the solid part: a balloon's knot and string do not count as a hit.
 // shape replaces the drawing: an arrow hits with its shaft and feathers, however wide its head looks.
+// rows also keeps the wax of a candle out of its flame, which is all an arrow can hit.
 // filled also counts the transparent inside, such as the air in a bubble.
 const SHAPES = {
   arrow: { sprite: 'arrow', shape: ['########', '########', '#'.repeat(50), '########', '########'] },
   balloon: { sprite: 'balloon_red', rows: 25, frames: 1 },
+  candle: { sprite: 'candle', rows: 24 },
+  wax: { sprite: 'candle_pop', frames: 16 },
+  grave: { sprite: 'grave' },
   bubble: { sprite: 'bubble', filled: true },
   slime: { sprite: 'slime' },
   fireball: { sprite: 'fireball' },

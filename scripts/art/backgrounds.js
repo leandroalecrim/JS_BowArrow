@@ -211,18 +211,48 @@ function createPicture(seed) {
   return picture;
 }
 
-function meadow(p) {
-  p.sky(['#4c8ea6', '#5698ad', '#62a2b2', '#70adb6'], 400);
-  for (const [x, y, w] of [[90, 92, 150], [470, 66, 190], [650, 178, 120], [270, 206, 110]]) p.cloud(x, y, w, ['#68a5b6', '#7ab1bd', '#89bcc3']);
-  p.below(ridge(p.random, 372, 26, 170), '#5b9a9c', '#66a4a2');
-  p.castle(566, 372, 118, ['#4f8a92', '#5f999c', '#73a9a7'], '#4b7f94');
-  p.below(ridge(p.random, 410, 22, 210), '#4c8d7c', '#5a9a84');
-  for (let x = 12; x < WIDTH; x += p.random(20, 46)) p.roundTree(x, 440 + p.random(-6, 6), p.random(34, 58), ['#3f7c6c', '#488775', '#569480'], '#3d6f66');
-  const near = ridge(p.random, 462, 16, 260);
-  p.below(near, '#4a8a5e', '#5a9a68', 4);
-  p.below(ridge(p.random, 530, 14, 300), '#417f56', '#4d8c5f', 4);
-  p.grass(near, ['#5a9a68', '#3b754f', '#64a36e'], 330);
-  p.liftPosts(['#4b7a80', '#5f8f90', '#7aa6a2'], 'cross');
+// A hillside cemetery under the moon. Its terraces hold the graves of level 1: [left end, height of the ground].
+const TERRACES = [[528, 150], [418, 285], [312, 420], [262, 560]];
+function graveyard(p) {
+  p.sky(['#3f4865', '#454f6d', '#4a5674', '#53607d', '#5d6b87'], 470);
+  for (const [r, color] of [[92, '#4d5977'], [74, '#566482'], [58, '#64738f']]) p.fill(disk(236, 128, r), color);
+  p.shade(disk(236, 128, 44), ['#93a1b4', '#a8b5c3', '#b0bbc6'], 5);
+  for (const [x, y, r] of [[222, 116, 9], [250, 140, 12], [246, 108, 5], [218, 146, 6]]) p.fill(disk(x, y, r, r * 0.8), '#97a5b7');
+  for (const [x, y, w] of [[120, 172, 150], [250, 78, 170], [560, 62, 190]]) p.cloud(x, y, w, ['#4c5876', '#586683', '#66748f']);
+  p.below(ridge(p.random, 372, 30, 160), '#485573', '#52607d');
+  // The chapel, roofless, with one arch still standing
+  const chapel = ['#3f4a67', '#475371', '#56637f'];
+  p.shade(join(rect(330, 268, 34, 130), polygon([326, 270], [347, 206], [368, 270]), polygon([364, 318], [392, 306], [408, 330], [430, 322], [430, 400], [364, 400])), chapel, 3);
+  p.fill(join(rect(342, 292, 10, 22), disk(347, 292, 5, 8)), '#5d6b87');
+  p.fill(join(rect(384, 350, 14, 50), disk(391, 350, 7, 11)), '#5d6b87');
+  p.fill(join(rect(345, 190, 3, 20), rect(340, 195, 13, 3)), chapel[1]);
+  p.below(ridge(p.random, 410, 18, 190), '#434f6a', '#4d5a75');
+  for (const [x, y, size, lean] of [[214, 440, 150, 0.12], [292, 412, 90, -0.1]]) p.bareTree(x, y, size, '#3b4560', lean);
+  // The iron fence
+  const low = ridge(p.random, 470, 10, 240);
+  for (let x = 108; x < 330; x += 15) { p.fill(rect(x, low(x) - 44, 3, 60), '#3a445e'); p.fill(polygon([x - 2, low(x) - 43], [x + 1.5, low(x) - 52], [x + 5, low(x) - 43]), '#3a445e'); }
+  p.fill(line(104, low(104) - 34, 330, low(330) - 34, 3), '#3a445e');
+  p.below(low, '#3f4c5e', '#4b596a', 4);
+  p.grass(low, ['#4b596a', '#38445a', '#536273'], 150);
+  // Terraces, each on a wall of stones
+  TERRACES.forEach(([left, ground], i) => {
+    const bottom = i + 1 < TERRACES.length ? TERRACES[i + 1][1] : HEIGHT;
+    const bank = polygon([left, ground], [WIDTH, ground], [WIDTH, bottom + 4], [left - 70, bottom + 4], [left - 34, ground + 46], [left - 12, ground + 12]);
+    p.fill(bank, '#414d61');
+    for (let y = ground + 16; y < bottom - 8; y += 15) {
+      for (let x = left - 60 + p.random(0, 20); x < WIDTH;) {
+        const wide = p.random(20, 46);
+        const stone = rect(x, y, wide - 3, 12);
+        if (p.random() < 0.55 && bank.has(x, y) && bank.has(x, y + 12)) p.shade(stone, ['#3c475b', '#465368', '#4e5c71'], 2);
+        x += wide;
+      }
+    }
+    p.fill({ box: bank.box, has: (x, y) => bank.has(x, y) && y < ground + 12 }, '#4a5a66');
+    p.fill({ box: bank.box, has: (x, y) => bank.has(x, y) && y < ground + 4 }, '#5b6c76');
+    for (let x = left; x < WIDTH; x += p.random(5, 15)) p.fill(polygon([x, ground + 1], [x + p.random(-3, 5), ground - p.random(3, 8)], [x + 3, ground + 1]), '#54656f');
+    for (let x = left; x < WIDTH; x += p.random(6, 18)) p.fill(rect(x, ground + 12, p.random(3, 9), p.random(2, 7)), '#4a5a66');
+  });
+  p.liftPosts(['#3b4258', '#4f586f', '#68728a'], 'cross');
 }
 function village(p) {
   p.sky(['#4a7fa8', '#558ab0', '#6195b6', '#6fa0ba'], 380);
@@ -468,7 +498,7 @@ function dungeon(p) {
 
 // Named by the scene of each level in js/config.js. The number seeds the random details.
 const BACKGROUNDS = {
-  meadow: [meadow, 11],
+  graveyard: [graveyard, 11],
   village: [village, 22],
   garden: [garden, 33],
   swamp: [swamp, 44],
@@ -487,4 +517,4 @@ function drawBackground(name) {
   draw(picture);
   return { width: WIDTH, height: HEIGHT, pixels: picture.pixels };
 }
-module.exports = { BACKGROUNDS, drawBackground };
+module.exports = { BACKGROUNDS, TERRACES, drawBackground };

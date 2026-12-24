@@ -14,7 +14,7 @@ function overlayContent() {
     case 'transition': return { title: 'Level ' + currLevel.id + ' complete!', text: 'Next: ' + (LEVELS[levelIndex + 1]?.goal ?? '') };
     case 'lost': return { title: 'Game Over', text: defeatReason };
     case 'won': return { title: 'You win!', text: 'Final score: ' + score };
-    default: return { title: 'Bow and Arrow' };
+    default: return { title: 'The Tallow King', text: 'While his candles burn, the king cannot die. Take back the souls.' };
   }
 }
 function updateOverlay() {
