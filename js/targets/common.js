@@ -8,6 +8,8 @@
 //                          using the entry of SILHOUETTES named after the target type
 //   sprite(target)         name of the looping sprite; the default is the target type
 //   stopsArrow             a hit consumes the arrow instead of letting it fly on
+//   points                 score for a hit; the default is 10
+//   onArrowHit(arrow, target)  runs for each arrow that hits
 //   onArrowMiss(arrow, target)  runs for each arrow that does not hit
 //   hostile                touching the archer costs a feather; leaving the screen counts as dodged
 //   huntsMessenger         touching the archer or dove, or escaping, fails the messenger mission
@@ -51,10 +53,10 @@ function drawTarget(target, popDuration) {
 function renderTarget(target) {
   targetTypeOf(target).draw(target);
 }
-// Vertical patrol shared by bubbles and the bullseye.
-function moveBetweenEdges(target, dt) {
-  const top = 16;
-  const bottom = HEIGHT - target.h - 16;
+// Vertical patrol shared by bubbles and the bullseyes. A negative margin turns beyond the screen.
+function moveBetweenEdges(target, dt, margin = 16) {
+  const top = margin;
+  const bottom = HEIGHT - target.h - margin;
   target.y += target.direction * target.speed * dt;
   // Reflect overshoot instead of teleporting when a target reaches an edge.
   while (target.y < top || target.y > bottom) {
