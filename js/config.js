@@ -9,60 +9,72 @@ const BONUS_POINTS = 100;
 const YELLOW_PENALTY = 10;
 // More unused arrows than this stay behind when a level starts, so a miss keeps its cost.
 const MAX_CARRIED_ARROWS = 10;
-const DEFAULT_BACKGROUND = 'green';
 
 // targetType names an entry of TARGET_TYPES (js/targets/). messenger adds the dove that must not be hit,
 // forest the flame that lights arrows and the apples the trees throw, clouds the ones that hide arrows.
+// scene names the picture in images/backgrounds/; background is its main color, used by the HUD and until it loads.
 const LEVELS = [
   {
     id: 1, description: 'Practice', goal: 'Shoot all red balloons.',
     targetType: 'balloon', targets: 15, arrow: 20, time: 60, speed: 60,
     firstColumn: 400, spawnType: 'line', sway: 0, swayRate: 0,
+    scene: 'meadow', background: '#5698ad',
   },
   {
     id: 2, description: 'Avoid the yellow balloons', goal: 'Shoot red balloons. Avoid yellow balloons.',
     targetType: 'balloon', targets: 15, friendlyTargets: 5, arrow: 20, time: 90, speed: 80,
     firstColumn: 290, spawnType: 'random', sway: 10, swayRate: 1.0,
+    scene: 'village', background: '#558ab0',
   },
   {
     id: 3, description: 'Butterflies in bubbles', goal: 'Pop the bubbles to free every butterfly.',
     targetType: 'bubble', targets: 15, arrow: 20, time: 75, speed: 75,
+    scene: 'garden', background: '#458162',
   },
   {
     id: 4, description: 'SLIMED — survive the swamp', goal: 'Shoot or dodge the slimes. Feathers protect against contact.',
-    targetType: 'slime', targets: 12, arrow: 20, time: 90, speed: 55, background: '#314b32',
+    targetType: 'slime', targets: 12, arrow: 20, time: 90, speed: 55,
+    scene: 'swamp', background: '#5c5b77',
   },
   {
     id: 5, description: 'Bulls Eye — hit the white center', goal: 'You need a bull\'s eye to continue: hit the white center of the moving target.',
     targetType: 'bullseye', targets: 1, arrow: 20, time: 90, speed: 54, start: { y: 55, direction: -1 },
+    scene: 'tournament_day', background: '#548fa6',
   },
   {
     id: 6, description: 'FIREBALLS — shoot or dodge the lava rocks', goal: 'Shoot or dodge the fireballs. Feathers protect against contact.',
-    targetType: 'fireball', targets: 18, arrow: 20, time: 90, speed: 95, background: '#493b32',
+    targetType: 'fireball', targets: 18, arrow: 20, time: 90, speed: 95,
+    scene: 'volcano', background: '#536375',
   },
   {
     id: 7, description: 'Unfriendly Skies — protect the white dove', goal: 'Shoot every vulture. Protect the white dove and let none pass.',
-    targetType: 'vulture', targets: 12, arrow: 20, time: 90, speed: 60, background: '#688c9d', messenger: true,
+    targetType: 'vulture', targets: 12, arrow: 20, time: 90, speed: 60, messenger: true,
+    scene: 'skies', background: '#5487aa',
   },
   {
     id: 8, description: 'Whrrrrrrrrr — survive the whirling blades', goal: 'Shoot or dodge the whirling blades. Feathers protect against contact.',
     targetType: 'whirl', targets: 75, arrow: 20, time: 75, speed: 165,
+    scene: 'windmills', background: '#478883',
   },
   {
     id: 9, description: 'Dark Forest — burn the angry trees', goal: 'Shoot through the rising flame to light your arrow and burn every tree. Dodge the apples.',
     targetType: 'tree', targets: 7, arrow: 20, time: 120, speed: 0, forest: true,
+    scene: 'dark_forest', background: '#456876',
   },
   {
     id: 10, description: 'Bulls Eye — test your skill again', goal: 'You need a bull\'s eye to continue. The outer rings only give points.',
     targetType: 'bullseye', targets: 1, arrow: 20, time: 90, speed: 54, start: { y: 390, direction: 1 },
+    scene: 'tournament_dusk', background: '#64638d',
   },
   {
     id: 11, description: 'Marching Pyronians — shoot them while they are dark', goal: 'Bright Pyronians burn your arrows. Shoot them while they are dark, or get out of their way.',
     targetType: 'pyronian', targets: 100, arrow: 20, time: 90, speed: 127,
+    scene: 'ash_valley', background: '#6a848b',
   },
   {
     id: 12, description: 'Imprisoned — free the fairies', goal: 'Pop the bubbles to free every fairy. The strange clouds hide your arrows.',
     targetType: 'fairy', targets: 10, arrow: 20, time: 90, speed: 54, clouds: true,
+    scene: 'dungeon', background: '#646474',
   },
 ];
 

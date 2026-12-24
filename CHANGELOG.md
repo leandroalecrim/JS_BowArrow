@@ -7,6 +7,7 @@
 - New design for the archer: a hooded Robin Hood with a cloak, leather and shading. The bow, the arrows and the quiver match it: laminated wood with gold bands, steel heads and a wine leather quiver. Sizes, positions and rules are the same.
 - New look for the red and yellow balloons: shading, a shine that slides, a knot, and a pop with a flash and falling scraps. Their size and where arrows hit them are the same.
 - New look for all other targets and enemies, in the same style: bubbles, butterflies, slimes, the bullseye, fireballs, vultures, the dove, whirling blades, trees, Pyronians, fairies and clouds, with their hit animations, and also the apples, the flame and the burning arrow. Sizes, rules and where arrows hit are the same.
+- Each level has a scene behind it instead of a plain color: meadow, village, garden, swamp, tournament by day and at dusk, volcano, sky, windmills, dark forest, ash valley and dungeon. The HUD follows its colors.
 - The HUD is part of the game's picture: a strip in the level's color with icons, warnings for low arrows and time, and a time bar. The text line below the game is gone, so the picture is larger on computers.
 - The pause menu shows the goal of the level.
 - Only the tip of a flying arrow hits, as in the original. Balloons and bubbles that drift into the shaft or the feathers stay whole.
