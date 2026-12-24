@@ -4,7 +4,8 @@
 //   draw(target)           rendering, including the hit animation
 //   popDuration            seconds the hit animation stays on screen
 // and optionally:
-//   collides(box, target)  arrow collision; the default is the target's rectangle
+//   collides(arrow, target)  arrow collision; the default compares the visible pixels of both sprites,
+//                          using the entry of SILHOUETTES named after the target type
 //   stopsArrow             a hit consumes the arrow instead of letting it fly on
 //   onArrowMiss(arrow, target)  runs for each arrow that does not hit
 //   hostile                touching the archer costs a feather; leaving the screen counts as dodged
@@ -26,8 +27,8 @@ function updateTargetMotion(target, dt) {
   targetTypeOf(target).move(target, dt);
 }
 function targetCollision(arrow, target) {
-  const collides = targetTypeOf(target).collides ?? collision;
-  return collides(arrowHitbox(arrow), target);
+  const collides = targetTypeOf(target).collides;
+  return collides ? collides(arrow, target) : silhouettesTouch('arrow', arrow, target.type ?? 'balloon', target);
 }
 function renderTarget(target) {
   targetTypeOf(target).draw(target);

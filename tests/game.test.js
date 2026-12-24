@@ -3,6 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const { readPng } = require('../scripts/png.js');
+const { buildSilhouettes } = require('../scripts/build-silhouettes.js');
 // Load the same scripts, in the same order, as the page does.
 const page = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
 const scripts = [...page.matchAll(/<script src="([^"]+)"/g)].map(([, src]) => {
@@ -230,8 +231,35 @@ test('arrow collision matches the visible 32x5 sprite', async () => {
   assert.equal(g.run('arrows[0].h'), 5);
   assert.equal(g.run('bow.w'), 64);
   assert.equal(g.run('bow.h'), 64);
-  assert.equal(g.run('collision(arrowHitbox({x:100,y:100,w:32,h:5}), {x:110,y:104,w:25,h:46})'), true);
-  assert.equal(g.run('collision(arrowHitbox({x:100,y:100,w:32,h:5}), {x:110,y:110,w:25,h:46})'), false);
+});
+test('silhouettes are up to date with the sprites', () => {
+  const saved = fs.readFileSync(path.join(__dirname, '../js/silhouettes.js'), 'utf8').replace(/\r\n/g, '\n');
+  assert.equal(saved, buildSilhouettes(), 'Run node scripts/build-silhouettes.js');
+});
+test('arrows hit only where the target is visible', async () => {
+  const g = await game();
+  const hits = (type, x, y) => g.run(`targetCollision({x:${x},y:${y},w:32,h:5},{type:'${type}',x:300,y:300})`);
+  assert.equal(hits('balloon', 285, 310), true);
+  assert.equal(hits('balloon', 285, 330), false, 'balloon string');
+  assert.equal(hits('balloon', 270, 310), false, 'transparent margin beside the balloon');
+  assert.equal(hits('slime', 272, 302), false, 'transparent corner above the slime');
+  assert.equal(hits('slime', 285, 312), true);
+  assert.equal(hits('fireball', 272, 300), false, 'transparent corner above the fireball');
+  assert.equal(hits('fireball', 285, 310), true);
+  assert.equal(hits('vulture', 272, 302), false, 'empty space above the beak');
+  assert.equal(hits('vulture', 285, 316), true);
+});
+test('arrows cannot hit enemies that are still off screen', async () => {
+  const g = await game();
+  g.run('startLevel(3); targets[0].x=802; targets[0].y=100; arrows=[{x:785,y:110,w:32,h:5}]; update(1/120)');
+  assert.equal(g.run('targets[0].hit'), false);
+  g.run('targets[0].x=780; arrows=[{x:760,y:110,w:32,h:5}]; update(1/120)');
+  assert.equal(g.run('targets[0].hit'), true);
+});
+test('an arrow passing over the dove without touching it is harmless', async () => {
+  const g = await game();
+  g.run('startLevel(6); arrows=[{x:98,y:278,w:32,h:5}]; dove.x=128; update(1/120)');
+  assert.equal(g.run('state'), 'playing');
 });
 test('level 2 stays active while time, ammunition and targets remain', async () => {
   const g = await game();
@@ -460,20 +488,23 @@ test('bullseye moves vertically, reflects at edges and freezes on pause', async 
 });
 test('outer rings absorb arrows without reward and gold center advances', async () => {
   const g=await game();
-  g.run('startLevel(4); targets[0].speed=0; arrowsLeft=3; arrows=[{x:672,y:280,w:32,h:5}]; update(1/120)');
+  g.run('startLevel(4); targets[0].speed=0; arrowsLeft=3; arrows=[{x:682,y:280,w:32,h:5}]; update(1/120)');
   assert.equal(g.run('arrows.length'),0);
   assert.equal(g.run('score'),0);
   assert.equal(g.run('arrowsLeft'),3);
   assert.equal(g.run('state'),'playing');
-  // Evaluate a centered shot at first contact with the disk, before it reaches the gold ring.
-  g.run('arrows=[{x:669,y:298,w:32,h:5}]; update(1/120)');
+  // The front rim does not block a centered shot: it strikes at the gold's column.
+  g.run('arrows=[{x:672,y:298,w:32,h:5}]; update(1/120)');
+  assert.equal(g.run('state'),'playing');
+  assert.equal(g.run('arrows.length'),1);
+  g.run('arrows=[{x:682,y:298,w:32,h:5}]; update(1/120)');
   assert.equal(g.run('state'),'transition');
   assert.equal(g.run('arrowsLeft'),4);
   assert.equal(g.run('checkpoint.levelIndex'),5);
 });
 test('bullseye deadline and last missed arrow lose; checkpoint restores stage 5', async () => {
   const g=await game();
-  g.run('startLevel(3); arrowsLeft=5; magicFeathers=2; targets=[]; checkGameOver(); nextLevel(); targets[0].speed=0; arrowsLeft=0; arrows=[{x:672,y:280,w:32,h:5}]; update(1/120)');
+  g.run('startLevel(3); arrowsLeft=5; magicFeathers=2; targets=[]; checkGameOver(); nextLevel(); targets[0].speed=0; arrowsLeft=0; arrows=[{x:682,y:280,w:32,h:5}]; update(1/120)');
   assert.equal(g.run('state'),'lost');
   g.run('continueCheckpoint()');
   assert.equal(g.run('currLevel.id'),5);
