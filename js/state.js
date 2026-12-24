@@ -1,0 +1,36 @@
+// Mutable state shared by the other scripts. Only game rules and input should change it.
+// state: loading, error, idle, ready, playing, paused, countdown, transition, lost or won.
+let state = 'loading';
+let resumeCountdown = 0;
+let defeatReason = '';
+
+// Current level
+let levelIndex = 0;
+let currLevel = null;
+let remainingTime = 0;
+let levelHits = 0;
+let arrows = [];
+let targets = [];
+let dove = null;
+let messageDelivered = false;
+let flame = null;
+let apples = [];
+let clouds = [];
+const bow = { x: 24, y: 268, w: 64, h: 64, empty: false, animationTime: null };
+
+// Progress carried between levels
+let score = 0;
+let highScore = readHighScore();
+let arrowsLeft = 0;
+let magicFeathers = 0;
+let checkpoint = readCheckpoint();
+
+// Short-lived effects, in seconds
+let protectionTime = 0;
+let feedbackTime = 0;
+let feedbackAction = '';
+
+// Player preferences
+let soundEnabled = readStored(SOUND_KEY) !== 'off';
+let leftHanded = readStored(LEFT_HANDED_KEY) === 'yes';
+let dragPreset = readDragPreset();

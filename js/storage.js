@@ -1,0 +1,34 @@
+// Browser storage. Every access is optional: the game must keep working when storage is blocked.
+const CHECKPOINT_KEY = 'bowArrow.checkpoint';
+const HIGH_SCORE_KEY = 'bowArrow.highScore';
+const SOUND_KEY = 'bowArrow.sound';
+const LEFT_HANDED_KEY = 'bowArrow.leftHanded';
+const DRAG_PRESET_KEY = 'bowArrow.dragPreset';
+
+function readStored(key) {
+  try { return localStorage.getItem(key); } catch { return null; }
+}
+function writeStored(key, value) {
+  try { localStorage.setItem(key, value); } catch { /* Storage is optional. */ }
+}
+function removeStored(key) {
+  try { localStorage.removeItem(key); } catch { /* Storage is optional. */ }
+}
+function readHighScore() {
+  const value = Number(readStored(HIGH_SCORE_KEY));
+  return Number.isSafeInteger(value) && value >= 0 ? value : 0;
+}
+function readDragPreset() {
+  const saved = readStored(DRAG_PRESET_KEY);
+  const parsed = Number(saved);
+  return saved !== null && Number.isInteger(parsed) && parsed >= 0 && parsed < DRAG_PRESETS.length ? parsed : 1;
+}
+function readCheckpoint() {
+  try {
+    const data = JSON.parse(readStored(CHECKPOINT_KEY));
+    if (!data || data.version !== 1 ||
+        !Number.isInteger(data.levelIndex) || data.levelIndex < 1 || data.levelIndex >= LEVELS.length ||
+        !['score', 'arrowsLeft', 'magicFeathers'].every(key => Number.isSafeInteger(data[key]) && data[key] >= 0)) return null;
+    return { version: 1, levelIndex: data.levelIndex, score: data.score, arrowsLeft: data.arrowsLeft, magicFeathers: data.magicFeathers };
+  } catch { return null; }
+}

@@ -2,23 +2,65 @@
 
 JavaScript canvas game inspired by Bow and Arrow for Windows 95.
 
-Play: https://tjsp-lalecrim.github.io/JS_BowArrow/
+Play: https://leandroalecrim.github.io/JS_BowArrow/
 
 ## Run locally
 
 Open `index.html` in a modern browser. No dependencies or build step are required.
 
+## Project structure
+
+The game uses plain scripts, loaded in order by `index.html`, so it still opens by double-clicking the page. Scripts share one global scope: a script may use names from a later one inside functions, but not while loading.
+
+| File | Responsibility |
+| --- | --- |
+| `js/config.js` | Levels, sprite names and balance values |
+| `js/storage.js` | Saved progress and preferences |
+| `js/state.js` | All shared mutable game state |
+| `js/animation.js` | Which frame of a sprite to show |
+| `js/silhouettes.js` | Solid pixels of each sprite, generated for collision |
+| `js/collision.js` | Geometry helpers |
+| `js/targets/` | One definition per target type: creation, movement, collision and drawing |
+| `js/messenger.js` | The white dove mission |
+| `js/forest.js` | The flame and the thrown apples of the forest |
+| `js/clouds.js` | The clouds that hide arrows |
+| `js/audio.js` | Sound effects |
+| `js/ui.js` | HUD, menu over the canvas, buttons and status text |
+| `js/render.js` | Canvas drawing and sprite loading |
+| `js/screen.js` | Full screen, orientation and wake lock |
+| `js/game.js` | Rules, level flow, scoring and the simulation step |
+| `js/input.js` | Mouse, touch, keyboard and button events |
+| `js/main.js` | Startup and animation loop |
+
+To add a level, append an entry to `LEVELS` in `js/config.js`. If it needs a new kind of target, add a file under `js/targets/` (the contract is described in `js/targets/common.js`), load it in `index.html` before `js/messenger.js`, and add its sprites to `SPRITES` and `scripts/art/drawings.js`.
+
+## Branches (GitFlow)
+
+| Branch | Starts from | Merges into | Purpose |
+| --- | --- | --- | --- |
+| `main` | | | Published version; each release is tagged, such as `v1.0.0` |
+| `develop` | `main` | | Integration of the next version |
+| `feature/<name>` | `develop` | `develop` | New levels, improvements and refactoring |
+| `release/<version>` | `develop` | `main` and `develop` | Final checks before publishing |
+| `hotfix/<version>` | `main` | `main` and `develop` | Urgent fixes to the published version |
+
+Merge with `--no-ff` so each feature, release and hotfix stays visible in the history. Run the tests before every merge. Each release lists its changes in `CHANGELOG.md`.
+
 ## Controls
 
 - Mouse: position the bow, then click to shoot. Click again to reload. Touch/pen: canvas gestures only move the archer; use the Shoot/Reload button to fire.
-- Keyboard: focus the game canvas; use Up/Down to move and Space to shoot or reload.
+- Keyboard: use Up/Down to move and Space to shoot or reload. Keys work wherever the focus is, except that Space still activates a focused button.
 - P, Escape, or the Pause button pauses/resumes. Losing window focus or hiding the tab automatically pauses gameplay.
 - On touch screens, drag to move; the Shoot/Reload button is also available.
 - After clearing a level, use Next Level to continue. Restart returns to level 1 and resets the score.
 
+## Screen layout
+
+The page is only the game: a thin HUD, the canvas at the largest 4:3 size that fits the window without scrolling, and a status line. The start screen, pause, level results, defeat and "How to play" appear as a menu over the canvas, which disappears during play. Restart is in that menu, so pause first to restart during a level. On devices with a touch screen the Shoot/Reload button sits beside the picture in landscape and below it in portrait.
+
 ## Gameplay improvements
 
-The practice level has straight-moving balloons. Level 2 allows 75 seconds, with balloons rising at 80 pixels per second and a gentle horizontal drift. Level 3 recreates the described butterfly-in-bubble scene: 15 bubbles move up and down in fixed columns, reverse direction at the edges and contain butterflies with animated wings. The third level allows 75 seconds and adds 20 arrows to the remaining stock. Hitting a bubble fades its rim and releases the butterfly upward; each target scores once. Bubble collision uses the circular outline rather than transparent sprite corners.
+The practice level has straight-moving balloons. Level 2 allows 75 seconds, with balloons rising at 80 pixels per second and a gentle horizontal drift. Level 3 recreates the described butterfly-in-bubble scene: 15 bubbles move up and down in fixed columns, reverse direction at the edges and contain butterflies with animated wings. The third level allows 75 seconds and adds 20 arrows to the remaining stock. Hitting a bubble fades its rim and releases the butterfly upward; each target scores once. Arrow collision compares the visible pixels of the arrow and the target, so transparent corners and a balloon's string do not count, and neither does anything outside the screen. A bubble counts as a full disk.
 
 Short synthesized effects signal shooting, reloading, hits, level completion, victory and defeat. Use Sound: On/Off to toggle them; the preference is saved when storage is available. Audio begins after a user action and is optional in browsers without Web Audio support.
 
@@ -30,16 +72,23 @@ The game preloads sprites and uses a fixed simulation step for consistent moveme
 
 ## Sprites
 
-Sprites retain their original dimensions and exact transparency masks: bow frames 64x64, balloons 25x46, arrow 32x5. Refined colors improve contrast while preserving pixel art and animation alignment. Rendering uses native sprite sizes; arrow collision matches its visible 32x5 rectangle. Originals, generation prompts and a comparison image are preserved under `images/originals` and `images/source-art`.
+All sprites are drawn in `scripts/art/drawings.js` in the style of the original Windows 3.x game: its 16 flat colors, black outlines and checkerboards for skin, cloth and fur. Shapes, proportions and poses follow the original's screens, and most sprites have the size they had there; the vultures are somewhat smaller, with colors and shape taken from a [playthrough of the original](https://www.youtube.com/watch?v=dcv-XKmUPjo). They are new drawings, not copies of the original's images. What is modern is the motion: 12 to 24 frames per animation, including the archer taking an arrow from the quiver, nocking and drawing it. `SPRITES` in `js/config.js` lists each sprite's size, number of frames and speed. The game loads `images/<name>.png`, a strip with every frame side by side. The canvas is enlarged by whole numbers on dense and full-screen displays, so the pixels stay crisp and even. Names ending in `_pop` play once after a hit.
 
-The third level adds a 32x32 bubble and two 18x18 butterfly wing frames. Their generated sources, exact prompts and visual preview are under `images/source-art` (see `bubble-prompts.md`). Yellow balloons use a canvas color filter on all existing balloon animation frames, preserving native dimensions, transparency and collision geometry. On Windows, run `./tests/sprites.test.ps1` to verify the 13 original sprites plus the dimensions and transparency of the three new assets.
+After changing a drawing or `SPRITES`, run:
+
+```sh
+node scripts/build-sprites.js
+```
+
+It needs Chrome or Edge to render the drawings, and also updates `js/silhouettes.js`, the solid pixels of each frame. Arrow collision uses the silhouette of the frame on screen. A test fails if the images, the configuration and the silhouettes disagree.
+
+The first sprites of this project are kept under `images/originals`, and the art of earlier versions under `images/source-art`.
 
 ## Verification
 
 With Node.js 16 or newer:
 
 ```sh
-node --check js/script.js
 node tests/game.test.js
 ```
 
@@ -49,8 +98,8 @@ Regression tests use simulated canvas, input, image loading, storage and animati
 
 The original help file describes carrying unused arrows forward, awarding arrows for targets, and granting protective magic feathers alongside target bonuses. The thresholds and quantities above are explicit adaptation choices. Timers remain part of this adaptation.
 
-Visual verification of stage 3 remains pending: the [original-game walkthrough](https://www.youtube.com/watch?v=dcv-XKmUPjo) could not be accessed because the organization network blocks video streaming. The current vertical-only movement has therefore been retained; it must not be described as visually verified against the original.
-The Robin Hood inspired archer uses images/archer.png, a transparent 64x64 character layer rendered beneath every existing bow animation frame. Bow dimensions, movement bounds and arrow origin are unchanged. The built-in ImageGen reference, prompt and composite preview are under images/source-art/archer-*. Rebuild the resized sprite with scripts/build-archer-sprite.ps1.
+Visual verification of stage 3 remains pending: it has not been compared with the [original-game walkthrough](https://www.youtube.com/watch?v=dcv-XKmUPjo) yet. The current vertical-only movement has therefore been retained; it must not be described as visually verified against the original.
+The Robin Hood inspired archer is drawn together with the bow, in three animations: drawing the string on reload, releasing it after a shot, and waiting with an empty bow.
 
 ## Level 4: SLIMED
 
@@ -63,29 +112,76 @@ Completing a non-final level automatically saves the next level, score, unused a
 
 ## Level 5: Bulls Eye
 
-The fifth stage is an accuracy challenge inspired by the original requirement to score a bullseye: https://en.everybodywiki.com/Bow_and_Arrow_(pc_game). One 80-pixel target moves vertically at 70 pixels per second and reverses at the boundaries. Its concentric rings use the transparent ImageGen sprite images/target.png, normalized to 80x80 by scripts/build-target-sprite.ps1; the gold center has an 8-pixel radius. Aim a horizontal arrow through the gold center: aim is evaluated at the arrow tip's first contact with the target, so the front rim cannot block a correctly aligned shot. Outer-ring hits consume the fired arrow, briefly flash the rim and give no rewards. A bullseye completes the stage with normal hit and completion rewards.
+The first accuracy test. As in the original, it is the same test as stage 10, described there: same target, speed, rings and rules. Only the start differs: here the target begins near the top, moving up, as in the [full playthrough](https://www.youtube.com/watch?v=dcv-XKmUPjo) (3:56).
 
-The stage allows 75 seconds and supplies 20 arrows in addition to carried stock. No enemies attack here; feathers are preserved. Clearing level 4 saves a checkpoint for level 5. Continue restores that checkpoint after failure. Completing level 5 saves a checkpoint and unlocks level 6. Movement, sizes and timer are adaptation choices, not visually verified original values.
-The stage-5 target is tilted toward the archer on the left. Its 80x80 sprite contains a centered 40x80 elliptical disk; collision ignores the transparent side margins. The gold scoring tolerance remains 8 pixels vertically. The edited ImageGen source and exact prompt are target-angled-reference.png and target-angled-prompt.md under images/source-art.
+The stage allows 90 seconds and supplies 20 arrows in addition to carried stock. No enemies attack here; feathers are preserved. Clearing level 4 saves a checkpoint for level 5. Continue restores that checkpoint after failure. Completing level 5 saves a checkpoint and unlocks level 6.
 
 ## Level 6: FIREBALLS
 
 Inspired by the original erupting hillside and incoming flaming lava rocks (https://en.everybodywiki.com/Bow_and_Arrow_(pc_game)). Eighteen fireballs approach horizontally from the right at 95–115 pixels per second, staggered across the wave. Shoot them for the standard rewards or dodge vertically; passed fireballs give no rewards. Contact consumes a feather and grants one second of protection; without feathers it ends the game. Resolve all eighteen to win. The stage lasts 90 seconds and adds 20 arrows to carried stock. These quantities and trajectories are adaptation choices.
 
-The transparent ImageGen sprite images/fireball.png is 40x24. Its rock leads on the LEFT and flames trail on the RIGHT, facing the archer's side of the screen; orientation was visually checked in the generated reference and runtime sprite. Rebuild with scripts/build-fireball-sprite.ps1. Source artwork and exact prompt are under images/source-art/fireball-*. Clearing stage 6 saves a checkpoint and unlocks stage 7.
+The fireball sprite is 50x22. Its rock leads on the LEFT and flames trail on the RIGHT, facing the archer's side of the screen. Clearing stage 6 saves a checkpoint and unlocks stage 7.
 ## Level 7: Unfriendly Skies
 
-Protect the white messenger dove and shoot all twelve hostile vultures. The vultures fly leftward at 80–90 pixels per second and approach the dove vertically. The dove waits near the archer and flies to the right once every vulture has been shot. A friendly hit, an enemy reaching the dove, a vulture passing the archer (including contact), timeout or exhausted ammunition ends the attempt. Feathers cannot restore a failed messenger mission. Successful delivery sets messageDelivered for subsequent story stages. Stage 7 is currently the last implemented stage, so delivery wins and clears the checkpoint.
+Protect the white messenger dove and shoot all twelve hostile vultures. The vultures fly leftward at 80–90 pixels per second and approach the dove vertically. The dove waits near the archer and flies to the right once every vulture has been shot. A friendly hit, an enemy reaching the dove, a vulture passing the archer (including contact), timeout or exhausted ammunition ends the attempt. Feathers cannot restore a failed messenger mission. Successful delivery sets messageDelivered for subsequent story stages. Delivery completes the stage, saves a checkpoint and unlocks stage 8.
 
 The stage grants 20 arrows on top of carried stock and lasts 90 seconds. Continue restores the stage-7 checkpoint with fresh enemies and a healthy dove. Restart resets the messenger. Movement and quantities are adaptation choices. Theme reference: https://en.everybodywiki.com/Bow_and_Arrow_(pc_game). The original help file specifically requires saving the dove and stopping all vultures.
 
-The transparent ImageGen bird sprites are images/vulture.png (40x28, facing LEFT toward the archer) and images/dove.png (32x24, facing RIGHT toward its delivery destination). Exact prompts and references are under images/source-art. Rebuild with scripts/build-bird-sprites.ps1.
+The bird sprites are images/vulture.png (40x28, facing LEFT toward the archer) and images/dove.png (28x26, facing RIGHT toward its delivery destination). The dove carries the message.
+## Level 8: Whrrrrrrrrr
+
+Seventy-five whirling blades cross the screen from right to left. Shoot them for the standard rewards or dodge vertically; passed blades give no rewards. Contact consumes a feather and grants one second of protection; without feathers it ends the game. The stage ends when the whole wave has been shot or has passed, and unlocks stage 9.
+
+Measured on the original, from a [screenshot](https://www.myabandonware.com/game/bow-and-arrow-qg2) and a [full playthrough](https://www.youtube.com/watch?v=dcv-XKmUPjo): the three white blades with a pink outline and their size, the plain green background, the straight horizontal flight at random heights, one blade every 80 pixels, a speed of about 165 pixels per second, about 75 blades, a rotation of about a third of a turn every 0.17 seconds, and a hit that breaks the hub and stops the blades where they are.
+
+Adaptation choices: the direction of rotation (the original alternates two frames, which does not show it), the blades drifting apart after a hit, the rewards, the feather rule on contact, the 20 arrows and the 75-second limit. In the original an arrow disappears when it hits; here it flies on, as in the other stages. The original's screen is also narrower and lower, so blades there leave less room to dodge.
+
+The sprite images/whirl.png is 32x32.
+
+## Level 9: Dark Forest
+
+Seven angry trees line the right edge and take turns throwing apples straight at the archer's side. A plain arrow is lost against the bark. An arrow that crosses the flame rising through the middle of the screen catches fire, and a burning arrow destroys a tree. An apple consumes a feather and grants one second of protection; without feathers it ends the game. The stage ends when every tree has burned. Completing it unlocks stage 10.
+
+Seen or measured on the original, from the [full playthrough](https://www.youtube.com/watch?v=dcv-XKmUPjo) (8:25 to 8:51): the plain green background, the trees' two poses, size and spacing, the two alternating groups that each throw about every 3 seconds, the apples' straight flight at about 125 pixels per second, the flame a little right of the center and its 9.1-second cycle from bottom to top, plain arrows stopping at the trees, burning arrows destroying them, and the charred snag left for an instant.
+
+Adaptation choices: seven trees instead of five, because this screen is taller (the original's five also fill its edge); a flame faster than the original's 56 pixels per second, to keep its cycle on the taller screen; arrows passing through apples, and the penalty for being hit by one, neither of which the video shows; the frames between the two poses; the rewards; the 20 arrows and the 120-second limit.
+
+## Level 10: Bulls Eye
+
+The second accuracy test. One small target slides up and down near the right edge, leaves the screen at both ends and comes back. The black, red and blue rings give 10, 20 and 30 points, keep the arrow stuck in the target and do not return it. The white center gives 200 points and ends the stage. Nothing attacks here. Completing it unlocks stage 11.
+
+Seen or measured on the original, from the [full playthrough](https://www.youtube.com/watch?v=dcv-XKmUPjo) (9:11 to 10:22): the plain green background, the target's size, colors and distance from the right edge, its constant speed of about 54 pixels per second, the turn only after leaving the screen, the start low on the screen moving down, the arrows that stay stuck and move with the target, the points of each ring (100, 200, 300 and 2000, in a game where a balloon gives 100; here everything is ten times smaller) and the center ending the stage. The original's stage 5 is the same test, with the same target and speed.
+
+Adaptation choices: the center accepts a shaft up to 3 pixels away, a little more than its drawing; the target quivers when struck; arrows are not returned by the outer rings, which the video does not make clear; the 20 arrows and the 90-second limit. This screen is taller than the original's, so each crossing takes longer.
+
+The sprite images/target.png is 20x40.
+
+## Level 11: Marching Pyronians
+
+One hundred fire walkers march in a straight line from the right edge. Each one keeps switching between dark and bright red, about twice a second. An arrow puts out a dark one, for 20 points and the standard rewards, and flies on; a bright one burns the arrow and keeps marching. Contact consumes a feather and grants one second of protection; without feathers it ends the game. The stage ends when the whole march has been shot or has passed. Completing it unlocks stage 12.
+
+Seen or measured on the original, from the [full playthrough](https://www.youtube.com/watch?v=dcv-XKmUPjo) (10:22 to 13:10, three attempts): the plain green background, the two poses, their colors and size, the 100 walkers, one every 80 pixels at random heights, the straight march at about 127 pixels per second, the 0.55-second cycle, half dark and half bright, that starts dark as each one enters, the arrow destroyed by a bright one, the arrow that flies on after hitting a dark one, the 200 points per hit (20 here, where everything is ten times smaller), the yellow outline left for an instant, contact ending the game, and the stage ending once the march has passed.
+
+Adaptation choices: the frames between the two poses; the outline crumbling before it disappears; the feather rule on contact, since the video never shows whether feathers help here; the returned arrows and the bonus every ten hits; the 20 arrows and the 90-second limit. This screen is taller and wider than the original's, which leaves more room to dodge.
+
+The sprite images/pyronian.png is 32x48. Its first half is dark and its second half bright, and the game uses that to decide which arrows burn.
+
+## Level 12: Imprisoned
+
+Ten fairies are held in bubbles that slide up and down in fixed columns, leave the screen at both ends and come back. Popping a bubble frees its fairy, which flies away to the upper left, for 7 points and the standard rewards. The arrow flies on. Three strange clouds move the same way in front of the bubbles: arrows pass behind them unharmed and are out of sight meanwhile. Nothing attacks here. It is the last stage of the original's shareware version and the last implemented here, so freeing every fairy wins and clears the checkpoint.
+
+Seen or measured on the original, from the [full playthrough](https://www.youtube.com/watch?v=dcv-XKmUPjo) (13:10 to 14:14): the plain green background, the clouds, fairies and bubbles and their sizes, the row of 13 columns, 30 pixels apart, with the three clouds first, the two speeds of about 54 and 72 pixels per second, the faster ones starting downward, the turn only after leaving the screen, the arrow that flies on after popping a bubble, the freed fairy's flight at about 70 pixels per second on each axis, in front of the clouds, the arrow that crosses two clouds hidden behind them with no effect, and the stage ending with the last fairy.
+
+Adaptation choices: the 7 points, because the original gave between 50 and 90 per fairy (everything is ten times smaller here) by a rule the video does not make clear; the random start of each column and the one-in-three chance of starting downward (4 of the 13 did in the video); the beating wings and the swelling clouds, which are still in the original; the row placed near the middle of this wider screen; the returned arrows; the 20 arrows and the 90-second limit. The arrow crosses clouds only once in the video, so another effect cannot be ruled out.
+
+The sprites are images/fairy.png (22x30) and images/cloud.png (30x43). The bubble is the one of stage 3.
+
 ## Mobile and full screen
 
-Full Screen uses native browser fullscreen when supported, and otherwise expands the layout within the browser viewport. Exit Full Screen returns to the normal layout. The compact HUD and controls remain visible; the game preserves its 4:3 aspect ratio and input mapping accounts for letterboxing. The layout uses dynamic viewport height and safe-area padding. Touch and pen input on the canvas never fires: movement and shooting are separate, so dragging cannot spend arrows. Mouse clicks and Space retain their existing behavior. The Shoot/Reload button has a larger touch target. Native fullscreen availability depends on the browser; real-device visual verification is still pending.
+The layout always fills the browser window. Full Screen uses native browser fullscreen; the button is hidden where it is not supported, such as on iPhone. The HUD and controls remain visible and the game preserves its 4:3 aspect ratio. The layout uses dynamic viewport height and safe-area padding. Touch and pen input on the canvas never fires: movement and shooting are separate, so dragging cannot spend arrows. Mouse clicks and Space retain their existing behavior. The Shoot/Reload button has a larger touch target. Native fullscreen availability depends on the browser; real-device visual verification is still pending.
 ### Mobile comfort
 
-Touch/pen dragging is relative: the initial touch never repositions the archer, and subsequent finger movement follows the current canvas scale. A separate second finger can press Shoot/Reload immediately while dragging continues; generated click events are suppressed to avoid duplicate actions. Gestures clear on pause, restart, pointer cancellation and resize. Controls: Left/Right chooses the shooting button side and saves that preference. Coarse-pointer devices show the stage objective and Begin Level before the timer starts, including checkpoint retries. Portrait displays a rotation hint; landscape uses compact HUD spacing. Shot/reload buttons briefly change color and status text announces shots, reloads and feather protection. Real Android/iPhone testing remains pending.
+Touch/pen dragging is relative: the initial touch never repositions the archer, and subsequent finger movement follows the current canvas scale. A separate second finger can press Shoot/Reload immediately while dragging continues; generated click events are suppressed to avoid duplicate actions. Gestures clear on pause, restart, pointer cancellation and resize. Controls: Left/Right chooses the shooting button side and saves that preference. Coarse-pointer devices show the stage objective and Begin Level before the timer starts, including checkpoint retries. In portrait, the menu suggests rotating the phone. Shot/reload buttons briefly change color and status text announces shots, reloads and feather protection. Real Android/iPhone testing remains pending.
 
 Drag sensitivity cycles through Normal (1x), Fast (1.5x), and Slow (0.65x) using the Drag button. It affects touch/pen relative movement and preserves mouse/keyboard behavior. The chosen preset is saved in browser storage; invalid preferences fall back to Normal. Changing sensitivity ends the current movement gesture; touch the canvas again to continue dragging.
 
@@ -95,6 +191,6 @@ Native full screen requests landscape orientation through Screen Orientation API
 
 On coarse-pointer devices, Resume displays a three-second countdown before gameplay restarts. Stage time, enemies, animations and ammunition remain frozen during the countdown. Pause, opening Options or leaving the tab cancels it; the next Resume starts again at three. Desktop resume remains immediate.
 
-Fullscreen play requests a screen wake lock to prevent automatic dimming/locking on supported secure browser contexts. Pausing, leaving fullscreen or completing/losing a stage releases it. Resume requests it again. Options shows active/inactive/unavailable status. Unsupported or denied requests do not affect gameplay; system power settings may release the lock. Real-device validation remains pending.
+Fullscreen play (or any play where native fullscreen is not supported) requests a screen wake lock to prevent automatic dimming/locking on supported secure browser contexts. Pausing, leaving fullscreen or completing/losing a stage releases it. Resume requests it again. Options shows active/inactive/unavailable status. Unsupported or denied requests do not affect gameplay; system power settings may release the lock. Real-device validation remains pending.
 
 Defeat messages explain whether the cause was timeout, exhausted arrows, an unprotected enemy hit, friendly fire on the dove, capture, or an escaped vulture. The canvas and status text indicate Continue when a checkpoint exists, otherwise Restart. Starting/retrying a level clears the old reason.

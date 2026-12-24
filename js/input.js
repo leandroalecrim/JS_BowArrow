@@ -1,0 +1,133 @@
+// Mouse, touch, keyboard and button events. Translates input into calls to the game rules.
+const keys = new Set();
+let movementPointer = null;
+let suppressShootClick = false;
+
+// Full-screen canvas may have letterboxing; map touches to the actual picture.
+function visiblePicture() {
+  const rect = cnv.getBoundingClientRect();
+  const height = Number.isFinite(rect.width) ? Math.min(rect.height, rect.width * HEIGHT / WIDTH) : rect.height;
+  return { top: rect.top + (rect.height - height) / 2, height };
+}
+function positionBow(event) {
+  if (state !== 'playing') return;
+  const picture = visiblePicture();
+  if (picture.height <= 0) return;
+  moveBowTo((event.clientY - picture.top) * HEIGHT / picture.height - bow.h / 2);
+}
+
+// Canvas: mouse aims and shoots, touch and pen only drag.
+cnv.addEventListener('pointermove', event => {
+  if (event.pointerType === 'mouse') return positionBow(event);
+  if (state !== 'playing' || !movementPointer || event.pointerId !== movementPointer.id) return;
+  const { height } = visiblePicture();
+  if (height <= 0) return;
+  moveBowTo(bow.y + (event.clientY - movementPointer.y) * HEIGHT / height * DRAG_PRESETS[dragPreset].multiplier);
+  movementPointer.y = event.clientY;
+});
+cnv.addEventListener('pointerdown', event => {
+  if (event.button !== 0 || state !== 'playing') return;
+  if (event.pointerType !== 'mouse' && movementPointer) return;
+  event.preventDefault();
+  focusGame();
+  cnv.setPointerCapture(event.pointerId);
+  if (event.pointerType === 'mouse') {
+    positionBow(event);
+    shootOrReload();
+  } else {
+    // Accept a second finger here too when the shooting finger touched first.
+    movementPointer = { id: event.pointerId, y: event.clientY };
+  }
+});
+function endMovement(event) {
+  if (movementPointer?.id === event.pointerId) movementPointer = null;
+}
+cnv.addEventListener('pointerup', endMovement);
+cnv.addEventListener('pointercancel', endMovement);
+cnv.addEventListener('lostpointercapture', endMovement);
+window.addEventListener('resize', () => { movementPointer = null; });
+function handleKeyDown(event) {
+  if (!['ArrowUp', 'ArrowDown', 'Space', 'KeyP', 'Escape'].includes(event.code)) return;
+  event.preventDefault();
+  if (event.code === 'KeyP' || event.code === 'Escape') {
+    if (!event.repeat) pauseOrResume();
+  } else if (state === 'playing') {
+    if (event.code === 'Space') { if (!event.repeat) shootOrReload(); }
+    else keys.add(event.code);
+  }
+}
+cnv.addEventListener('keydown', handleKeyDown);
+// Keys also work when the focus is outside the canvas, except where a control already uses them.
+document.addEventListener('keydown', event => {
+  if (event.defaultPrevented || event.target === cnv || event.ctrlKey || event.altKey || event.metaKey) return;
+  if (event.code === 'Space' && event.target?.closest?.('button, summary')) return;
+  if (['ArrowUp', 'ArrowDown', 'Space'].includes(event.code) && state !== 'playing') return;
+  handleKeyDown(event);
+});
+document.addEventListener('keyup', event => keys.delete(event.code));
+cnv.addEventListener('keyup', event => {
+  keys.delete(event.code);
+  if (['ArrowUp', 'ArrowDown', 'Space'].includes(event.code)) event.preventDefault();
+});
+cnv.addEventListener('blur', () => keys.clear());
+
+// Leaving the page pauses the game.
+window.addEventListener('blur', () => {
+  if (state === 'playing' || state === 'countdown') setState('paused');
+  keys.clear();
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && ['playing', 'countdown'].includes(state)) setState('paused');
+  resetClock();
+});
+
+// Game buttons
+ui.fullscreenButton.addEventListener('click', toggleFullscreen);
+ui.continueButton.addEventListener('click', continueCheckpoint);
+ui.nextLevelButton.addEventListener('click', nextLevel);
+ui.startButton.addEventListener('click', start);
+ui.pauseButton.addEventListener('click', pauseOrResume);
+ui.resumeButton.addEventListener('click', pauseOrResume);
+ui.shootButton.addEventListener('pointerdown', event => {
+  suppressShootClick = false;
+  if (!['touch', 'pen'].includes(event.pointerType) || event.button !== 0 || ui.shootButton.disabled) return;
+  event.preventDefault();
+  suppressShootClick = true;
+  shootOrReload();
+});
+ui.shootButton.addEventListener('click', event => {
+  if (suppressShootClick && event?.detail !== 0) { suppressShootClick = false; return; }
+  suppressShootClick = false;
+  shootOrReload();
+  focusGame();
+});
+ui.beginButton.addEventListener('click', () => {
+  if (state !== 'ready') return;
+  unlockAudio();
+  setState('playing');
+  focusGame();
+});
+
+// Options menu
+ui.settingsMenu.addEventListener('toggle', () => {
+  if (ui.settingsMenu.open && ['playing', 'countdown'].includes(state)) setState('paused');
+});
+ui.settingsMenu.addEventListener('keydown', event => {
+  if (event.code !== 'Escape' || !ui.settingsMenu.open) return;
+  event.preventDefault();
+  ui.settingsMenu.open = false;
+  ui.settingsSummary.focus({ preventScroll: true });
+});
+ui.soundButton.addEventListener('click', toggleSound);
+ui.handButton.addEventListener('click', () => {
+  leftHanded = !leftHanded;
+  writeStored(LEFT_HANDED_KEY, leftHanded ? 'yes' : 'no');
+  updateHandPreference();
+});
+ui.sensitivityButton.addEventListener('click', () => {
+  dragPreset = (dragPreset + 1) % DRAG_PRESETS.length;
+  // Releasing the old gesture prevents a held finger from jumping after a change.
+  movementPointer = null;
+  writeStored(DRAG_PRESET_KEY, String(dragPreset));
+  updateSensitivity();
+});
