@@ -23,6 +23,7 @@ The game uses plain scripts, loaded in order by `index.html`, so it still opens 
 | `js/targets/` | One definition per target type: creation, movement, collision and drawing |
 | `js/messenger.js` | The white dove mission |
 | `js/forest.js` | The flame and the thrown apples of the forest |
+| `js/clouds.js` | The clouds that hide arrows |
 | `js/audio.js` | Sound effects |
 | `js/ui.js` | HUD, menu over the canvas, buttons and status text |
 | `js/render.js` | Canvas drawing and sprite loading |
@@ -157,13 +158,23 @@ The sprite images/target.png is 20x40.
 
 ## Level 11: Marching Pyronians
 
-One hundred fire walkers march in a straight line from the right edge. Each one keeps switching between dark and bright red, about twice a second. An arrow puts out a dark one, for 20 points and the standard rewards, and flies on; a bright one burns the arrow and keeps marching. Contact consumes a feather and grants one second of protection; without feathers it ends the game. The stage ends when the whole march has been shot or has passed. It is currently the last implemented stage, so completing it wins and clears the checkpoint.
+One hundred fire walkers march in a straight line from the right edge. Each one keeps switching between dark and bright red, about twice a second. An arrow puts out a dark one, for 20 points and the standard rewards, and flies on; a bright one burns the arrow and keeps marching. Contact consumes a feather and grants one second of protection; without feathers it ends the game. The stage ends when the whole march has been shot or has passed. Completing it unlocks stage 12.
 
 Seen or measured on the original, from the [full playthrough](https://www.youtube.com/watch?v=dcv-XKmUPjo) (10:22 to 13:10, three attempts): the plain green background, the two poses, their colors and size, the 100 walkers, one every 80 pixels at random heights, the straight march at about 127 pixels per second, the 0.55-second cycle, half dark and half bright, that starts dark as each one enters, the arrow destroyed by a bright one, the arrow that flies on after hitting a dark one, the 200 points per hit (20 here, where everything is ten times smaller), the yellow outline left for an instant, contact ending the game, and the stage ending once the march has passed.
 
 Adaptation choices: the frames between the two poses; the outline crumbling before it disappears; the feather rule on contact, since the video never shows whether feathers help here; the returned arrows and the bonus every ten hits; the 20 arrows and the 90-second limit. This screen is taller and wider than the original's, which leaves more room to dodge.
 
 The sprite images/pyronian.png is 32x48. Its first half is dark and its second half bright, and the game uses that to decide which arrows burn.
+
+## Level 12: Imprisoned
+
+Ten fairies are held in bubbles that slide up and down in fixed columns, leave the screen at both ends and come back. Popping a bubble frees its fairy, which flies away to the upper left, for 7 points and the standard rewards. The arrow flies on. Three strange clouds move the same way in front of the bubbles: arrows pass behind them unharmed and are out of sight meanwhile. Nothing attacks here. It is the last stage of the original's shareware version and the last implemented here, so freeing every fairy wins and clears the checkpoint.
+
+Seen or measured on the original, from the [full playthrough](https://www.youtube.com/watch?v=dcv-XKmUPjo) (13:10 to 14:14): the plain green background, the clouds, fairies and bubbles and their sizes, the row of 13 columns, 30 pixels apart, with the three clouds first, the two speeds of about 54 and 72 pixels per second, the faster ones starting downward, the turn only after leaving the screen, the arrow that flies on after popping a bubble, the freed fairy's flight at about 70 pixels per second on each axis, in front of the clouds, the arrow that crosses two clouds hidden behind them with no effect, and the stage ending with the last fairy.
+
+Adaptation choices: the 7 points, because the original gave between 50 and 90 per fairy (everything is ten times smaller here) by a rule the video does not make clear; the random start of each column and the one-in-three chance of starting downward (4 of the 13 did in the video); the beating wings and the swelling clouds, which are still in the original; the row placed near the middle of this wider screen; the returned arrows; the 20 arrows and the 90-second limit. The arrow crosses clouds only once in the video, so another effect cannot be ruled out.
+
+The sprites are images/fairy.png (22x30) and images/cloud.png (30x43). The bubble is the one of stage 3.
 
 ## Mobile and full screen
 

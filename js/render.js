@@ -64,5 +64,7 @@ function render() {
   // In front of the targets, so the tip is visible where it strikes.
   arrows.forEach(drawArrow);
   drawForest();
+  clouds.forEach(cloud => drawSprite('cloud', cloud, loopFrame('cloud', cloud.motionTime)));
+  targets.forEach(target => targetTypeOf(target).drawFront?.(target));
   if (dove && !dove.hit) drawSprite('dove', dove, loopFrame('dove', dove.motionTime));
 }
