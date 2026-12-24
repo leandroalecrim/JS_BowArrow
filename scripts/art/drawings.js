@@ -14,8 +14,10 @@ const MIXES = {
   '#a06060': ['maroon', 'olive'],
   '#ff8020': ['red', 'yellow'],
   '#c04000': ['red', 'olive'],
+  '#c00000': ['red', 'maroon'],
 };
 const BARK = '#c04000';
+const EMBER = '#c00000';
 const { black, maroon, green, silver, gray, red, lime, yellow, blue, pink, cyan, white } = PALETTE;
 const [SKIN, TUNIC, ORANGE] = Object.keys(MIXES);
 
@@ -324,6 +326,42 @@ function arrowFireArt(t) {
   return tongues + rect(0, 4, 8, 5, red) + rect(0, 6, 22, 1, black);
 }
 
+// A Pyronian facing left. stride goes from 0, standing with the forearm across the body, to 1, legs apart:
+// the original's two poses. lift raises the foot that is moving: positive for the front one.
+function pyronianParts(stride, lift = 0) {
+  const at = (standing, walking) => mix(standing, walking, stride);
+  const raise = ([x, y], by) => [x, y - Math.max(0, by)];
+  return [
+    [[[17.5, 8], [17.5, 13]], 12.5],
+    [[[17.5, 18], [17.5, 31]], 11.5],
+    [[[13.5, 19.5], at([10.5, 25], [8.5, 21.5]), at([7.5, 26.5], [3.5, 23.5])], 4],
+    [[[21.5, 19.5], at([25, 24], [26, 23]), at([27, 27.5], [28.5, 28.5])], 4],
+    [[[15, 31], at([14.7, 38], [11.5, 38]), raise(at([14.2, 44], [6.5, 44]), lift)], 5],
+    [[[20, 31], at([20.3, 38], [22.5, 37]), raise(at([20.8, 44], [26.5, 44]), -lift)], 5],
+  ];
+}
+function pyronianCreases(stride, color) {
+  return stride < 0.5
+    ? line([[20.5, 21.5], [14, 24.5], [9, 28.5]], color) + line([[20.5, 26], [13.5, 29]], color) + (stride < 0.1 ? line([[17.5, 40], [17.5, 46]], color) : '')
+    : line([[19.5, 21.5], [22.5, 26.5]], color) + line([[12.5, 34], [19.5, 29.5]], color);
+}
+function pyronianArt(t) {
+  const stride = ease(0.5 - 0.5 * wave(t));
+  const lift = 2.5 * wave(t, 0.25) * (1 - Math.abs(2 * stride - 1));
+  const parts = pyronianParts(stride, lift);
+  return parts.map(([list, width]) => line(list, yellow, width + 2)).join('') +
+    parts.map(([list, width]) => line(list, t < 0.5 ? EMBER : red, width)).join('') + pyronianCreases(stride, yellow);
+}
+// A hit puts the fire out: only the outline is left, as in the original. Here it also crumbles in rows.
+function pyronianPopArt(t, frame) {
+  const parts = pyronianParts(0.6);
+  const gone = Math.max(0, (t - 0.35) / 0.65) * 3.4;
+  const rows = Array.from({ length: 12 }, (_, i) => rect(0, i * 4, 32, gone, black)).join('');
+  return `<mask id="pyronian${frame}" maskUnits="userSpaceOnUse" x="0" y="0" width="32" height="48">` +
+    parts.map(([list, width]) => line(list, white, width + 2)).join('') + parts.map(([list, width]) => line(list, black, width)).join('') +
+    pyronianCreases(0.6, white) + rows + `</mask><g mask="url(#pyronian${frame})">` + rect(0, 0, 32, 48, yellow) + '</g>';
+}
+
 const DRAWINGS = {
   arrow: () => arrowArt(0, 0),
   archer_draw: (t, frame, frames) => archerDrawArt(frame / (frames - 1)),
@@ -344,6 +382,8 @@ const DRAWINGS = {
   vulture_pop: t => burst(t, { x: 20, y: 13, count: 12, from: 3, to: 13, size: 4, colors: [black, white, yellow] }),
   whirl: whirlArt,
   whirl_pop: whirlPopArt,
+  pyronian: pyronianArt,
+  pyronian_pop: pyronianPopArt,
   tree: treeArt,
   tree_pop: treePopArt,
   apple: t => appleArt(6, 6.8, 14 * wave(t)),

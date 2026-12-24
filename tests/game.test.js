@@ -520,7 +520,7 @@ test('new checkpoints replace previous progress and final victory removes the sa
   const g=await game();
   g.run('start(); targets=[]; checkGameOver(); nextLevel(); targets=[]; checkGameOver()');
   assert.equal(JSON.parse(g.store.get('bowArrow.checkpoint')).levelIndex,2);
-  g.run('nextLevel(); targets=[]; checkGameOver(); nextLevel(); targets=[]; checkGameOver(); nextLevel(); targets=[]; checkGameOver(); nextLevel(); targets=[]; checkGameOver(); nextLevel(); targets=[]; messageDelivered=true; checkGameOver(); nextLevel(); targets=[]; checkGameOver(); nextLevel(); targets=[]; checkGameOver(); nextLevel(); targets=[]; checkGameOver()');
+  g.run('nextLevel(); targets=[]; checkGameOver(); nextLevel(); targets=[]; checkGameOver(); nextLevel(); targets=[]; checkGameOver(); nextLevel(); targets=[]; checkGameOver(); nextLevel(); targets=[]; messageDelivered=true; checkGameOver(); nextLevel(); targets=[]; checkGameOver(); nextLevel(); targets=[]; checkGameOver(); nextLevel(); targets=[]; checkGameOver(); nextLevel(); targets=[]; checkGameOver()');
   assert.equal(g.run('state'),'won');
   assert.equal(g.run('checkpoint'),null);
   assert.equal(g.store.has('bowArrow.checkpoint'),false);
@@ -702,11 +702,48 @@ test('stage 10 rings score and keep the arrow stuck; only the center clears the 
   assert.equal(g.run('levelHits'),0);
   assert.equal(g.run('arrowsLeft'),20);
   g.run('remainingTime=10; arrowsLeft=0; shot(2)');
-  assert.equal(g.run('state'),'won');
+  assert.equal(g.run('state'),'transition');
   assert.equal(g.run('targets[0].stuck.length'),4);
   // The hit returns one arrow, which counts in the final bonus.
   assert.equal(g.run('score'),total+200+10+Math.ceil(g.run('remainingTime'))*10);
+  assert.equal(g.run('checkpoint.levelIndex'),10);
+});
+test('stage 11 Pyronians enter dark, evenly spaced, and dodging the whole march clears the game', async () => {
+  const g=await game();
+  g.run('startLevel(10)');
+  assert.equal(g.run('currLevel.id'),11);
+  assert.equal(g.run('targets.length'),100);
+  assert.ok(g.run('targets.every((t,i)=>t.x===WIDTH+i*80 && t.y>=0 && t.y+t.h<=HEIGHT)'));
+  // Just inside the screen each one is dark; half a cycle later it is bright.
+  assert.ok(g.run('targets.every((t,i)=>{ const at=s=>isBurning({...t,motionTime:i*80/currLevel.speed+s}); return !at(0.05) && !at(0.25) && at(0.3) && at(0.5) && !at(0.6); })'));
+  g.run('targets.forEach(t=>t.y=0); moveBowTo(400); for(let i=0;i<90*120 && state==="playing";i++) update(1/120)');
+  assert.equal(g.run('state'),'won');
+  assert.equal(g.run('levelHits'),0);
   assert.equal(g.run('checkpoint'),null);
+});
+test('stage 11 bright Pyronians burn the arrow; dark ones fall and let it fly on', async () => {
+  const g=await game();
+  g.run('startLevel(10); const shot=time=>{ Object.assign(targets[0],{x:300,y:100,phase:0,motionTime:time}); arrows=[{x:265,y:120,w:50,h:5}]; update(1/120); }; shot(0.4)');
+  assert.equal(g.run('targets[0].hit'),false);
+  assert.equal(g.run('arrows.length'),0);
+  assert.equal(g.run('score'),0);
+  assert.equal(g.run('arrowsLeft'),20);
+  g.run('shot(0.1)');
+  assert.equal(g.run('targets[0].hit'),true);
+  assert.equal(g.run('arrows.length'),1);
+  assert.equal(g.run('score'),20);
+  assert.equal(g.run('arrowsLeft'),21);
+});
+test('stage 11 contact costs a feather or the game, whether dark or bright', async () => {
+  for (const time of [0.1,0.4]) {
+    const g=await game();
+    const touch='Object.assign(targets[1],{x:bow.x+20,y:bow.y+10,phase:0,motionTime:'+time+'}); update(1/120)';
+    g.run('startLevel(10); magicFeathers=1; '+touch);
+    assert.equal(g.run('state'),'playing');
+    assert.equal(g.run('magicFeathers'),0);
+    g.run('startLevel(10); '+touch);
+    assert.equal(g.run('state'),'lost');
+  }
 });
 test('stage 9 flame lights the arrows that cross it and returns from below', async () => {
   const g=await game();
@@ -1016,7 +1053,7 @@ test('every target type draws valid frames alive and through its whole hit anima
     assert.ok(SPRITES[name], name);
     assert.deepEqual([...frames].sort((a, b) => a - b), Array.from({ length: SPRITES[name].frames }, (_, i) => i), name);
   }
-  for (const name of ['balloon_red', 'balloon_yellow', 'balloon_yellow_pop', 'bubble_pop', 'butterfly', 'slime_pop', 'fireball_pop', 'vulture_pop', 'whirl_pop', 'tree', 'tree_pop', 'target']) assert.ok(seen.has(name), name);
+  for (const name of ['balloon_red', 'balloon_yellow', 'balloon_yellow_pop', 'bubble_pop', 'butterfly', 'slime_pop', 'fireball_pop', 'vulture_pop', 'whirl_pop', 'tree', 'tree_pop', 'target', 'pyronian', 'pyronian_pop']) assert.ok(seen.has(name), name);
 });
 test('page loads every script and every level has a complete target type', async () => {
   const root = path.join(__dirname, '..');
