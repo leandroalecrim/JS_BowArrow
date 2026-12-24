@@ -1,4 +1,5 @@
 // Minimal PNG reader and writer (8-bit RGBA, not interlaced), so sprites need no dependencies.
+// Backgrounds are written with a color table instead, which makes them much smaller.
 const fs = require('fs');
 const zlib = require('zlib');
 
@@ -58,15 +59,27 @@ function crc32(bytes) {
   return ~crc >>> 0;
 }
 function writePng(filename, { width, height, data }) {
-  const header = Buffer.alloc(13);
-  header.writeUInt32BE(width, 0);
-  header.writeUInt32BE(height, 4);
-  header.set([8, 6], 8);
   const stride = width * CHANNELS;
   const raw = Buffer.alloc((stride + 1) * height);
   for (let y = 0; y < height; y++) data.copy(raw, y * (stride + 1) + 1, y * stride, (y + 1) * stride);
-  fs.writeFileSync(filename, Buffer.concat([
-    SIGNATURE, chunk('IHDR', header), chunk('IDAT', zlib.deflateSync(raw, { level: 9 })), chunk('IEND', Buffer.alloc(0)),
-  ]));
+  fs.writeFileSync(filename, encode(width, height, 6, raw));
 }
-module.exports = { readPng, writePng };
+// pixels holds one '#rrggbb' per pixel, up to 256 different ones.
+function encodeIndexedPng({ width, height, pixels }) {
+  const colors = [...new Set(pixels)].sort();
+  if (colors.length > 256) throw new Error('Too many colors: ' + colors.length);
+  const index = new Map(colors.map((color, i) => [color, i]));
+  const raw = Buffer.alloc((width + 1) * height);
+  pixels.forEach((color, i) => { raw[i + Math.floor(i / width) + 1] = index.get(color); });
+  return encode(width, height, 3, raw, [chunk('PLTE', Buffer.from(colors.map(color => color.slice(1)).join(''), 'hex'))]);
+}
+function encode(width, height, colorType, raw, extra = []) {
+  const header = Buffer.alloc(13);
+  header.writeUInt32BE(width, 0);
+  header.writeUInt32BE(height, 4);
+  header.set([8, colorType], 8);
+  return Buffer.concat([
+    SIGNATURE, chunk('IHDR', header), ...extra, chunk('IDAT', zlib.deflateSync(raw, { level: 9 })), chunk('IEND', Buffer.alloc(0)),
+  ]);
+}
+module.exports = { readPng, writePng, encodeIndexedPng };

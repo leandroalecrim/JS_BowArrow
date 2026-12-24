@@ -34,7 +34,7 @@ function showLevelInHud() {
   if (hudLevel === currLevel) return;
   hudLevel = currLevel;
   ui.levelName.textContent = currLevel.description.split(' — ')[0];
-  ui.hud.style?.setProperty('--scene', currLevel.background ?? DEFAULT_BACKGROUND);
+  ui.hud.style?.setProperty('--scene', currLevel.background);
   const name = TARGET_ICONS[currLevel.targetType] ?? currLevel.targetType;
   const { w, h, frames } = SPRITES[name];
   const scale = Math.min(1, TARGET_ICON_SIZE / Math.max(w, h));

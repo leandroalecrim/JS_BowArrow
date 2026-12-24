@@ -46,7 +46,7 @@ button:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); 
 }
 /* The HUD continues the scene above the play area: same width, same color, darker. Nothing in it covers the game. */
 .hud {
-    --scene: green;
+    --scene: #5698ad;
     position: relative; width: var(--game-width); height: var(--hud); flex: none;
     display: flex; align-items: center; gap: 12px; padding: 0 8px 4px;
     background: linear-gradient(#0009, #0009) var(--scene);

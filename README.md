@@ -33,7 +33,7 @@ The game uses plain scripts, loaded in order by `index.html`, so it still opens 
 | `js/input.js` | Mouse, touch, keyboard and button events |
 | `js/main.js` | Startup and animation loop |
 
-To add a level, append an entry to `LEVELS` in `js/config.js`. If it needs a new kind of target, add a file under `js/targets/` (the contract is described in `js/targets/common.js`), load it in `index.html` before `js/messenger.js`, and add its sprites to `SPRITES` and `scripts/art/drawings.js`.
+To add a level, append an entry to `LEVELS` in `js/config.js`. If it needs a new kind of target, add a file under `js/targets/` (the contract is described in `js/targets/common.js`), load it in `index.html` before `js/messenger.js`, and add its sprites to `SPRITES` and `scripts/art/drawings.js`. Its `scene` is a drawing in `scripts/art/backgrounds.js`.
 
 ## Branches (GitFlow)
 
@@ -83,6 +83,8 @@ The game preloads sprites and uses a fixed simulation step for consistent moveme
 ## Sprites
 
 All sprites are drawn in `scripts/art/drawings.js` as shaded pixel art with dark outlines, lit from the upper left. Shapes, proportions and poses follow the original's screens, and most sprites have the size they had there; the vultures are somewhat smaller, with colors and shape taken from a [playthrough of the original](https://www.youtube.com/watch?v=dcv-XKmUPjo). They are new drawings, not copies of the original's images. Each sprite has its own palette (`PALETTES`), with three to six tones for each material. The archer is a hooded Robin Hood with a short cloak. Targets and enemies keep the outlines of the original's, which decide the hits; the shading, the faces and the hit animations are new. In level 11 the Pyronians are dark coal with a dark outline while arrows work, and bright with a glowing outline while they burn them. The archer's size and the places of the bow, string, arrow, quiver opening and hands are the same as before, and the arrow in its hand is the one that flies. What is modern is the motion: 12 to 24 frames per animation, including the archer taking an arrow from the quiver, nocking and drawing it. `SPRITES` in `js/config.js` lists each sprite's size, number of frames and speed. The game loads `images/<name>.png`, a strip with every frame side by side. The canvas is enlarged by whole numbers on dense and full-screen displays, so the pixels stay crisp and even. Names ending in `_pop` play once after a hit.
+
+Each level has its own scene, drawn in `scripts/art/backgrounds.js` in the same pixel art: meadow, village, garden, swamp, tournament by day, volcano, open sky, windmills, dark forest, the same tournament at dusk, ash valley and dungeon. The original has plain colors there; the scenes are part of this version. Targets, enemies and arrows cross the whole picture, so a scene has no dark outlines, keeps its tones close together and avoids the colors of what flies over it. `scene` in `LEVELS` names the picture, and `background` is one of its colors, used by the HUD and shown until the picture loads. After changing a scene, run `node scripts/build-backgrounds.js`, which needs no browser.
 
 After changing a drawing or `SPRITES`, run:
 

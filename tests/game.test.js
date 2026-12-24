@@ -4,6 +4,8 @@ const path = require('path');
 const vm = require('vm');
 const { paletteOf } = require('../scripts/art/drawings.js');
 const { readPng } = require('../scripts/png.js');
+const { BACKGROUNDS, drawBackground } = require('../scripts/art/backgrounds.js');
+const { encodeIndexedPng } = require('../scripts/png.js');
 const { readConfig, buildSilhouettes } = require('../scripts/build-silhouettes.js');
 // Load the same scripts, in the same order, as the page does.
 const page = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
@@ -11,12 +13,12 @@ const scripts = [...page.matchAll(/<script src="([^"]+)"/g)].map(([, src]) => {
   const filename = path.join(__dirname, '..', src);
   return new vm.Script(fs.readFileSync(filename, 'utf8'), { filename });
 });
-async function game({ blockedStorage = false, failImage = false, savedCheckpoint = null, savedDragPreset = null } = {}) {
+async function game({ blockedStorage = false, failImage = false, failScenes = false, savedCheckpoint = null, savedDragPreset = null } = {}) {
   const elements = {};
   const store = new Map();
   if (savedDragPreset !== null) store.set('bowArrow.dragPreset', savedDragPreset);
   if (savedCheckpoint !== null) store.set('bowArrow.checkpoint', savedCheckpoint);
-  const context = new Proxy({}, { get: () => () => {} });
+  const context = new Proxy({}, { get: (target, name) => target[name] ?? (() => {}) });
   function element(id) {
     return elements[id] ||= { textContent: '', handlers: {}, addEventListener(type, fn) { this.handlers[type] = fn; }, setAttribute(name, value) { this[name] = value; }, getContext() { return context; }, focus() {}, setPointerCapture() {}, getBoundingClientRect() { return { top: 100, height: 300 }; } };
   }
@@ -24,7 +26,7 @@ async function game({ blockedStorage = false, failImage = false, savedCheckpoint
     document: { querySelector: () => element('game-area'), getElementById: element, handlers: {}, addEventListener(type, fn) { this.handlers[type] = fn; } },
     window: { requestAnimationFrame() {}, addEventListener() {} },
     localStorage: { getItem(key) { if (blockedStorage) throw Error('blocked'); return store.get(key) ?? null; }, removeItem(key) { if (blockedStorage) throw Error('blocked'); store.delete(key); }, setItem(key, value) { if (blockedStorage) throw Error('blocked'); store.set(key, value); } },
-    Image: class { set src(value) { this.path = value; queueMicrotask(() => failImage ? this.onerror() : this.onload()); } },
+    Image: class { set src(value) { this.path = value; queueMicrotask(() => failImage || (failScenes && value.includes('backgrounds/')) ? this.onerror() : this.onload()); } },
   };
   vm.createContext(sandbox);
   const run = code => vm.runInContext(code, sandbox);
@@ -62,6 +64,35 @@ test('every sprite strip has the size and number of frames in the config', async
   }
   const files = fs.readdirSync(path.join(__dirname, '../images')).filter(file => file.endsWith('.png'));
   assert.deepEqual(files.sort(), used.map(name => name + '.png').sort());
+});
+test('every level has its own scene, up to date with its drawing', async () => {
+  const g = await game();
+  const levels = JSON.parse(g.run('JSON.stringify(LEVELS.map(({ scene, background }) => ({ scene, background })))'));
+  assert.deepEqual(levels.map(level => level.scene).sort(), Object.keys(BACKGROUNDS).sort());
+  const folder = path.join(__dirname, '../images/backgrounds');
+  assert.deepEqual(fs.readdirSync(folder).sort(), Object.keys(BACKGROUNDS).map(name => name + '.png').sort());
+  for (const { scene, background } of levels) {
+    const picture = drawBackground(scene);
+    assert.ok(encodeIndexedPng(picture).equals(fs.readFileSync(path.join(folder, scene + '.png'))), scene + ' is out of date');
+    const tones = new Set(picture.pixels);
+    assert.ok(tones.has(background), scene + ' does not use the color of its level');
+    // Dark outlines and light shapes must both stand out: no scene goes near black or white.
+    for (const tone of tones) {
+      const [r, g, b] = [1, 3, 5].map(at => (parseInt(tone.slice(at, at + 2), 16) / 255) ** 2.2);
+      const light = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      assert.ok(light > 0.05 && light < 0.55, scene + ' has a tone too dark or too light: ' + tone);
+    }
+  }
+});
+test('a level shows its scene, or its plain color when the picture is missing', async () => {
+  const drawn = async options => {
+    const g = await game(options);
+    assert.equal(g.run('state'), 'idle');
+    return g.run(`startLevel(3); var calls = []; ctx.drawImage = img => calls.push(img.path); ctx.fillRect = () => calls.push(ctx.fillStyle);
+      drawSprite = () => {}; render(); calls.join()`);
+  };
+  assert.equal(await drawn(), 'images/backgrounds/swamp.png');
+  assert.equal(await drawn({ failScenes: true }), '#5c5b77');
 });
 test('the archer releases the string after a shot and draws it on reload', async () => {
   const g = await game();

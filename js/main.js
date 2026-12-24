@@ -17,5 +17,6 @@ updateFullscreen();
 updateHandPreference();
 updateSensitivity();
 updateInfo();
+loadBackgrounds();
 preloadSprites().then(() => setState('idle')).catch(() => setState('error'));
 window.requestAnimationFrame(loop);
