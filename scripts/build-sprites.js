@@ -22,18 +22,22 @@ const BROWSERS = [
   '/usr/bin/google-chrome', '/usr/bin/chromium',
 ];
 
-// All strips are stacked on one page, so the browser runs only once.
-function buildPage(sprites, scale) {
+// All frames are laid out in rows on one page, so the browser runs only once.
+const PAGE_WIDTH = 1600;
+function buildPage(sprites) {
   let y = 0;
+  let art = '';
   const strips = Object.entries(sprites).map(([name, { w, h, frames }]) => {
-    const art = Array.from({ length: frames }, (_, i) =>
-      `<svg x="${i * w}" y="${y}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${DRAWINGS[name](i / frames, i, frames)}</svg>`).join('');
-    const strip = { name, y: y * scale, width: frames * w * scale, height: h * scale, art };
-    y += h;
-    return strip;
+    const columns = Math.floor(PAGE_WIDTH / w);
+    const cells = Array.from({ length: frames }, (_, i) => ({ x: i % columns * w, y: y + Math.floor(i / columns) * h }));
+    cells.forEach((cell, i) => {
+      art += `<svg x="${cell.x}" y="${cell.y}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${DRAWINGS[name](i / frames, i, frames)}</svg>`;
+    });
+    y = cells[frames - 1].y + h;
+    return { name, w, h, cells };
   });
-  const size = { width: Math.max(...strips.map(strip => strip.width)), height: y * scale };
-  const html = `<!DOCTYPE html><style>*{margin:0}svg{display:block}body{overflow:hidden}</style><svg shape-rendering="crispEdges" width="${size.width}" height="${size.height}" viewBox="0 0 ${size.width / scale} ${y}">${strips.map(strip => strip.art).join('')}</svg>`;
+  const size = { width: PAGE_WIDTH * SAMPLES, height: y * SAMPLES };
+  const html = `<!DOCTYPE html><style>*{margin:0}svg{display:block}body{overflow:hidden}</style><svg shape-rendering="crispEdges" width="${size.width}" height="${size.height}" viewBox="0 0 ${PAGE_WIDTH} ${y}">${art}</svg>`;
   return { strips, size, html };
 }
 function screenshot(html, { width, height }) {
@@ -52,11 +56,6 @@ function screenshot(html, { width, height }) {
   } finally {
     fs.rmSync(folder, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
   }
-}
-function crop(image, { y, width, height }) {
-  const data = Buffer.alloc(width * height * 4);
-  for (let row = 0; row < height; row++) image.data.copy(data, row * width * 4, (y + row) * image.width * 4, ((y + row) * image.width + width) * 4);
-  return { width, height, data };
 }
 function rgb(hex) {
   return [1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16));
@@ -77,30 +76,36 @@ function nearestColor(r, g, b) {
   return nearestCache.get(id);
 }
 // The most common color of each block wins, but outlines need less to survive.
-function pixelate(image, size) {
-  const [width, height] = [image.width / size, image.height / size];
-  const data = Buffer.alloc(width * height * 4);
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      const counts = COLORS.map(() => 0);
-      let solid = 0;
-      for (let i = 0; i < size * size; i++) {
-        const at = ((y * size + Math.floor(i / size)) * image.width + x * size + i % size) * 4;
-        if (image.data[at + 3] < 128) continue;
-        solid++;
-        counts[nearestColor(image.data[at], image.data[at + 1], image.data[at + 2])]++;
-      }
-      if (solid * 2 < size * size) continue;
-      const color = counts[BLACK] >= 0.45 * size * size ? BLACK : counts.indexOf(Math.max(...counts));
-      data.set([...COLORS[color].pixels[(x + y) % 2], 255], (y * width + x) * 4);
+function pixelColor(image, left, top) {
+  const counts = COLORS.map(() => 0);
+  let solid = 0;
+  for (let y = top; y < top + SAMPLES; y++) {
+    for (let at = (y * image.width + left) * 4; at < (y * image.width + left + SAMPLES) * 4; at += 4) {
+      if (image.data[at + 3] < 128) continue;
+      solid++;
+      counts[nearestColor(image.data[at], image.data[at + 1], image.data[at + 2])]++;
     }
   }
-  return { width, height, data };
+  if (solid * 2 < SAMPLES ** 2) return null;
+  return COLORS[counts[BLACK] >= 0.45 * SAMPLES ** 2 ? BLACK : counts.indexOf(Math.max(...counts))];
+}
+function buildStrip(image, { w, h, cells }) {
+  const width = w * cells.length;
+  const data = Buffer.alloc(width * h * 4);
+  cells.forEach((cell, frame) => {
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const color = pixelColor(image, (cell.x + x) * SAMPLES, (cell.y + y) * SAMPLES);
+        if (color) data.set([...color.pixels[(x + y) % 2], 255], (y * width + frame * w + x) * 4);
+      }
+    }
+  });
+  return { width, height: h, data };
 }
 
 const { SPRITES } = readConfig();
-const { strips, size, html } = buildPage(SPRITES, SAMPLES);
+const { strips, size, html } = buildPage(SPRITES);
 const image = screenshot(html, size);
 if (image.width < size.width || image.height < size.height) throw new Error(`Screenshot too small: ${image.width}x${image.height}`);
-for (const strip of strips) writePng(path.join(IMAGES, strip.name + '.png'), pixelate(crop(image, strip), SAMPLES));
+for (const strip of strips) writePng(path.join(IMAGES, strip.name + '.png'), buildStrip(image, strip));
 writeSilhouettes();

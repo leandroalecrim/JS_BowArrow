@@ -1,6 +1,6 @@
 // The white dove of messenger levels: it leaves once the skies are clear and must not be hit.
 function createDove() {
-  return { x: 100, y: 280, w: 32, h: 24, hit: false, motionTime: 0 };
+  return { x: 150, y: 280, w: 28, h: 26, hit: false, motionTime: 0 };
 }
 function failMessenger(reason) {
   dove.hit = true;

@@ -1,6 +1,5 @@
 // Level 3: bubbles that release a butterfly when popped.
 const BUBBLE_SIZE = 32;
-const BUTTERFLY_SIZE = SPRITES.butterfly.w;
 
 TARGET_TYPES.bubble = {
   popDuration: 0.75,
@@ -17,8 +16,8 @@ TARGET_TYPES.bubble = {
   draw(target) {
     drawTarget(target, 0.35);
     drawSprite('butterfly', {
-      x: target.x + (target.w - BUTTERFLY_SIZE) / 2,
-      y: target.y + (target.h - BUTTERFLY_SIZE) / 2 - (target.hit ? target.popTime * 80 : 0),
+      x: target.x + 4,
+      y: target.y + 10 - (target.hit ? target.popTime * 80 : 0),
     }, loopFrame('butterfly', target.motionTime + target.popTime + target.phase), hitFade(target, this.popDuration));
   },
 };
