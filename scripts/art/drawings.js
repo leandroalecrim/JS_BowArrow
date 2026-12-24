@@ -178,6 +178,32 @@ function butterflyArt(t) {
     line([[0.8, 4.5 + 0.6 * wave(t)], [5.5, 9.5]], black) + line([[6.5, 2.5 - 0.6 * wave(t)], [6.5, 9]], black) +
     line([[6.5, 10.5], [9.5, 14]], black, 2.6) + line([[9.5, 14], [11.5, 18]], black, 1.6) + line([[4.5, 12.5], [6.5, 12.5]], black) + line([[6.5, 13], [6.5, 15]], black);
 }
+// The original has a single pose. Here both wings beat and the legs trail behind.
+function fairyArt(t) {
+  const beat = 0.5 - 0.5 * Math.cos(t * TAU);
+  const kick = 0.6 * wave(t, 0.3);
+  const wing = angle => `<g transform="translate(6.5 13) rotate(${n(angle)})">` +
+    path('M 0 0 C 2 -3.6 11 -3.6 13 0 C 11 3.6 2 3.6 0 0 Z', SKIN) + '</g>';
+  return wing(lerp(-68, -40, beat)) + wing(lerp(28, 6, beat)) +
+    limb([[8.8, 20], [12, 24.5 + kick]], silver, 2) + line([[12, 25 + kick], [13.5, 28 + kick]], black, 1.4) + line([[9.5, 22], [10, 26 - kick]], black, 1.4) +
+    line([[5, 15.5], [1.5, 18 + kick], [2.5, 20.5 + kick]], black, 1.4) +
+    limb([[5, 13], [6.8, 17], [9, 21]], pink, 3.2) + line([[7.4, 15], [10, 20.5]], PALETTE.purple, 1) +
+    ellipse(4.6, 9, 3.4, 3.4, yellow, black) + rect(2, 9, 3, 3, SKIN) + rect(2, 9, 1, 1, black) + rect(4, 12, 2, 1, red);
+}
+// A white pile of puffs, narrow at the top. The puffs swell in turn; the original's do not move.
+function cloudArt(t) {
+  const puff = (x, y, rx, ry, k) => ellipse(x, y, rx + 0.5 * wave(t, k), ry + 0.4 * wave(t, k + 0.2), white, black, 1.6);
+  const fill = (x, y, rx, ry) => ellipse(x, y, rx, ry, white);
+  const curl = 0.5 * wave(t, 0.4);
+  const mark = d => path(d, 'none', black, 1.2);
+  return puff(7.6, 35.5, 6, 5.5, 0) + puff(15, 36.5, 9, 5, 0.3) + puff(21.5, 34, 6.6, 6.6, 0.6) +
+    puff(7.5, 25.5, 5.8, 7, 0.75) + puff(21.5, 24, 6.2, 8, 0.15) + puff(10.5, 14, 4, 4.5, 0.5) + puff(19, 15.5, 5.2, 6, 0.9) + puff(15.5, 7.4, 6, 6, 0.35) +
+    // The puffs run into each other: only a few creases remain of the outlines between them.
+    fill(14.5, 13.5, 5.6, 5) + fill(14.5, 24, 9.4, 9.5) + fill(14.5, 34, 10.5, 5.5) + fill(8, 31, 4, 4) + fill(9, 35.5, 5, 3.5) + fill(21.5, 30, 4, 4) +
+    mark(`M 12.5 8.2 C 13.5 5.8 17.5 5.8 18.5 ${n(8.4 + curl)}`) + mark('M 11 14 C 13 13.2 15 14.5 17.5 13.6') + mark('M 11.5 15.5 C 10.5 18.5 12 20.5 14 21') +
+    mark(`M 14 23.5 C 15.5 20.5 21.5 20 23 ${n(23.5 + curl)} L 23.3 27`) + mark('M 9 28.5 L 13 28.7') +
+    mark(`M 19 30.5 C 21.5 32.5 20.5 37 ${n(17.5 + curl)} 36.8 C 16 36.7 15.3 35.6 16 34.5`);
+}
 function slimeArt(t) {
   const sway = 0.9 * wave(t);
   const lift = 0.7 * wave(t, 0.25);
@@ -374,6 +400,8 @@ const DRAWINGS = {
   bubble: bubbleArt,
   bubble_pop: bubblePopArt,
   butterfly: butterflyArt,
+  fairy: fairyArt,
+  cloud: cloudArt,
   slime: slimeArt,
   slime_pop: t => burst(t, { x: 19, y: 25, count: 13, from: 5, to: 16, size: 7, colors: [lime] }),
   fireball: fireballArt,
