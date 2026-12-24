@@ -15,7 +15,7 @@ const MIXES = {
   '#ff8020': ['red', 'yellow'],
   '#604010': ['maroon', 'olive'],
 };
-const { black, maroon, green, silver, gray, red, lime, yellow, blue, cyan, white } = PALETTE;
+const { black, maroon, green, silver, gray, red, lime, yellow, blue, pink, cyan, white } = PALETTE;
 const [SKIN, TUNIC, ORANGE, BROWN] = Object.keys(MIXES);
 
 const n = value => Number(value.toFixed(2));
@@ -243,6 +243,18 @@ function vultureArt(t) {
     rect(6, 12, 2, 2, white) + rect(6, 12, 1, 2, black) + line([[5, 11.4], [8, 12]], black) +
     polygon(flap(wing(NEAR_WING, 17.5, 15.5), 17, lift), BROWN) + '</g>';
 }
+// Three curved blades around a hub. A third of a turn brings the drawing back to its start.
+function whirlBlades(turn, { away = 0, size = 1 } = {}) {
+  return [0, 120, 240].map(angle => `<g transform="translate(16 16) rotate(${n(angle + turn)}) translate(${n(away)} ${n(-away * 0.4)}) scale(${n(size)})">` +
+    path('M 0 0 C -1 -6 2 -11 7.5 -11 C 13 -10.5 16 0 12.5 7.8 C 11 3 9.5 -2 5.5 -2.4 C 3 -2.6 1 -1.5 0 0 Z', white, pink, 1.1) + '</g>').join('');
+}
+function whirlArt(t) {
+  return whirlBlades(-120 * t);
+}
+// A hit breaks the hub, as in the original; here the loose blades also drift apart.
+function whirlPopArt(t) {
+  return whirlBlades(-50 * t, { away: 2 + 6 * t, size: 0.8 - 0.5 * t });
+}
 // Twice the original's size, so its center stays large enough to aim at.
 function targetArt(lit) {
   const ring = (rx, ry, fill) => ellipse(35, 40, rx, ry, fill);
@@ -268,6 +280,8 @@ const DRAWINGS = {
   fireball_pop: t => burst(t, { x: 13, y: 10, count: 12, from: 3, to: 11, size: 4, colors: [yellow, TUNIC, red], stroke: 'none' }),
   vulture: vultureArt,
   vulture_pop: t => burst(t, { x: 20, y: 13, count: 12, from: 3, to: 13, size: 4, colors: [BROWN, white, maroon] }),
+  whirl: whirlArt,
+  whirl_pop: whirlPopArt,
   dove: doveArt,
   target: (t, frame) => targetArt(frame === 1),
 };
