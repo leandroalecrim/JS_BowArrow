@@ -1,6 +1,7 @@
 // Estimates the difficulty of each level with simulated players, using the game's own rules.
 // Usage: node scripts/simulate-difficulty.js [--games=200] [--root=folder of another version] [--player=beginner|average|expert] [--json]
-//          [--set='LEVELS[7].time = 60'] [--aim=1.5]
+//          [--set='LEVELS[7].time = 60'] [--aim=1.5] [--level=8]
+// With --level, only that level is played, always with 10 arrows and no feathers kept from before: much faster.
 // The players are models, not people: compare levels and versions with them, do not read the
 // percentages as what a person will get.
 const fs = require('fs');
@@ -13,6 +14,7 @@ const options = Object.fromEntries(process.argv.slice(2).map(arg => {
 const root = path.resolve(options.root || path.join(__dirname, '..'));
 const games = Number(options.games || 200);
 const errorScale = Number(options.aim || 1);
+const onlyLevel = options.level ? Number(options.level) - 1 : null;
 
 // aim: pixels of error when placing the bow. lead: error when guessing how far a target will move.
 // shots: seconds from one shot to the next. look: seconds between two looks at the threats.
@@ -199,6 +201,8 @@ function campaign(player) {
   for (let game = 0; game < games; game++) {
     run('score = 0; arrowsLeft = 0; magicFeathers = 0;');
     for (let level = 0; level < count; level++) {
+      if (onlyLevel !== null && level !== onlyLevel) continue;
+      if (onlyLevel !== null) run('arrowsLeft = 10; magicFeathers = 0;');
       const stock = run('[arrowsLeft, magicFeathers].join()').split(',').map(Number);
       let result;
       for (let attempt = 1; attempt <= 15; attempt++) {
@@ -235,7 +239,7 @@ for (const [name, player] of Object.entries(PLAYERS)) {
 if (options.json) console.log(JSON.stringify(report));
 else for (const [name, levels] of Object.entries(report)) {
   console.log(`\n${name}\nlevel  win%  1st%  time  arrows in/out  feathers  hits/shot  defeats (% of attempts)`);
-  levels.forEach((l, i) => console.log([
+  levels.forEach((l, i) => (onlyLevel === null || i === onlyLevel) && console.log([
     String(i + 1).padStart(5), String(l.win).padStart(5), String(l.firstTry).padStart(5), String(l.time).padStart(5),
     `${l.startArrows}/${l.endArrows}`.padStart(13), String(l.startFeathers).padStart(9), String(l.hitsPerShot).padStart(10),
     ' ' + Object.entries(l.reasons).map(([r, n]) => `${r} ${n}`).join(' '),

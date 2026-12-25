@@ -98,7 +98,7 @@ TEXTS.en = {
     helpStory: 'Story: click, tap or press Space for the next picture. Skip or Escape ends the scene.',
     helpTouch: 'Touch: drag to move the archer, press Shoot/Reload to fire.',
     helpHits: 'Each target returns one arrow. Every 10 hits in a level give 100 points and a crow feather, which absorbs one enemy hit. You can carry three.',
-    helpCarry: 'Up to 10 unused arrows and all feathers carry to the next level. Progress is saved between levels.',
+    helpCarry: 'Up to 10 unused arrows carry to the next level, and each completed level gives back all three feathers. Progress is saved between levels.',
     helpEase: 'Too hard? In Options, the Easy difficulty has no time limit and reloads the bow for you, and the game speed can be lower. The dashed aim line can be turned on or off there too.',
     canvasLabel: 'The Tallow King game',
     canvasMissing: 'Your browser needs canvas support to play.',

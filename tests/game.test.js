@@ -582,7 +582,7 @@ test('level 8 moths split in two, and the small ones do not', async () => {
 });
 test('level 9 furnaces can only be put out through the open hatch', async () => {
   const g = await level(9, 'var t=targets[3]; targets=[t, targets[0]]; var shoot=(clock,dy)=>{t.phase=clock; t.motionTime=0; t.spits=0; fly(t.x-6, t.y+dy, 0.2); return [t.hit, arrows.length].join()}');
-  assert.equal(g.run('shoot(3, 36)'), 'false,0', 'closed');
+  assert.equal(g.run('shoot(5, 36)'), 'false,0', 'closed');
   assert.equal(g.run('shoot(0.5, 15)'), 'false,0', 'the pot');
   assert.equal(g.run('shoot(0.5, 36)'), 'true,0');
   assert.equal(g.run('arrowsLeft'), 21);
@@ -597,11 +597,15 @@ test('boiling tallow lands where it was aimed and costs a feather or the game', 
   const missed = await level(1, 'throwGlob(600,200,bow.y+30,2); bow.y=500; for(let i=0;i<600;i++) update(1/120)');
   assert.deepEqual([missed.run('state'), missed.run('globs.length')], ['playing', 0]);
 });
-test('level 9 tallow takes 3 seconds to reach the archer and the hatch stays open for 2.4', async () => {
-  const g = await level(9, 'magicFeathers=1; targets=[targets[3]]; var t=targets[0]; Math.random=()=>0.5; t.phase=VAT.period-1/120; t.motionTime=0; t.spits=0; update(1/120); update(1/120); var landed=0; var open=0; for(let i=0;i<600;i++){ if(hatchOpen(t)) open++; if(!landed && magicFeathers===0) landed=i/120; update(1/120); }');
-  const [landed, open] = JSON.parse(g.run('JSON.stringify([landed, open/120])'));
-  assert.ok(landed > 2.5 && landed <= 3.05, 'landed ' + landed);
-  assert.ok(Math.abs(open - 2.4) < 0.05, 'open ' + open);
+test('level 9 tallow takes 4.4 seconds to reach the archer and each hatch waits for an arrow shot 3 seconds after it opens', async () => {
+  const g = await level(9, 'magicFeathers=1; targets=[targets[3]]; var t=targets[0]; Math.random=()=>0.5; t.phase=VAT.period-1/120; t.motionTime=0; t.spits=0; update(1/120); update(1/120); var landed=0; for(let i=0;i<600;i++){ if(!landed && magicFeathers===0) landed=i/120; update(1/120); }');
+  const landed = g.run('landed');
+  assert.ok(landed > 3.6 && landed <= 4.45, 'landed ' + landed);
+  // From the height of each hatch, as a player shoots, with the other furnaces in place.
+  for (let index = 0; index < 8; index++) {
+    const shot = await level(9, `magicFeathers=99; var t=targets[${index}]; t.phase=0; t.motionTime=0; t.spits=0; receivePlayerHit=()=>{}; for(let i=0;i<2.9*120;i++) update(1/120); moveBowTo(t.y+36-bow.h/2); shootOrReload(); for(let i=0;i<4*120;i++) update(1/120)`);
+    assert.equal(shot.run('t.hit'), true, 'furnace ' + index);
+  }
 });
 test('level 10 procession walks only while the bell rings and the ringer needs three arrows', async () => {
   const g = await level(10, 'var x=()=>targets[1].x; var start=x(); for(let i=0;i<120;i++) update(1/120)');
@@ -672,6 +676,15 @@ test('on touch screens small targets forgive a near miss, and only there', async
   }
   const g = await level(1, 'window.matchMedia=()=>({matches:true}); shootOrReload()');
   assert.equal(g.run('arrows[0].aided'), true);
+});
+test('on touch screens the small moths forgive a near miss, and the big ones do not', async () => {
+  for (const type of ['moth', 'mothling']) for (const touch of [false, true]) {
+    const g = await level(8, 'var mother=targets[0]; mother.x=400; mother.y=mother.baseY=300; var t=' + (type === 'moth' ? 'mother' : 'TARGET_TYPES.mothling.create(mother,1)') + '; Object.assign(t,{born:false,speed:0,push:0,phase:0}); FLUTTER.reach=0; targets=[t]; update(1/120)');
+    // The lowest row that hits no frame of the wings, over them.
+    const top = g.run('var y=t.y; const rows=SILHOUETTES[t.type]; while(rows.some(frame=>Array.from({length:60},(_,x)=>tipTouches({x:t.x-46+x,y,w:50,h:5},frame,t)).some(Boolean))) y--; y');
+    g.run('arrows=[{x:t.x-60,y:' + top + ',w:50,h:5,aided:' + touch + '}]; for(let i=0;i<120&&!t.hit;i++) update(1/120)');
+    assert.equal(g.run('t.hit'), touch && type === 'mothling', type);
+  }
 });
 test('a slow finger aims finely and a fast one crosses the screen', async () => {
   const drag = async (step, ms) => {
@@ -793,7 +806,7 @@ test('valid hits return arrows and award feathers with each ten-hit bonus', asyn
   assert.equal(g.elements.magicFeathers.textContent, '1');
   g.run('targets.forEach(t=>t.hit=true); checkGameOver(); nextLevel(); endCutscene()');
   assert.equal(g.run('arrowsLeft'), 30, 'only 10 unused arrows are carried');
-  assert.equal(g.run('magicFeathers'), 1);
+  assert.equal(g.run('magicFeathers'), 3, 'all the feathers for the level completed');
   assert.equal(g.run('levelHits'), 0);
   g.run('start()');
   assert.equal(g.run('arrowsLeft'), 20);
@@ -824,13 +837,24 @@ test('checkpoint persists between levels and survives page reload without doubli
   assert.equal(reloaded.run('currLevel.id'),2);
   assert.equal(reloaded.run('score'),270);
   assert.equal(reloaded.run('arrowsLeft'),27);
-  assert.equal(reloaded.run('magicFeathers'),2);
+  assert.equal(reloaded.run('magicFeathers'),3);
   assert.equal(reloaded.run('remainingTime'),90);
   reloaded.run('arrowsLeft=0; arrows=[]; checkGameOver(); continueCheckpoint()');
   assert.equal(reloaded.run('arrowsLeft'),27);
   assert.equal(reloaded.run('score'),270);
   assert.equal(reloaded.run('levelHits'),0);
   assert.equal(reloaded.run('protectionTime'),0);
+});
+test('each completed level gives back all the feathers, and earlier progress continues with them', async () => {
+  const g = await game({ savedCheckpoint: journey(6) });
+  g.elements.continueButton.handlers.click();
+  g.run('endCutscene()');
+  assert.equal(g.run('magicFeathers'), 3);
+  g.run('magicFeathers=0; targets=[]; checkGameOver()');
+  assert.equal(JSON.parse(g.store.get('tallowKing.checkpoint')).magicFeathers, 3);
+  assert.equal(g.run('magicFeathers'), 3);
+  g.run('start()');
+  assert.equal(g.run('magicFeathers'), 0);
 });
 test('progress saved before 2.0.0 is not continued, but preferences are kept', async () => {
   const g=await game({saved:{
@@ -872,7 +896,7 @@ test('replaying a level, won or lost, leaves the saved progress and the high sco
   const { levelList, levelsMenu, replayButton, titleButton, startButton, continueButton, nextLevelButton, overlayText } = g.elements;
   levelsMenu.open = true;
   levelList.children[3].handlers.click();
-  // No scene before it, and the feathers of who got there unharmed.
+  // No scene before it, and the feathers of who gets there.
   assert.deepEqual([g.run('state'), g.run('currLevel.id'), g.run('score'), g.run('arrowsLeft'), g.run('magicFeathers'), levelsMenu.open], ['playing', 4, 0, 20, 3, false]);
   g.run('pauseOrResume()');
   assert.deepEqual([titleButton.hidden, levelsMenu.hidden, startButton.hidden, replayButton.hidden], [false, false, true, true]);

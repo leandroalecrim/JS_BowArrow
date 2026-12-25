@@ -3,6 +3,8 @@ const WIDTH = 800;
 const HEIGHT = 600;
 const STEP = 1 / 120;
 const ARROW_SPEED = 180;
+// Where the tip of an arrow leaves the bow.
+const ARROW_START = 130;
 const BOW_SPEED = 300;
 // Crow feathers the archer can carry at once.
 const MAX_FEATHERS = 3;
@@ -186,10 +188,10 @@ const SPRITES = {
   knight_pop: { w: 78, h: 72, frames: 16 },
   shield: { w: 20, h: 28, frames: 1 },
   // Level 8.
-  moth: { w: 56, h: 44, frames: 16, fps: 18 },
-  moth_pop: { w: 56, h: 44, frames: 12 },
-  mothling: { w: 30, h: 24, frames: 16, fps: 26 },
-  mothling_pop: { w: 30, h: 24, frames: 12 },
+  moth: { w: 64, h: 50, frames: 16, fps: 18 },
+  moth_pop: { w: 64, h: 50, frames: 12 },
+  mothling: { w: 40, h: 32, frames: 16, fps: 22 },
+  mothling_pop: { w: 40, h: 32, frames: 12 },
   // Level 9.
   vat: { w: 56, h: 56, frames: 16, fps: 10 },
   vat_open: { w: 56, h: 56, frames: 16, fps: 12 },
