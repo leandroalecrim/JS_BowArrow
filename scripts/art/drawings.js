@@ -687,7 +687,14 @@ const STORY = require('./story.js')({
   n, lerp, wave, ease, path, ellipse, line, polygon, rect, oval, shaded, ball, sleeve, plume, flameTongue, lanternArt, arrowArt, boneLimb, edranHead, edranBody, edranCollar,
 });
 
+// The Game Over screen.
+const GAME_OVER = require('./gameover.js').gameOverSprites({
+  INK, white, WAX, CROW, BONE, LEATHER, STRAP, IRON, AMBER, WOOD, GOLD, SPIRIT, STEEL,
+  n, wave, ease, path, ellipse, line, polygon, rect, shaded, ball, plume,
+});
+
 const DRAWINGS = {
+  ...GAME_OVER.drawings,
   edran_back: edranBackArt,
   crow: t => crowBird(15, 14, t, 0.95),
   ...STORY.drawings,
@@ -791,6 +798,7 @@ const PALETTES = {
   crows: [CROW, AMBER],
   crow: [CROW, AMBER],
   ...STORY.palettes,
+  ...GAME_OVER.palettes,
   edran_ledge: [...ARCHER_PALETTE, FIRE],
   lift_timber: [TIMBER, IRON],
   lift_cloth: [TIMBER, GOLD, HERALDRY],

@@ -13,11 +13,9 @@ function loop(timestamp) {
 }
 
 adaptToMissingFullscreen();
-updateFullscreen();
-updateHandPreference();
-updateSensitivity();
-updateInfo();
+updateLanguage();
 loadBackgrounds();
 loadShotPictures();
+loadGameOverPicture();
 preloadSprites().then(() => setState('idle')).catch(() => setState('error'));
 window.requestAnimationFrame(loop);

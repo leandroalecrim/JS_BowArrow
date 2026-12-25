@@ -142,9 +142,29 @@ ui.settingsMenu.addEventListener('toggle', () => {
 ui.settingsMenu.addEventListener('keydown', event => {
   if (event.code !== 'Escape' || !ui.settingsMenu.open) return;
   event.preventDefault();
+  closeOptions();
+});
+function closeOptions() {
   ui.settingsMenu.open = false;
   ui.settingsSummary.focus({ preventScroll: true });
+}
+ui.optionsButton.addEventListener('click', () => {
+  ui.settingsMenu.open = true;
+  ui.languageButton.focus({ preventScroll: true });
 });
+ui.closeOptionsButton.addEventListener('click', closeOptions);
+// How to play takes the place of the menu it was opened from.
+function closeHelp() {
+  ui.helpMenu.open = false;
+  ui.helpSummary.focus({ preventScroll: true });
+}
+ui.helpMenu.addEventListener('keydown', event => {
+  if (event.code !== 'Escape' || !ui.helpMenu.open) return;
+  event.preventDefault();
+  closeHelp();
+});
+ui.closeHelpButton.addEventListener('click', closeHelp);
+ui.languageButton.addEventListener('click', nextLanguage);
 ui.soundButton.addEventListener('click', toggleSound);
 ui.handButton.addEventListener('click', () => {
   leftHanded = !leftHanded;

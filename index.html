@@ -8,6 +8,10 @@
     <!-- Order matters: each script may use what the previous ones define while loading. -->
     <script src="js/config.js" defer></script>
     <script src="js/storage.js" defer></script>
+    <script src="js/i18n.js" defer></script>
+    <script src="js/texts/en.js" defer></script>
+    <script src="js/texts/pt.js" defer></script>
+    <script src="js/texts/es.js" defer></script>
     <script src="js/state.js" defer></script>
     <script src="js/animation.js" defer></script>
     <script src="js/silhouettes.js" defer></script>
@@ -37,6 +41,7 @@
     <script src="js/rides.js" defer></script>
     <script src="js/screen.js" defer></script>
     <script src="js/cutscenes.js" defer></script>
+    <script src="js/gameover.js" defer></script>
     <script src="js/game.js" defer></script>
     <script src="js/input.js" defer></script>
     <script src="js/main.js" defer></script>
@@ -46,61 +51,69 @@
         <h1 class="visually-hidden">The Tallow King</h1>
         <div id="hud" class="hud">
             <div id="stats" class="stats">
-                <div class="stat level"><span>Level</span><strong id="level">0</strong></div>
+                <div class="stat level"><span data-text="level">Level</span><strong id="level">0</strong></div>
                 <div class="caption"><strong id="levelName"></strong><span id="bowStatus" role="status"></span></div>
-                <div class="stat score"><span>Score</span><strong id="score">0</strong></div>
-                <div class="stat" title="Targets left"><i class="icon"><i id="targetIcon"></i></i><span class="visually-hidden">Targets</span><strong id="targetsLeft">0</strong></div>
-                <div id="arrowStat" class="stat" title="Arrows"><i class="icon arrow-icon"></i><span class="visually-hidden">Arrows</span><strong id="arrowLeft">0</strong></div>
-                <div id="featherStat" class="stat" title="Crow feathers: each absorbs one enemy hit"><i class="icon feather-icon"></i><span class="visually-hidden">Feathers</span><strong id="magicFeathers">0</strong></div>
-                <div id="timeStat" class="stat time" title="Time left"><i class="icon clock-icon"></i><span class="visually-hidden">Time</span><strong id="timeLeft">0s</strong></div>
+                <div class="stat score"><span data-text="score">Score</span><strong id="score">0</strong></div>
+                <div class="stat" data-title="targetsTitle" title="Targets left"><i class="icon"><i id="targetIcon"></i></i><span class="visually-hidden" data-text="targets">Targets</span><strong id="targetsLeft">0</strong></div>
+                <div id="arrowStat" class="stat" data-title="arrows" title="Arrows"><i class="icon arrow-icon"></i><span class="visually-hidden" data-text="arrows">Arrows</span><strong id="arrowLeft">0</strong></div>
+                <div id="featherStat" class="stat" data-title="feathersTitle" title="Crow feathers: each absorbs one enemy hit"><i class="icon feather-icon"></i><span class="visually-hidden" data-text="feathers">Feathers</span><strong id="magicFeathers">0</strong></div>
+                <div id="timeStat" class="stat time" data-title="timeTitle" title="Time left"><i class="icon clock-icon"></i><span class="visually-hidden" data-text="time">Time</span><strong id="timeLeft">0s</strong></div>
             </div>
             <div class="tools">
-                <button id="pauseButton" class="tool" type="button" title="Pause (P)" hidden>Pause</button>
+                <button id="pauseButton" class="tool" type="button" data-title="pauseTitle" title="Pause (P)" hidden>Pause</button>
                 <details id="settingsMenu">
-                    <summary id="settingsSummary" class="tool" title="Options">Options</summary>
+                    <summary id="settingsSummary" class="tool" data-text="options" data-title="options" title="Options">Options</summary>
                     <div class="settings-panel">
+                        <h2 data-text="options">Options</h2>
+                        <button id="languageButton" type="button">Language: English</button>
                         <button id="soundButton" type="button" aria-pressed="true">Sound: On</button>
                         <button id="handButton" type="button" aria-pressed="false">Controls: Right</button>
                         <button id="sensitivityButton" type="button">Drag: Normal</button>
                         <p id="wakeStatus" role="status">Screen awake: inactive</p>
+                        <button id="closeOptionsButton" class="back" type="button" data-text="back">Back</button>
                     </div>
                 </details>
-                <button id="fullscreenButton" class="tool" type="button" title="Full screen" aria-pressed="false">Full Screen</button>
+                <button id="fullscreenButton" class="tool" type="button" data-title="fullscreenTitle" title="Full screen" aria-pressed="false">Full Screen</button>
             </div>
-            <div class="time-track" aria-hidden="true"><div id="timeBar"></div></div>
+            <div class="time-track" aria-hidden="true"><div id="timeBar"><i class="flame"></i></div></div>
         </div>
         <div class="playfield">
-            <canvas id="game-area" width="800" height="600" tabindex="0" aria-label="The Tallow King game" aria-describedby="instructions">Your browser needs canvas support to play.</canvas>
+            <canvas id="game-area" width="800" height="600" tabindex="0" data-text="canvasMissing" data-label="canvasLabel" aria-label="The Tallow King game" aria-describedby="instructions">Your browser needs canvas support to play.</canvas>
             <div id="cutscene" class="cutscene" hidden>
                 <p id="cutsceneText" aria-live="polite"></p>
-                <button id="skipButton" type="button" title="Skip the scene (Escape)">Skip</button>
+                <button id="skipButton" type="button" data-text="skip" data-title="skipTitle" title="Skip the scene (Escape)">Skip</button>
             </div>
             <div id="overlay" class="overlay">
-                <h2 id="overlayTitle">The Tallow King</h2>
-                <p id="overlayText"></p>
-                <div id="stageIntro" role="group" aria-labelledby="stageBrief" hidden>
-                    <p id="stageBrief"></p>
-                    <button id="beginButton" class="primary" type="button">Begin Level</button>
+                <div class="panel">
+                    <h2 id="overlayTitle">The Tallow King</h2>
+                    <p id="overlayStory" hidden></p>
+                    <p id="overlayText"></p>
+                    <div id="stageIntro" role="group" aria-labelledby="stageBrief" hidden>
+                        <p id="stageBrief"></p>
+                        <button id="beginButton" data-text="begin" class="primary" type="button">Begin Level</button>
+                    </div>
+                    <div class="overlay-actions">
+                        <button id="continueButton" class="primary" type="button" hidden disabled>Continue</button>
+                        <button id="nextLevelButton" data-text="nextLevel" class="primary" type="button" hidden disabled>Next Level</button>
+                        <button id="resumeButton" data-text="resume" class="primary" type="button" hidden>Resume</button>
+                        <button id="startButton" type="button" disabled>Start</button>
+                        <button id="optionsButton" data-text="options" type="button">Options</button>
+                        <details id="helpMenu">
+                            <summary id="helpSummary" data-text="help">How to play</summary>
+                            <ul id="instructions">
+                                <li data-text="helpMouse">Mouse: move to aim, click to shoot, click again to reload.</li>
+                                <li data-text="helpKeyboard">Keyboard: ↑ / ↓ to move, Space to shoot or reload, P or Escape to pause.</li>
+                                <li data-text="helpTouch">Touch: drag to move the archer, press Shoot/Reload to fire.</li>
+                                <li data-text="helpHits">Each target returns one arrow. Every 10 hits in a level give 100 points and a crow feather, which absorbs one enemy hit. You can carry three.</li>
+                                <li data-text="helpCarry">Up to 10 unused arrows and all feathers carry to the next level. Progress is saved between levels.</li>
+                                <li data-text="helpStory">Story: click, tap or press Space for the next picture. Skip or Escape ends the scene.</li>
+                            </ul>
+                            <button id="closeHelpButton" class="back" type="button" data-text="back">Back</button>
+                        </details>
+                    </div>
+                    <p id="highScore"></p>
+                    <p id="orientationHint" data-text="rotate">Rotate your phone for a larger picture.</p>
                 </div>
-                <div class="overlay-actions">
-                    <button id="continueButton" class="primary" type="button" hidden disabled>Continue</button>
-                    <button id="nextLevelButton" class="primary" type="button" hidden disabled>Next Level</button>
-                    <button id="resumeButton" class="primary" type="button" hidden>Resume</button>
-                    <button id="startButton" type="button" disabled>Start</button>
-                </div>
-                <p id="highScore"></p>
-                <p id="orientationHint">Rotate your phone for a larger picture.</p>
-                <details id="helpMenu">
-                    <summary>How to play</summary>
-                    <ul id="instructions">
-                        <li>Mouse: move to aim, click to shoot, click again to reload.</li>
-                        <li>Keyboard: ↑ / ↓ to move, Space to shoot or reload, P or Escape to pause.</li>
-                        <li>Story: click, tap or press Space for the next picture. Skip or Escape ends the scene.</li>
-                        <li>Touch: drag to move the archer, press Shoot/Reload to fire.</li>
-                        <li>Each target returns one arrow. Every 10 hits in a level give 100 points and a crow feather, which absorbs one enemy hit. You can carry three.</li>
-                        <li>Up to 10 unused arrows and all feathers carry to the next level. Progress is saved between levels.</li>
-                    </ul>
-                </details>
             </div>
         </div>
         <div class="footer">

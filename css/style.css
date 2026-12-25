@@ -1,4 +1,5 @@
-/* The game is the page: the HUD strip and the canvas look like one picture, and the canvas takes all the space it can at 4:3. */
+/* The game is the page: the HUD strip and the canvas look like one picture, and the canvas takes all the space it can at 4:3.
+   Menus and HUD are iron, stone and tallow. Their pictures come from scripts/art/interface.js. */
 :root {
     --hud: 52px;
     --footer: 0px;
@@ -6,14 +7,17 @@
     --view-height: 100vh;
     --safe-y: calc(env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px));
     --game-width: min(100vw - 2 * var(--gutter), (var(--view-height) - var(--hud) - var(--footer) - var(--safe-y)) * 4 / 3);
-    --text: #f1efe8;
-    --muted: #a4a8ba;
+    --text: #ece5d3;
+    --muted: #a9a8b4;
     --accent: #ffbe5c;
+    --tallow: #f1e0b2;
     --alert: #ff8a75;
+    --soul: #b4dcec;
+    --ink: #1c140c;
+    --serif: "Palatino Linotype", Palatino, "Book Antiqua", "URW Palladio L", "Noto Serif", Georgia, serif;
     /* 12x12 pixel art in the colors of the sprites. */
     --icon-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%23f2f7ff' d='M10 0h2v1h-2zM8 1h4v1h-4zM9 2h3v1h-3zM9 3h3v1h-3zM10 4h1v1h-1z'/%3E%3Cpath fill='%23eab268' d='M8 3h1v1h-1zM7 4h2v1h-2zM6 5h2v1h-2zM5 6h2v1h-2zM4 7h2v1h-2zM3 8h2v1h-2zM3 9h1v1h-1z'/%3E%3Cpath fill='%23f8f1dc' d='M1 7h1v1h-1zM1 8h2v1h-2zM0 9h3v1h-3zM4 9h1v1h-1zM1 10h5v1h-5zM2 11h1v1h-1z'/%3E%3C/svg%3E");
     --icon-feather: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%23a6b0d8' d='M8 0h4v1h-4zM6 1h1v1h-1zM11 1h1v1h-1zM5 2h1v1h-1zM11 2h1v1h-1zM4 3h1v1h-1zM11 3h1v1h-1zM3 4h1v1h-1zM10 4h1v1h-1zM3 5h1v1h-1zM9 5h1v1h-1zM2 6h1v1h-1zM9 6h1v1h-1zM2 7h1v1h-1zM7 7h2v1h-2zM2 8h1v1h-1zM5 8h2v1h-2zM3 9h2v1h-2z'/%3E%3Cpath fill='%23525a80' d='M7 1h4v1h-4zM6 2h3v1h-3zM10 2h1v1h-1zM5 3h3v1h-3zM9 3h2v1h-2zM4 4h3v1h-3zM8 4h2v1h-2zM4 5h2v1h-2zM7 5h2v1h-2zM3 6h2v1h-2zM6 6h3v1h-3zM3 7h1v1h-1zM5 7h2v1h-2zM4 8h1v1h-1z'/%3E%3Cpath fill='%23262a40' d='M9 2h1v1h-1zM8 3h1v1h-1zM7 4h1v1h-1zM6 5h1v1h-1zM5 6h1v1h-1zM4 7h1v1h-1zM3 8h1v1h-1zM2 9h1v1h-1zM1 10h1v1h-1zM0 11h1v1h-1z'/%3E%3C/svg%3E");
-    --icon-clock: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%23f7a834' d='M4 0h4v1h-4zM2 1h2v1h-2zM8 1h2v1h-2zM1 2h1v1h-1zM10 2h1v1h-1zM1 3h1v1h-1zM10 3h1v1h-1zM0 4h1v1h-1zM11 4h1v1h-1zM0 5h1v1h-1zM11 5h1v1h-1zM0 6h1v1h-1zM11 6h1v1h-1zM0 7h1v1h-1zM11 7h1v1h-1zM1 8h1v1h-1zM10 8h1v1h-1zM1 9h1v1h-1zM10 9h1v1h-1zM2 10h2v1h-2zM8 10h2v1h-2zM4 11h4v1h-4z'/%3E%3Cpath fill='%23ffffff' d='M4 1h4v1h-4zM2 2h3v1h-3zM6 2h4v1h-4zM2 3h3v1h-3zM6 3h4v1h-4zM1 4h4v1h-4zM6 4h5v1h-5zM1 5h4v1h-4zM6 5h5v1h-5zM1 6h4v1h-4zM9 6h2v1h-2zM1 7h10v1h-10zM2 8h8v1h-8zM2 9h8v1h-8zM4 10h4v1h-4z'/%3E%3Cpath fill='%23000000' d='M5 2h1v1h-1zM5 3h1v1h-1zM5 4h1v1h-1zM5 5h1v1h-1zM5 6h4v1h-4z'/%3E%3C/svg%3E");
     --icon-pause: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%23000000' d='M1 1h3v1h-3zM8 1h3v1h-3zM1 2h3v1h-3zM8 2h3v1h-3zM1 3h3v1h-3zM8 3h3v1h-3zM1 4h3v1h-3zM8 4h3v1h-3zM1 5h3v1h-3zM8 5h3v1h-3zM1 6h3v1h-3zM8 6h3v1h-3zM1 7h3v1h-3zM8 7h3v1h-3zM1 8h3v1h-3zM8 8h3v1h-3zM1 9h3v1h-3zM8 9h3v1h-3zM1 10h3v1h-3zM8 10h3v1h-3z'/%3E%3C/svg%3E");
     --icon-options: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%23000000' d='M5 0h2v1h-2zM1 1h2v1h-2zM4 1h4v1h-4zM9 1h2v1h-2zM1 2h10v1h-10zM2 3h8v1h-8zM1 4h4v1h-4zM7 4h4v1h-4zM0 5h4v1h-4zM8 5h4v1h-4zM0 6h4v1h-4zM8 6h4v1h-4zM1 7h4v1h-4zM7 7h4v1h-4zM2 8h8v1h-8zM1 9h10v1h-10zM1 10h2v1h-2zM4 10h4v1h-4zM9 10h2v1h-2zM5 11h2v1h-2z'/%3E%3C/svg%3E");
     --icon-enter: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%23000000' d='M0 0h4v1h-4zM8 0h4v1h-4zM0 1h4v1h-4zM8 1h4v1h-4zM0 2h2v1h-2zM10 2h2v1h-2zM0 3h2v1h-2zM10 3h2v1h-2zM0 8h2v1h-2zM10 8h2v1h-2zM0 9h2v1h-2zM10 9h2v1h-2zM0 10h4v1h-4zM8 10h4v1h-4zM0 11h4v1h-4zM8 11h4v1h-4z'/%3E%3C/svg%3E");
@@ -23,75 +27,118 @@
 * { margin: 0; padding: 0; box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { height: 100%; overflow: hidden; }
-body { background: #0b0c13; color: var(--text); font-family: system-ui, "Segoe UI", Arial, sans-serif; }
+body { background: #07080e; color: var(--text); font-family: var(--serif); font-variant-numeric: lining-nums; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
+/* Every button is an iron plate. The candle light reaches the one under the mouse or the focus; the main one is a slab of wax. */
 button, summary {
     display: inline-flex; align-items: center; justify-content: center;
-    padding: 6px 12px; border: 1px solid #ffffff2e; border-radius: 6px;
-    background: #ffffff14; color: var(--text); font: inherit; font-size: .875rem;
-    cursor: pointer; list-style: none; touch-action: manipulation; white-space: nowrap;
+    min-height: 44px; padding: 8px 20px; border: 1px solid transparent;
+    border-image: url("../images/interface/plate_iron.png") 8 fill / 16px; image-rendering: pixelated;
+    background: none; color: var(--text); font: inherit; font-size: 1.05rem; line-height: 1.15; letter-spacing: .02em; text-shadow: 0 1px 0 #000;
+    cursor: pointer; list-style: none; touch-action: manipulation; user-select: none; -webkit-user-select: none;
 }
 summary::-webkit-details-marker { display: none; }
-button:hover:enabled, summary:hover { background: #ffffff29; }
+button:hover:enabled, summary:hover, button:focus-visible, summary:focus-visible, button:active:enabled, #settingsMenu[open] #settingsSummary { border-image-source: url("../images/interface/plate_lit.png"); color: #ffe3ad; }
+button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 button:disabled { opacity: .5; cursor: default; }
-button:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-.primary { border-color: var(--accent); background: var(--accent); color: #1c1a08; font-weight: 600; }
-.primary:hover:enabled { background: #ffe080; }
+/* Start is the main action when there is nothing to continue. */
+.primary, .overlay-actions:not(:has(.primary:not([hidden]))) #startButton {
+    border-image: url("../images/interface/plate_wax.png") 8 8 15 fill / 16px 16px 30px / 0 0 14px round;
+    color: var(--ink); font-weight: 700; text-shadow: 0 1px 0 #fff6da90;
+}
+.primary:is(:hover:enabled, :focus-visible), .overlay-actions:not(:has(.primary:not([hidden]))) #startButton:is(:hover:enabled, :focus-visible) {
+    border-image-source: url("../images/interface/plate_wax.png"); color: #000; filter: brightness(1.12) drop-shadow(0 0 10px #ffbe5c80);
+}
+
+/* The flame of the game's candles: 16 frames of 14x24. */
+.flame, #overlayTitle::after, .overlay-actions :is(button, summary)::before {
+    width: calc(14 * var(--u)); height: calc(24 * var(--u));
+    background: url("../images/flame.png") 0 0 / calc(224 * var(--u)) 100% no-repeat; image-rendering: pixelated;
+    animation: burn 1.33s steps(16) infinite; pointer-events: none;
+}
+@keyframes burn { to { background-position-x: calc(-224 * var(--u)); } }
 
 .stage {
     position: relative; height: var(--view-height);
     padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
     display: flex; flex-direction: column; align-items: center; justify-content: center;
 }
-/* The HUD continues the scene above the play area: same width, same color, darker. Nothing in it covers the game. */
+/* The HUD is a stone lintel over the scene: same width, and the color of the level shows through it. Nothing in it covers the game. */
 .hud {
     --scene: #4a5674;
     position: relative; width: var(--game-width); height: var(--hud); flex: none;
-    display: flex; align-items: center; gap: 12px; padding: 0 8px 4px;
-    background: linear-gradient(#0009, #0009) var(--scene);
+    display: flex; align-items: center; gap: 12px; padding: 0 8px 7px;
+    background: url("../images/interface/stone.png") 0 0 / 192px 52px var(--scene); image-rendering: pixelated;
+    box-shadow: inset 0 2px #ffffff1f;
 }
-.stats { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: clamp(6px, 1.5vw, 20px); container-type: inline-size; }
-.stats[data-idle="true"] { visibility: hidden; }
-.stat { display: flex; align-items: center; gap: 6px; flex: none; }
-.stat strong { min-width: 2ch; font-size: 1.25rem; line-height: 1; font-variant-numeric: tabular-nums; transform-origin: left center; }
-.stat[data-low="true"] strong { color: var(--alert); }
-.stat[data-empty="true"] { opacity: .5; }
-.level, .score { flex-direction: column; align-items: flex-start; gap: 3px; }
-.level > span, .score > span { color: #ffffffb8; font-size: .65rem; line-height: 1; text-transform: uppercase; letter-spacing: .06em; }
+.stats { position: relative; z-index: 1; flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: clamp(4px, 1vw, 10px); container-type: inline-size; }
+.stats[data-idle="true"], .stats[data-idle="true"] ~ .time-track { visibility: hidden; }
+/* Each number sits in a niche cut into the stone. */
+.stat {
+    --icon-size: 24px;
+    display: flex; align-items: center; justify-content: center; gap: 6px; flex: none; height: 36px; padding: 0 8px;
+    background: #05060c9e; box-shadow: inset 2px 2px #03040a, inset -2px -2px #ffffff14;
+}
+.stat strong { min-width: 2ch; font-size: 1.3rem; line-height: 1; font-variant-numeric: lining-nums tabular-nums; text-shadow: 0 1px #000; transform-origin: left center; }
+.stat[data-low="true"] { background: #4a1716c4; }
+.stat[data-low="true"] strong { color: #ffab97; }
+.level, .score { flex-direction: column; align-items: flex-start; gap: 2px; }
+.level > span, .score > span { color: #c9c3b4; font-size: .7rem; line-height: 1; letter-spacing: .04em; }
+.level strong, .score strong { font-size: 1.15rem; }
 .score strong { min-width: 5ch; color: var(--accent); }
+.level strong { color: var(--tallow); }
 .time strong { min-width: 4ch; }
-.caption { display: flex; flex-direction: column; gap: 0; flex: 1; min-width: 0; padding-left: 4px; line-height: 1.2; }
-.caption > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.caption strong { font-size: .95rem; line-height: 1.4; }
-.caption span { min-height: 1.2em; color: #ffffffb8; font-size: .75rem; }
-/* Without room for it, the caption stays available to screen readers. */
-@container (max-width: 660px) {
+.caption { display: flex; flex-direction: column; flex: 1; min-width: 0; padding-left: 4px; line-height: 1.15; }
+.caption strong { color: var(--tallow); font-size: 1.25rem; letter-spacing: .02em; text-shadow: 0 1px 0 #000; }
+.caption span { min-height: 1.15em; color: #d5cfbf; font-size: .8rem; }
+.caption span[data-warning="true"] { color: var(--soul); }
+/* The menu over the game already says why the level was lost. */
+.caption span[data-lost="true"] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+/* Without room for it, the caption stays available to screen readers. A warning takes the place of the level and the score while it lasts. */
+@container (max-width: 700px) {
     .caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .caption:has([data-warning="true"]) { inset: 0 auto 0 0; z-index: 1; width: 152px; height: auto; padding: 0 8px; justify-content: center; overflow: visible; clip-path: none; background: #10131f; box-shadow: inset 2px 2px #03040a, inset -2px -2px #ffffff14; }
+    .caption:has([data-warning="true"]) strong { display: none; }
 }
-.icon { display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; background: center / contain no-repeat; }
+.icon { display: flex; align-items: center; justify-content: center; width: var(--icon-size); height: var(--icon-size); background: center / contain no-repeat; image-rendering: pixelated; }
 .icon:has(#targetIcon) { width: auto; min-width: 20px; height: 30px; }
 #targetIcon { display: block; background-repeat: no-repeat; }
 .arrow-icon { background-image: var(--icon-arrow); }
-.feather-icon { background-image: var(--icon-feather); }
-.clock-icon { background-image: var(--icon-clock); }
-@container (max-width: 380px) {
-    .icon { width: 18px; height: 18px; }
-    .stat { gap: 4px; }
-    .stat strong { font-size: 1.05rem; }
+.clock-icon { background-image: url("../images/interface/hourglass.png"); }
+/* Three places for feathers; the empty ones stay dark. */
+.feather-icon { position: relative; width: calc(3 * var(--icon-size)); }
+.feather-icon::before, .feather-icon::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 100%; background: var(--icon-feather) 0 0 / var(--icon-size) 100% repeat-x; }
+.feather-icon::before { filter: brightness(.45); opacity: .6; }
+.feather-icon::after { width: 0; }
+[data-count="1"] .feather-icon::after { width: calc(100% / 3); }
+[data-count="2"] .feather-icon::after { width: calc(200% / 3); }
+[data-count="3"] .feather-icon::after { width: 100%; }
+#featherStat strong { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@container (max-width: 500px) {
+    .stat { --icon-size: 18px; gap: 4px; padding: 0 5px; }
+    .stat strong { font-size: 1.1rem; }
+    .level strong, .score strong { font-size: 1.05rem; }
 }
-@container (max-width: 320px) {
-    .stats .stat { gap: 3px; }
-    .stat .icon:not(:has(#targetIcon)) { width: 16px; }
+@container (max-width: 400px) {
+    .stat { --icon-size: 14px; gap: 3px; padding: 0 3px; }
+    .stat strong { font-size: 1rem; min-width: 0; }
+    .score strong { min-width: 4ch; }
+    .time strong { min-width: 3.4ch; }
+    .level > span, .score > span { font-size: .6rem; letter-spacing: 0; }
+    .icon:has(#targetIcon) { min-width: 0; zoom: .72; }
 }
-.time-track { position: absolute; inset: auto 0 0; height: 4px; background: #0008; }
-#timeBar { height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; }
-#timeBar[data-low="true"] { background: var(--alert); }
+/* The time left is a candle lying on the edge of the stone: it burns down as the clock runs. */
+.time-track { position: absolute; inset: auto 0 0; height: 5px; background: #05060c; clip-path: inset(-24px 0 0); }
+#timeBar { --u: .75px; position: relative; height: 100%; background: url("../images/interface/taper.png") 0 0 / 48px 5px; image-rendering: pixelated; transform: translateX(-100%); }
+#timeBar .flame { position: absolute; right: -5px; bottom: 2px; filter: drop-shadow(0 0 6px #ffae45); }
+#timeBar[data-low="true"] { filter: sepia(1) saturate(4) hue-rotate(-32deg) brightness(.85); }
+#timeBar[data-low="true"] .flame { animation-duration: .6s; }
 
 /* Above the menu, so the options panel opens over it. */
 .tools { position: relative; z-index: 5; display: flex; gap: 6px; flex: none; }
 /* The text is the accessible name; the icon replaces it on screen. */
-.tool { width: 36px; height: 36px; padding: 0; font-size: 0; }
+.tool { width: 36px; height: 36px; min-height: 0; padding: 0; border-image-width: 8px; font-size: 0; }
 .tool::before { content: ""; width: 18px; height: 18px; background: currentColor; -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat; }
 #pauseButton { --icon: var(--icon-pause); }
 /* Keeps its place, so the numbers do not move when the game pauses. */
@@ -110,47 +157,141 @@ canvas:focus-visible { outline: 2px solid var(--accent); }
 #cutsceneText {
     position: absolute; inset: 80% 0 0; padding: 0 5%;
     display: flex; align-items: center; justify-content: center; text-align: center; text-wrap: balance;
-    font-family: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; font-size: clamp(.95rem, 4.4cqh, 2.2rem); line-height: 1.3;
+    font-size: clamp(.95rem, 4.4cqh, 2.2rem); line-height: 1.3;
 }
-#skipButton { position: absolute; top: 0; right: 0; min-width: 64px; min-height: max(10cqh, 36px); border-color: transparent; background: none; color: var(--muted); }
+#skipButton { position: absolute; top: 0; right: 0; min-width: 64px; min-height: max(10cqh, 36px); border-image: none; color: var(--muted); }
 #skipButton:hover { color: var(--text); }
 .stage:has(#cutscene:not([hidden])) #shootButton { visibility: hidden; }
 
+/* The menu over the canvas. --u is the size of one pixel of its art. */
 .overlay {
-    position: absolute; inset: 0; padding: 16px; overflow-y: auto;
-    display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 14px;
-    background: #0a0b14b8; text-align: center;
+    --u: 2px;
+    position: absolute; inset: 0; z-index: 2; padding: 16px; overflow-y: auto; container: menu / size;
+    display: flex; flex-direction: column; align-items: center; justify-content: safe center;
+    background: radial-gradient(ellipse at center, #06070dd9 20%, #06070da6 60%, #06070de6); text-align: center;
+    scrollbar-color: #5d6786 #0d0f1a; scrollbar-width: thin;
 }
-.overlay[data-state="countdown"] { background: #0a0b1466; }
+.overlay[data-state="idle"] { background: radial-gradient(ellipse at center, #06070dc4 15%, #06070d73 60%, #06070db8); }
+.overlay[data-state="countdown"] { background: #06070d66; }
 .overlay:is([data-state="countdown"], [data-state="ready"], [data-state="loading"], [data-state="error"]) :is(#highScore, #helpMenu) { display: none; }
-#overlayTitle { font-family: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; font-size: clamp(1.8rem, 7.5vmin, 3.6rem); font-weight: 600; line-height: 1.1; letter-spacing: .02em; text-shadow: 0 2px 12px #000a; }
-#overlayText, #stageBrief { max-width: 40ch; font-size: 1.05rem; line-height: 1.45; }
+.panel { position: relative; flex: none; display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%; max-width: 480px; }
+/* An iron border around everything but the title, the end of the story, Game Over and the countdown. */
+.overlay:is([data-state="paused"], [data-state="transition"], [data-state="ready"], [data-state="error"]) .panel, .overlay .panel:has(#helpMenu[open]), .settings-panel {
+    padding: 22px 26px 24px; border: 14px solid transparent;
+    border-image: url("../images/interface/frame.png") 16 / 32px round; image-rendering: pixelated;
+    background: linear-gradient(#171b2bf5, #0c0e18f5) padding-box;
+}
+#overlayTitle { color: var(--tallow); font-size: clamp(1.8rem, 7cqh, 3.2rem); font-weight: 600; line-height: 1.1; letter-spacing: .02em; text-shadow: 0 2px 0 #000, 0 0 24px #ffae4540; }
+/* The branch of thorns under a title. */
+.overlay:not([data-state="idle"], [data-state="countdown"], [data-state="loading"]) #overlayTitle::before, .settings-panel h2::after {
+    content: ""; display: block; order: 1; width: 242px; max-width: 100%; height: 26px; margin: 6px auto 0;
+    background: url("../images/interface/thorns.png") center / 242px 26px no-repeat; image-rendering: pixelated;
+}
+#overlayTitle { display: flex; flex-direction: column; align-items: center; }
+.overlay[data-state="countdown"] #overlayTitle { font-size: clamp(4rem, 26cqh, 9rem); }
+/* The name of the game is a drawing of 260x66, and the dot of its i is a flame. */
+.overlay[data-state="idle"] #overlayTitle {
+    position: relative; flex: none; width: calc(260 * var(--u)); height: calc(66 * var(--u)); margin-top: calc(6 * var(--u)); font-size: 0;
+    background: url("../images/interface/logo.png") 0 0 / 100% 100%; image-rendering: pixelated; filter: drop-shadow(0 0 22px #ffae4538);
+}
+.overlay[data-state="idle"] #overlayTitle::after { content: ""; position: absolute; left: calc(206 * var(--u)); top: calc(-6 * var(--u)); }
+.overlay[data-state="idle"] #overlayText { font-style: italic; }
+#overlayText, #stageBrief { max-width: 40ch; font-size: 1.12rem; line-height: 1.4; text-wrap: balance; text-shadow: 0 1px 3px #000; }
 #stageIntro { display: flex; flex-direction: column; align-items: center; gap: 16px; }
-.overlay-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
-.overlay-actions button, #beginButton { min-height: 44px; padding: 8px 22px; font-size: 1rem; }
-/* Start is the main action when there is nothing to continue. */
-.overlay-actions:not(:has(.primary:not([hidden]))) #startButton { border-color: var(--accent); background: var(--accent); color: #1c1a08; font-weight: 600; }
-#highScore, #orientationHint { color: var(--muted); }
+/* The choices, one under the other. A flame lights the chosen one. */
+.overlay-actions { display: grid; gap: 8px; width: 100%; max-width: 300px; padding-bottom: 6px; }
+.overlay-actions:not(:has(> :not([hidden], details))) { padding: 0; }
+.overlay-actions button, .overlay-actions summary { position: relative; width: 100%; }
+.overlay-actions .primary { margin-bottom: 8px; }
+.overlay-actions:not(:has(.primary:not([hidden]))) #startButton { margin-bottom: 8px; }
+.overlay-actions :is(button, summary)::before { --u: 1px; content: ""; position: absolute; left: -22px; top: calc(50% - 14px); opacity: 0; }
+.overlay-actions :is(button, summary):is(:hover, :focus-visible)::before { opacity: 1; }
+#highScore, #orientationHint { color: var(--muted); font-size: .95rem; text-shadow: 0 1px 2px #000; }
+#highScore { color: #cdbf9d; }
 #orientationHint { display: none; font-size: .85rem; }
-#helpMenu { max-width: 56ch; }
-#helpMenu summary { border-color: transparent; background: none; color: var(--muted); text-decoration: underline; }
-#instructions { padding: 8px 0 0 20px; text-align: left; font-size: .9rem; line-height: 1.5; }
+
+/* How to play takes the place of the menu it was opened from. */
+.panel:has(#helpMenu[open]) { max-width: 620px; }
+.panel:has(#helpMenu[open]) > :not(.overlay-actions), .overlay-actions:has(#helpMenu[open]) > :not(#helpMenu) { display: none; }
+.overlay-actions:has(#helpMenu[open]) { max-width: none; padding: 0; }
+#helpMenu[open] { display: flex; flex-direction: column; align-items: center; }
+#helpMenu[open] summary { min-height: 0; padding: 0; border-image: none; color: var(--tallow); font-size: 1.7rem; font-weight: 600; pointer-events: none; outline: none; }
+#helpMenu[open] summary::before { display: none; }
+#instructions { padding: 14px 0 16px; text-align: left; font-size: 1rem; line-height: 1.4; list-style: none; }
+#instructions li { position: relative; padding: 5px 0 5px 22px; }
+#instructions li::before { content: ""; position: absolute; left: 4px; top: .8em; width: 7px; height: 7px; background: var(--accent); box-shadow: 0 0 6px #ffae4590; transform: rotate(45deg); }
+.back, .overlay-actions .back { width: auto; min-width: 150px; align-self: center; }
 
 .footer { width: var(--game-width); height: var(--footer); display: flex; align-items: center; justify-content: flex-end; flex: none; }
-#shootButton { display: none; min-width: 104px; min-height: 60px; font-size: 1.05rem; font-weight: 600; }
-#shootButton:active, #shootButton[data-feedback="shoot"] { background: var(--accent); color: #1c1a08; }
-#shootButton[data-feedback="reload"] { background: #a8e6bf; color: #10291a; }
+#shootButton { display: none; min-width: 104px; min-height: 60px; padding: 8px 10px; font-size: 1.1rem; font-weight: 700; }
+#shootButton:active, #shootButton[data-feedback="shoot"] { border-image-source: url("../images/interface/plate_lit.png"); color: #fff0cf; }
+#shootButton[data-feedback="reload"] { color: var(--soul); }
+/* Nothing to shoot while a menu is open. Before the level it is there for the thumb to find. */
+.stage:has(#overlay:not([hidden], [data-state="countdown"], [data-state="ready"])) #shootButton { visibility: hidden; }
 
 #settingsMenu { position: relative; }
-#settingsMenu[open] #settingsSummary { background: #ffffff33; }
+/* The options take the place of the menu, in the middle of the page. */
 .settings-panel {
-    position: absolute; top: calc(100% + 6px); right: 0; z-index: 5;
-    display: flex; flex-direction: column; gap: 8px; width: 210px; padding: 12px;
-    max-height: calc(var(--view-height) - 70px); overflow-y: auto;
-    border: 1px solid #ffffff2e; border-radius: 8px; background: #1b1d2a; box-shadow: 0 8px 24px #0008;
+    position: fixed; inset: 0; z-index: 5; margin: auto; width: min(400px, 100vw - 16px); height: fit-content; max-height: calc(var(--view-height) - 8px); overflow-y: auto;
+    display: flex; flex-direction: column; gap: 8px; text-align: center;
+    background: linear-gradient(#171b2b, #0c0e18) padding-box;
 }
-.settings-panel button { min-height: 40px; }
-.settings-panel p { color: var(--muted); font-size: .8rem; }
+.stage:has(#settingsMenu[open]) .overlay .panel { visibility: hidden; }
+.settings-panel h2 { color: var(--tallow); font-size: 1.7rem; font-weight: 600; line-height: 1.1; }
+.settings-panel button:not(.back) { justify-content: space-between; gap: 12px; padding: 8px 16px; }
+.settings-panel button strong { color: var(--accent); font-weight: 600; }
+.settings-panel button strong::first-letter { text-transform: uppercase; }
+.settings-panel p { color: var(--muted); font-size: .85rem; }
+.settings-panel .back { margin-top: 4px; }
+
+/* Game Over: Edran burns on the left half of the picture (js/gameover.js), so the menu keeps to the right. It comes in once
+   the niche is there; until then a click meant for the bow does not start anything. */
+.overlay[data-state="lost"] { background: linear-gradient(90deg, #07091200 40%, #070912b8 58%, #070912d0); }
+.overlay[data-state="lost"] { animation: appear .5s .9s both; }
+@keyframes appear { from { opacity: 0; visibility: hidden; } to { opacity: 1; visibility: visible; } }
+.overlay[data-state="lost"] .panel:not(:has(#helpMenu[open])) { align-self: flex-end; width: 52%; max-width: none; }
+/* Its words are a drawing 66 pixels tall, one for each language. */
+.overlay[data-state="lost"] #overlayTitle {
+    --wide: 178; --words: url("../images/interface/lost_en.png");
+    --p: min(var(--u), 50cqw / var(--wide));
+    width: calc(var(--wide) * var(--p)); height: auto; padding-top: calc(68 * var(--p)); font-size: 0;
+    background: var(--words) 0 0 / calc(var(--wide) * var(--p)) calc(66 * var(--p)) no-repeat; image-rendering: pixelated;
+}
+.overlay[data-state="lost"] #overlayTitle:lang(pt) { --wide: 184; --words: url("../images/interface/lost_pt.png"); }
+.overlay[data-state="lost"] #overlayTitle:lang(es) { --wide: 200; --words: url("../images/interface/lost_es.png"); }
+#overlayStory { max-width: 30ch; color: var(--tallow); font-size: 1.25rem; font-style: italic; line-height: 1.3; text-wrap: balance; text-shadow: 0 1px 3px #000; }
+.overlay[data-state="lost"] #orientationHint { display: none; }
+
+/* Short play areas: the other choices share a row under the main one. */
+@container menu (max-height: 460px) {
+    .panel { gap: 8px; }
+    .overlay-actions { display: flex; flex-wrap: wrap; gap: 6px; max-width: 400px; padding-bottom: 0; }
+    .overlay-actions > * { flex: 1 1 0; }
+    .overlay-actions .primary, .overlay-actions:not(:has(.primary:not([hidden]))) #startButton { flex-basis: 100%; margin-bottom: 10px; }
+    .overlay-actions :is(button, summary) { padding: 6px 4px; font-size: .95rem; letter-spacing: 0; white-space: nowrap; }
+    .overlay-actions .primary { font-size: 1.05rem; }
+    .overlay-actions :is(button, summary)::before { display: none; }
+    #overlayText, #stageBrief { font-size: 1rem; line-height: 1.3; }
+}
+/* There, in Game Over, the row takes the whole width under the picture, and the main choice stays beside Edran. */
+@container menu (max-height: 460px) {
+    [data-state="lost"] .panel:not(:has(#helpMenu[open])) { min-height: 100%; }
+    [data-state="lost"] .panel:not(:has(#helpMenu[open])) .overlay-actions { flex: 1; align-content: space-between; order: 1; width: calc(100% / .52); max-width: none; margin-left: calc(-100% * .48 / .52); }
+    [data-state="lost"] .overlay-actions .primary, [data-state="lost"] .overlay-actions:not(:has(.primary:not([hidden]))) #startButton { flex: 0 0 52%; margin-left: 48%; }
+    #overlayStory { font-size: 1.02rem; line-height: 1.2; }
+}
+/* The smallest phones. */
+@container menu (max-height: 340px) {
+    #highScore { display: none; }
+    #overlayText, #stageBrief { font-size: .88rem; line-height: 1.2; }
+    .overlay .panel.panel { gap: 5px; padding-block: 4px 6px; }
+    .overlay[data-state="lost"] #overlayTitle::before { display: none; }
+    [data-state="lost"] #overlayStory { font-size: .92rem; }
+}
+
+/* Only the help for the way the player holds the game. */
+@media (pointer: fine) and (not (any-pointer: coarse)) { [data-text="helpTouch"] { display: none; } }
+@media (pointer: coarse) and (not (any-pointer: fine)) { [data-text="helpMouse"], [data-text="helpKeyboard"] { display: none; } }
 
 /* Any touch screen gets the Shoot button, even when a mouse is also present. */
 @media (any-pointer: coarse) {
@@ -171,20 +312,53 @@ canvas:focus-visible { outline: 2px solid var(--accent); }
     .footer { padding: 0 12px; }
     #orientationHint { display: block; }
     .left-handed .footer { justify-content: flex-start; }
+    /* The menu also takes the place of the Shoot button, which has nothing to do while it is open. */
+    .overlay:not([data-state="countdown"], [data-state="ready"], [data-state="loading"]) { bottom: calc(-1 * var(--footer)); }
 }
 /* Short windows: the picture takes the height. */
 @media (max-height: 480px) and (orientation: landscape) {
     :root { --hud: 44px; }
-    .stats { gap: 6px; }
-    .overlay { gap: 10px; }
+    .stats { gap: 4px; }
+    .stat { height: 32px; }
+    .settings-panel { display: grid; grid-template-columns: 1fr 1fr; width: min(560px, 100vw - 16px); padding: 4px 12px 8px; }
+    .settings-panel :is(h2, p) { grid-column: 1 / -1; }
+    .settings-panel .back { grid-column: 1 / -1; justify-self: center; margin: 0; }
 }
 /* Narrow windows have height to spare: the numbers get a row of their own. */
 @media (max-width: 600px) and (orientation: portrait) {
-    :root { --hud: 100px; }
-    .hud { flex-direction: column; justify-content: center; align-items: stretch; gap: 6px; }
+    :root { --hud: 104px; }
+    .hud { flex-direction: column; justify-content: center; align-items: stretch; gap: 5px; }
     .stats { flex: none; order: 1; }
     /* Beside the buttons, in the row above the numbers. */
-    .stats .caption { position: absolute; top: -46px; left: 0; width: calc(100% - 152px); height: auto; padding: 0; clip-path: none; }
+    .stats .caption, .stats .caption:has([data-warning="true"]) { position: absolute; inset: -49px auto auto 0; width: calc(100% - 152px); height: 44px; padding: 0; justify-content: center; overflow: visible; clip-path: none; background: none; box-shadow: none; }
+    .stats .caption strong { font-size: 1.1rem; }
+    .stats .caption strong, .stats .caption:has([data-warning="true"]) strong { display: block; line-height: 1.05; }
+    .stats .caption span { min-height: 0; line-height: 1.05; }
     .tools { justify-content: flex-end; }
-    .overlay { gap: 8px; padding: 8px; }
 }
+@media (max-width: 600px) and (orientation: portrait), (max-height: 480px) and (orientation: landscape) {
+    .overlay { --u: min(1.5px, 100vw / 300); padding: 6px; }
+    .overlay:is([data-state="paused"], [data-state="transition"], [data-state="ready"], [data-state="error"]) .panel, .overlay .panel:has(#helpMenu[open]) { padding: 8px 12px 10px; border-width: 7px; border-image-width: 16px; }
+    .overlay #overlayTitle { font-size: 1.6rem; }
+    .overlay:not([data-state="idle"], [data-state="countdown"], [data-state="loading"]) #overlayTitle::before, .settings-panel h2::after { height: 13px; margin-top: 3px; background-size: 121px 13px; }
+    .overlay[data-state="countdown"] #overlayTitle { font-size: 5rem; }
+    #instructions { padding: 6px 0 8px; font-size: .92rem; line-height: 1.3; }
+    #instructions li { padding-block: 3px; }
+    #helpMenu[open] summary, .settings-panel h2 { font-size: 1.35rem; }
+}
+@media (max-width: 350px), (max-height: 340px) and (orientation: landscape) {
+    .overlay { --u: 1.05px; padding-block: 2px; }
+    #highScore, #orientationHint { font-size: .8rem; }
+    .overlay .overlay-actions :is(button, summary):not(.primary, .back) { padding-inline: 2px; font-size: .84rem; }
+    [data-state="lost"] .overlay-actions .primary { padding-inline: 2px; font-size: .92rem; }
+    /* A warning takes the place of the level's name: both do not fit. */
+    .stats .caption:has([data-warning="true"]) strong { display: none; }
+}
+/* Large windows. */
+@media (min-width: 1300px) and (min-height: 950px) {
+    .overlay { --u: 3px; }
+    .overlay[data-state="idle"] .panel { max-width: 800px; }
+    .overlay .panel { font-size: 1.1rem; }
+}
+.overlay[data-state="idle"] .panel:not(:has(#helpMenu[open])) { max-width: none; }
+@media (prefers-reduced-motion: reduce) { .flame, #overlayTitle::after, .overlay-actions :is(button, summary)::before { animation: none; } }
