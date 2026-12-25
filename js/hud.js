@@ -6,6 +6,7 @@ const TARGET_ICON_SIZE = 30;
 // Level types whose sprite has another name.
 const TARGET_ICONS = { drowned: 'candle', statue: 'statue_awake', crown: 'crown_flame', niche: 'soul', penitent: 'ringer' };
 let hudLevel = null;
+let hudPhoto = false;
 
 function bowStatusText() {
   if (state === 'lost') return tr('lost_' + defeatReason) + ' ' + tr(replaying ? 'replayHint' : checkpoint ? 'retryHint' : 'restartHint');
@@ -32,15 +33,17 @@ function setFlag(element, name, on) {
 }
 function showLevelInHud() {
   setText(ui.levelName, levelText(currLevel).name);
-  if (hudLevel === currLevel) return;
+  if (hudLevel === currLevel && hudPhoto === photoLook()) return;
   hudLevel = currLevel;
+  hudPhoto = photoLook();
+  setFlag(ui.hud, 'photo', hudPhoto);
   ui.hud.style?.setProperty('--scene', currLevel.background);
   const name = TARGET_ICONS[currLevel.targetType] ?? currLevel.targetType;
   const { w, h, frames } = SPRITES[name];
   const scale = Math.min(1, TARGET_ICON_SIZE / Math.max(w, h));
   if (ui.targetIcon.style) Object.assign(ui.targetIcon.style, {
     width: w * scale + 'px', height: h * scale + 'px',
-    backgroundImage: `url("images/${name}.png")`, backgroundSize: `${w * frames * scale}px ${h * scale}px`,
+    backgroundImage: `url("images/${hudPhoto ? `photo/${name}.webp` : `${name}.png`}")`, backgroundSize: `${w * frames * scale}px ${h * scale}px`,
   });
 }
 function updateHud() {

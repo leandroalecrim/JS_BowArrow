@@ -68,9 +68,15 @@ function renderTarget(target) {
 }
 // A soft light behind a flame, in rings.
 function drawGlow(x, y, strength = 0.09) {
-  const { w, h, frames } = SPRITES.glow;
   const flicker = reducedMotion() ? 0 : 0.02 * Math.sin(levelTime * 9 + x);
-  for (let ring = 0; ring < frames; ring++) drawSprite('glow', { x: x - w / 2, y: y - h / 2 }, ring, strength + flicker);
+  drawRings(x, y, strength + flicker);
+}
+function drawRings(x, y, alpha) {
+  const { w, h, frames } = SPRITES.glow;
+  const place = { x: x - w / 2, y: y - h / 2 };
+  // In the photo look one halo fades out by itself.
+  if (photoLook()) return drawSprite('glow', place, 0, Math.min(1, alpha * 5));
+  for (let ring = 0; ring < frames; ring++) drawSprite('glow', place, ring, alpha);
 }
 // A freed soul goes up from where its candle was.
 const SOUL_TIME = 2;

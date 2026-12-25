@@ -7,6 +7,7 @@ void main(){
   if(id==1){alb=vec3(.17,.16,.20)*(.4+1.2*g)*(.4+1.2*big);gl=.35;float rug=smoothstep(26.,22.,abs(p.z+20.));alb=mix(alb,vec3(.13,.03,.05)*(.5+g),rug*step(-292.,p.x));}
   if(id==2)alb*=p.x>165.?.5:1.05;
   if(id==3){alb=mix(vec3(.26,.20,.13),vec3(.58,.50,.36),smoothstep(.15,.6,g+.3*big));gl=.4;}
+  if(id==5){alb=mix(vec3(.10,.10,.12),vec3(.25,.24,.26),g);alb=mix(alb,vec3(.22,.10,.05),smoothstep(.45,.7,big*.6+g*.5)*.7);gl=.8;}
   if(id==4){alb=vec3(.17,.035,.06)*(.4+1.2*g);gl=.02;}
   n=normalize(n+.35*(vec3(noise(p*.6),noise(p*.6+9.),noise(p*.6+5.))-.5));
   float ao=occlusion(p,n);col=alb*vec3(.20,.24,.38)*ao;

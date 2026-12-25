@@ -36,6 +36,12 @@ function loadBackgrounds() {
 }
 // Before the first level, its scene is already behind the menu.
 function drawBackground({ scene, background } = currLevel ?? LEVELS[0]) {
+  if (photoLook()) {
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(photos.get(scene), 0, 0, WIDTH, HEIGHT);
+    ctx.imageSmoothingEnabled = false;
+    return;
+  }
   const img = backgrounds.get(scene);
   if (img) return ctx.drawImage(img, 0, 0, WIDTH, HEIGHT);
   ctx.fillStyle = background;
@@ -47,7 +53,8 @@ function drawSprite(name, { x, y }, frame = 0, alpha = 1) {
   const { w, h } = SPRITES[name];
   ctx.save();
   ctx.globalAlpha = alpha;
-  ctx.drawImage(img, frame * w, 0, w, h, Math.round(x), Math.round(y), w, h);
+  if (photoLook() && PHOTOS[name]) drawPhoto(name, Math.round(x), Math.round(y), frame);
+  else ctx.drawImage(img, frame * w, 0, w, h, Math.round(x), Math.round(y), w, h);
   ctx.restore();
 }
 function drawArcher() {

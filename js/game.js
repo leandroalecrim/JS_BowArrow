@@ -62,6 +62,7 @@ function startLevel(index) {
   recovered = null;
   ui.settingsMenu.open = false;
   ui.levelsMenu.open = false;
+  preparePhotos(index);
   levelIndex = index;
   currLevel = LEVELS[index];
   remainingTime = currLevel.time;
@@ -83,6 +84,7 @@ function startLevel(index) {
 function enterLevel(index) {
   const scene = 'before' + LEVELS[index].id;
   const begin = () => { startLevel(index); focusGame(); };
+  preparePhotos(index);
   if (CUTSCENES[scene]) playCutscene(scene, begin);
   else begin();
 }

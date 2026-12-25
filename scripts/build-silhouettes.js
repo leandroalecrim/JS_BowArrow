@@ -30,6 +30,8 @@ const SHAPES = {
   ringer: { sprite: 'ringer' },
   glob: { sprite: 'glob' },
   king: { sprite: 'king' },
+  // The same king in the photo look; build-photo.js writes this picture of his outline.
+  king_photo: { sprite: 'king', image: 'scripts/photo/king-mask.png' },
   bone: { sprite: 'bone' },
   vat: { sprite: 'vat', frames: 1 },
 };
@@ -38,10 +40,10 @@ function readConfig() {
   const code = fs.readFileSync(path.join(ROOT, 'js/config.js'), 'utf8');
   return vm.runInNewContext(code + '\n({ SPRITES, LEVELS })');
 }
-function silhouette({ SPRITES }, { sprite, shape, rows, frames }) {
+function silhouette({ SPRITES }, { sprite, shape, rows, frames, image: file = 'images/' + sprite + '.png' }) {
   const { w, h, frames: count } = SPRITES[sprite];
   if (shape) return [shape.map(row => row.padEnd(w, '.'))];
-  const image = readPng(path.join(ROOT, 'images', sprite + '.png'));
+  const image = readPng(path.join(ROOT, file));
   return Array.from({ length: frames ?? count }, (_, frame) => Array.from({ length: rows ?? h }, (_, y) => {
     return Array.from({ length: w }, (_, x) => (image.data[(y * image.width + frame * w + x) * 4 + 3] ? '#' : '.')).join('');
   }));

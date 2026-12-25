@@ -1,5 +1,8 @@
+// Oswin as a skeleton under the tallow of his own candles. One unit is one canvas pixel; (0, 0) is pixel (75, 125) of the sprite.
+#define TURN (uTime*6.2832)
+#define JAW (.17+.07*sin(TURN)+.03*sin(TURN*2.+1.))
 const vec3 HEAD=vec3(-3,43,14);
-vec3 toHead(vec3 p){p-=HEAD;p.xz=rot(-.36)*p.xz;p.yz=rot(.1)*p.yz;p.xy=rot(.05)*p.xy;return p/1.12;}
+vec3 toHead(vec3 p){p-=HEAD;p.y-=.7*sin(TURN+.8);p.xz=rot(-.36-.03*sin(TURN))*p.xz;p.yz=rot(.1+.02*sin(TURN+2.))*p.yz;p.xy=rot(.05)*p.xy;return p/1.12;}
 float cranium(vec3 q){float d=ell(q-vec3(0,8,-8),vec3(31,31,37));d=smin(d,ell(q-vec3(0,-20,13),vec3(17,20,17)),16.);
  return smin(d,cap(vec3(abs(q.x),q.yz),vec3(4,1,27),vec3(18,0,22),4.5),8.);}
 float jawBone(vec3 q){q.y+=20.;q.z+=2.;q.yz=rot(-JAW)*q.yz;vec3 s=vec3(abs(q.x),q.yz);
@@ -18,7 +21,6 @@ float skull(vec3 q){vec3 s=vec3(abs(q.x),q.yz);float d=cranium(q);
  d=smin(d,k==2.?9.:t,1.2);
  float crack=abs(q.x-9.+3.*sin(q.y*.5)+1.5*sin(q.y*1.3));if(q.y>2.&&q.y<30.&&q.z>0.)d+=.9*smoothstep(1.,.0,crack);
  return d;}
-vec2 pick(vec2 a,vec2 b){return a.x<b.x?a:b;}
 vec2 crown(vec3 p){
  vec3 r=p;r.y-=62.+.32*p.z;float rad=length(vec2(p.x,p.z*1.35)),a=atan(p.x,p.z*1.35);
  float band=box(vec3(rad-54.,r.y,0),vec3(2.6,7.+1.5*cos(a*17.45),9),1.2);
@@ -43,19 +45,23 @@ vec2 head(vec3 p){vec3 q=toHead(p);
  w=smin(w,cone(q,vec3(6,-52,27),vec3(6.5,-74,27),2.4,.9),4.);w=smin(w,length(q-vec3(6.5,-75,27))-1.9,2.);
  w=smin(w,cone(q,vec3(-5,-54,27),vec3(-5,-64,27),2.2,1.2),3.);
  w=smin(w,cone(q,vec3(16,-46,18),vec3(17,-70,16),2.6,1.),4.);
+ // A drop runs down the longest strand and grows on its way
+ float run=fract(uTime+.3);w=smin(w,length(q-mix(vec3(6,-53,27),vec3(6.5,-75,27),run))-3.*sin(run*3.1416),2.);
  // Strands across the open mouth
  w=min(w,cone(q,vec3(-7,-39,25),vec3(-5,-50,26),1.3,.8));w=min(w,cone(q,vec3(10,-39,23),vec3(9,-51,25),1.6,.9));
  vec2 m=vec2(w*1.12,2);m=pick(m,vec2(ell(q-vec3(0,-37,3),vec3(16,14,14)),6));m=pick(m,vec2(b,1));
  return pick(m,vec2((length(vec3(abs(q.x+1.)-11.,q.y+9.,q.z-22.))-3.)*1.1,5));}
 float bone(vec3 p,vec3 a,vec3 b,float r){return smin(cap(p,a,b,r),min(length(p-a),length(p-b))-r*1.6,r*1.5);}
 vec2 arm(vec3 p){
- vec3 S=vec3(-46,-34,4),E=vec3(-64,-66,26),W=vec3(-62,-29,40);
+ vec3 S=vec3(-46,-34,4),E=vec3(-64,-66.+.8*sin(TURN),26),W=vec3(-61.5+1.3*sin(TURN+1.),-29.+1.1*sin(TURN+.4),40);
  float d=bone(p,S,E,3.6);d=min(d,bone(p,E+vec3(-2,1,0),W+vec3(-2.4,0,0),2.));d=min(d,bone(p,E+vec3(2.5,1,1),W+vec3(2.4,0,1),1.8));
  for(int i=0;i<5;i++){float f=float(i);vec3 k=W+vec3(-6.4+f*3.1,12.-abs(f-1.5)*1.4,3);if(i==4)k=W+vec3(8,6,6);
-  vec3 m=k+vec3((f-1.6)*1.3-1.,8.-abs(f-1.5),4),t=m+vec3(-1.5+(f-1.6)*.2,4.5,8);
+  vec3 m=k+vec3((f-1.6)*1.3-1.,8.-abs(f-1.5),4),t=m+vec3(-1.5+(f-1.6)*.2,4.5+.9*sin(TURN+f*.9),8.);
   d=min(d,bone(p,W+vec3((f-2.)*1.4,3,1),k,1.15));d=min(d,bone(p,k,m,1.1));d=min(d,cone(p,m,t,1.3,.4));}
  float w=cone(p,E+vec3(1,14,6),E+vec3(0,2,2),2.,5.);w=smin(w,cone(p,E+vec3(0,2,2),E+vec3(0,-26,2),3.6,1.),5.);w=smin(w,length(p-E+vec3(0,28,-2))-2.2,3.);
  w=smin(w,cone(p,W+vec3(-3,-6,2),W+vec3(-4,-24,1),2.8,.8),3.);w=smin(w,cone(p,W+vec3(1,1,1),W+vec3(1,-8,2),4.4,3.),3.);
+ // And lets go of the elbow
+ float fall=fract(uTime+.55);float drop=fall<.55?length(p-E+vec3(0,28.+1.5*fall,-2))-2.2*(.5+fall):length(p-E+vec3(0,29.+150.*(fall-.55)*(fall-.55),-2))-2.2;w=smin(w,drop,fall<.55?2.:.3);
  return pick(vec2(d,1),vec2(w,2));}
 vec2 body(vec3 p){
  vec3 r=p-vec3(5,-84,-8);float a=atan(r.x,r.z),d=1e3;

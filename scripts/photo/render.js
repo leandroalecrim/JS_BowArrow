@@ -43,10 +43,10 @@ function paint({ source, width, height, scale, over, frames, strips }) {
   return { images: outputs.map((output, k) => output.toDataURL(strips[k].type ?? 'image/png', strips[k].quality)) };
 }
 // strips: the files wanted, each with its scale, type and quality. Resolves to one buffer for each.
-function renderStrips({ parts, ...options }) {
+function renderStrips({ parts, defines = {}, ...options }) {
   const browser = BROWSERS.find(file => file && fs.existsSync(file));
   if (!browser) throw new Error('Chrome or Edge not found. Set BROWSER to its path.');
-  const source = '#version 300 es\nprecision highp float;precision highp int;uniform float uScale,uHeight,uPower,uTime;out vec4 outColor;\n' + parts.map(read).join('\n');
+  const source = '#version 300 es\nprecision highp float;precision highp int;uniform float uScale,uHeight,uPower,uTime;out vec4 outColor;\n' + Object.entries(defines).map(([name, value]) => '#define ' + name + ' ' + value + '\n').join('') + parts.map(read).join('\n');
   const html = `<body><script>${paint}\ndocument.body.innerHTML='<pre>'+btoa(JSON.stringify(paint(${JSON.stringify({ over: 2, scale: 2, ...options, source })})))+'</pre>';</script>`;
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'photo-'));
   try {

@@ -30,6 +30,7 @@ const SOUL_NAMES = ['Aldith', 'Perrin', 'Ysolt', 'Corwen', 'Hob', 'Maerwyn', 'Ga
 // The name and goal of each level are in js/texts/, by its id.
 // targetType names an entry of TARGET_TYPES (js/targets/). stage names what the level has besides targets (js/stages/).
 // ride names what carries the archer up and down (js/rides.js); it is only seen, never hit.
+// look: 'photo' shows the level with the pictures of js/photo.js instead of pixel art.
 // scene names the picture in images/backgrounds/; background is its main color, used by the HUD and until it loads.
 const LEVELS = [
   {
@@ -125,7 +126,7 @@ const LEVELS = [
   {
     id: 12,
     targetType: 'crown', targets: 7, arrow: 30, time: 120, speed: 0, stage: 'throne',
-    scene: 'throne', ride: 'throne_lift', background: '#474a65',
+    scene: 'throne', ride: 'throne_lift', background: '#474a65', look: 'photo',
   },
 ];
 

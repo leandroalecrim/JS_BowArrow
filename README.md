@@ -129,6 +129,8 @@ All sprites are drawn in `scripts/art/drawings.js` as shaded pixel art with dark
 
 Each level has its own scene, drawn in `scripts/art/backgrounds.js` in the same pixel art: all at night or dusk, from the graveyard to the throne room. Scenes that hold targets read their places from `LEVELS`, so rebuild them after moving a target. Targets, enemies and arrows cross the whole picture, so a scene has no dark outlines, keeps its tones close together and avoids the colors of what flies over it. `scene` in `LEVELS` names the picture, and `background` is one of its colors, used by the HUD and shown until the picture loads. After changing a scene, run `node scripts/build-backgrounds.js`, which needs no browser.
 
+A level with `look: 'photo'` in `LEVELS`, for now only level 12, swaps its pictures for renders of 3D models, kept in `images/photo/` as WebP with two pixels for each pixel of the canvas. The models are code too, in `scripts/photo/*.glsl`: distance fields drawn by a shader. Sizes, places and animation times are still the ones of `SPRITES`, and `js/photo.js` lists the pictures and their exceptions. After changing a model, run `node scripts/build-photo.js`, with picture names to render only those; it needs Google Chrome and a graphics card. What stops arrows comes from `scripts/photo/king-mask.png`, written by the same command, which also updates `js/silhouettes.js`.
+
 In each level something carries the archer up and down, chosen to fit the scene (`ride` in `LEVELS`):
 
 | Levels | Ride | Why |

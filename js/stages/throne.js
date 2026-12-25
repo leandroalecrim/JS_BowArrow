@@ -20,15 +20,14 @@ STAGES.throne = {
     Object.assign(coldestCandle(), { hit: false, paid: true, motionTime: 0 });
     playSound('rekindle');
   },
-  blocks: arrow => tipTouches(arrow, SILHOUETTES.king[kingFrame()], kingPlace()),
+  blocks: arrow => tipTouches(arrow, (photoLook() ? SILHOUETTES.king_photo : SILHOUETTES.king)[kingFrame()], kingPlace()),
   draw() {
     const { x, y } = kingPlace();
-    for (let at = y + SPRITES.king.h; at < HEIGHT; at += SPRITES.king_skirt.h) drawSprite('king_skirt', { x, y: at });
+    for (let at = y + SPRITES.king.h; at < HEIGHT; at += spriteHeight('king_skirt')) drawSprite('king_skirt', { x, y: at });
     drawSprite('king', { x, y }, kingFrame());
     const cold = stage.relight < KING.warning && coldestCandle();
     if (!cold) return;
-    const { w, h, frames } = SPRITES.glow;
-    for (let ring = 0; ring < frames; ring++) drawSprite('glow', { x: cold.x + (cold.w - w) / 2, y: cold.y + 12 - h / 2 }, ring, 0.18 * (1 - stage.relight / KING.warning));
+    drawRings(cold.x + cold.w / 2, cold.y + 12, 0.18 * (1 - stage.relight / KING.warning));
   },
 };
 // He rises and sinks in his own wax.

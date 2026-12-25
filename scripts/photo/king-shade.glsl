@@ -1,9 +1,9 @@
+uniform float uTop; // canvas pixels above the picture
 void main(){
- vec2 at=(gl_FragCoord.xy+vec2(0.,0.))/uScale;vec3 ro=vec3(at.x-75.,125.-(uHeight-at.y),150.),rd=vec3(0,0,-1);
+ vec2 at=gl_FragCoord.xy/uScale;vec3 ro=vec3(at.x-75.,125.-uTop-(uHeight-at.y),150.),rd=vec3(0,0,-1);
  float t=20.;vec2 m;bool hit=false;for(int i=0;i<170;i++){m=map(ro+rd*t);if(m.x<.06){hit=true;break;}t+=m.x*.75;if(t>290.)break;}
  if(!hit){outColor=vec4(0);return;}
  vec3 p=ro+rd*t,n=normal(p);int id=int(m.y+.5);
- if(uMode==1){outColor=vec4(float(id)/8.,n.x*.5+.5,1.-t/290.,1);return;}
  vec3 q=id==1&&p.y>-20.?toHead(p):p;float grain=fbm(q*.9),big=fbm(q*.12+4.);
  vec3 alb=vec3(.5);float gloss=.1,pw=20.;
  if(id==1){alb=mix(vec3(.34,.22,.11),vec3(.88,.74,.50),smoothstep(.25,.62,big*.6+grain*.5));n=normalize(n+.35*(vec3(noise(q*1.7),noise(q*1.7+9.),noise(q*1.7+5.))-.5));gloss=.12;}
@@ -32,7 +32,7 @@ void main(){
  col*=mix(.12,1.,ao*ao)*mix(1.,.30,smoothstep(20.,-300.,p.y));
  // The souls he keeps burn deep in the sockets
  vec3 h=toHead(p);float e=length(vec3(abs(h.x)-12.,h.y+8.5,h.z-21.));if(id!=5&&p.y>0.){float r2=length((vec2(abs(h.x),h.y)-vec2(12.2,-8.5))/vec2(10.2,9.8));col*=mix(1.,mix(.05,1.,smoothstep(15.,29.,h.z)),id==1?smoothstep(1.15,.85,r2):0.);}
- if(p.y>0.&&p.y<70.)col+=vec3(1.,.34,.06)*1.1*exp(-e/2.);
+ if(p.y>0.&&p.y<70.)col+=vec3(1.,.34,.06)*(1.1+.18*sin(TURN)+.10*sin(TURN*3.))*exp(-e/2.);
  if(id==5)col=mix(vec3(1.5,.32,.04),vec3(2.6,1.5,.5),smoothstep(.55,.95,n.z));
  col=col*(2.51*col+.03)/(col*(2.43*col+.59)+.14);
  outColor=vec4(pow(clamp(col,0.,1.),vec3(1./2.2)),1);}

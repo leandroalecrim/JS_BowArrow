@@ -98,3 +98,5 @@ First tagged version, with the 12 levels of the original's shareware version.
 - Duplicate buttons removed from the top bar.
 - Yellow balloons have their own sprites.
 - P, Escape and the other game keys work wherever the focus is on the page.
+- Level 12 has a new look, close to a photo: the Tallow King is a skeleton under the wax of his candles, and the hall, Edran, the flames and the HUD match it. The rules, the places of the candles and the times are the same; the thinner king stops a few less arrows. The pictures weigh about 1.6 MB and load during level 11 or the scene before level 12; until they arrive, or if they fail, the level shows its pixel art. The scenes, the Game Over screen and the other levels are still pixel art.
+

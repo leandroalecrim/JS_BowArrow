@@ -586,6 +586,44 @@ test('level 12 every candle of the crown can be shot from the lift, and the king
   g.run('startLevel(11); stage.attack=1e9; update(1/120); fly(500, kingPlace().y+200, 1.5)');
   assert.equal(g.run('arrows.length'), 0);
 });
+test('level 12 has a photo of every sprite it draws, asked for one level before, and pixel art until all arrive', async () => {
+  const { PICTURES } = require('../scripts/build-photo.js');
+  const files = fs.readdirSync(path.join(__dirname, '../images/photo')).map(file => file.replace('.webp', '')).sort();
+  assert.deepEqual(files, Object.keys(PICTURES).sort());
+  const style = fs.readFileSync(path.join(__dirname, '../css/style.css'), 'utf8');
+  for (const name of files.filter(file => file.startsWith('hud_'))) assert.ok(style.includes('photo/' + name + '.webp'), name + ' is not used');
+  const g = await game();
+  const { PHOTOS, SPRITES, PHOTO_SCALE } = g.run('({ PHOTOS, SPRITES, PHOTO_SCALE })');
+  for (const [name, { h, frames }] of Object.entries(PHOTOS)) {
+    // The size in the header of a WebP with transparency.
+    const file = fs.readFileSync(path.join(__dirname, '../images/photo', name + '.webp'));
+    assert.equal(file.toString('latin1', 12, 16), 'VP8X', name);
+    assert.deepEqual([file.readUIntLE(24, 3) + 1, file.readUIntLE(27, 3) + 1], [SPRITES[name].w * (frames ?? SPRITES[name].frames) * PHOTO_SCALE, (h ?? SPRITES[name].h) * PHOTO_SCALE], name);
+  }
+  g.run('startLevel(9)');
+  assert.equal(g.run('photosAsked'), false);
+  g.run('startLevel(10)');
+  assert.equal(g.run('photosAsked'), true);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(g.run('photoLook()'), false);
+  const drawn = () => g.run('{ const used = new Set(); const paint = drawSprite; const seen = drawPhoto; drawSprite = (name, ...rest) => { used.add(name); paint(name, ...rest); }; let photosDrawn = 0; drawPhoto = (...all) => { photosDrawn++; seen(...all); }; render(); drawSprite = paint; drawPhoto = seen; ({ used: [...used], photosDrawn }) }');
+  g.run('startLevel(11); throwGlob(500, 100, 300, 2); targets[0].hit = true; targets[0].popTime = 0.1; arrows = [{ x: 300, y: 300, w: 50, h: 5 }]');
+  assert.equal(g.run('photoLook()'), true);
+  const { used, photosDrawn } = drawn();
+  assert.ok(photosDrawn > 10);
+  assert.deepEqual(Array.from(used).filter(name => !PHOTOS[name]), []);
+  // The scene and the level drawn after it, or a missing picture, are pixel art.
+  g.run('photos.clear()');
+  assert.equal(drawn().photosDrawn, 0);
+});
+test('level 12 is as hard with either look: the wax hides the same rows of each flame', async () => {
+  const g = await game();
+  // Rows of each flame that an arrow from the left reaches before any wax.
+  const open = look => JSON.parse(g.run(`JSON.stringify(SILHOUETTES.${look}.map(rows => CROWN.map(([dx, dy]) =>
+    Array.from({ length: 19 }, (_, y) => y + dy).filter(y => !rows[y].slice(0, dx + 24).includes('#')).length)))`));
+  const [pixels, photo] = [open('king'), open('king_photo')];
+  pixels.forEach((frame, i) => frame.forEach((rows, candle) => assert.ok(Math.abs(rows - photo[i][candle]) <= 1, `frame ${i}, candle ${candle + 1}: ${rows} and ${photo[i][candle]}`)));
+});
 test('on touch screens small targets forgive a near miss, and only there', async () => {
   for (const [id, rows] of [[1, 15], [9, 26], [12, 5]]) for (const touch of [false, true]) {
     const g = await level(id, 'targets=targets.slice(0,1); var t=targets[0]; if(currLevel.id===9){t.phase=0;t.spits=0} KING.pace=0; update(1/120)');

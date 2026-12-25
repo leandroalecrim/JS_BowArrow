@@ -17,6 +17,9 @@ vec2 map(vec3 p){
   w=smax(length(q.xz)-19.-2.*noise(q*.05),smax(-drips(a*19.,-q.y,-900.,1.,11.,1.),0.,1.),2.)*0.+smax(length(q.xz)-19.,max(drips(a*19.,q.y,310.,480.,11.,float(i)*9.+2.),-1e3),3.);
   float pool=ell(q-vec3(0,-232,0),vec3(46,20,40));w=smin(w,pool,12.);
   m=pick(m,vec2(c*.8,2));m=pick(m,vec2(w*.8,3));}
+ // The posts of the lift, and the beam its wheel hangs from
+ for(int i=0;i<2;i++){vec3 q=p-vec3(-389.+79.*float(i),0,-30);float c=length(q.xz)-4.2;c=min(c,max(length(q.xz)-6.6,abs(mod(q.y,62.)-31.)-4.));m=pick(m,vec2(c*.8,5));}
+ m=pick(m,vec2(box(p-vec3(-350,297,-30),vec3(54,7,9),1.5),5));
  // The throne: spires of the same stone
  vec3 t=p-vec3(266,0,-70);float s=box(t-vec3(0,-40,0),vec3(92,260,14),4.);
  for(int i=-2;i<3;i++){float k=float(i);s=min(s,cone(t,vec3(k*42.,190,0),vec3(k*46.,330.-abs(k)*48.,0),13.,1.5));s=min(s,box(t-vec3(k*42.,-20,12),vec3(5,220,6),3.));}
