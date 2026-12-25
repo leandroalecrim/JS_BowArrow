@@ -649,7 +649,7 @@ function kingArt(t) {
   const jaw = 2 + 2 * wave(t, 0.4);
   const drop = i => Math.round(((t + i * 0.37) % 1) * 22);
   const stub = (x, y) => shaded('M ' + (x - 6) + ' ' + y + ' L ' + (x + 6) + ' ' + y + ' L ' + (x + 7) + ' 62 L ' + (x - 7) + ' 62 Z', WAX[1], [['M ' + (x + 1) + ' 0 L ' + (x + 9) + ' 0 L ' + (x + 9) + ' 64 L ' + (x + 1) + ' 64 Z', WAX[0]], ['M ' + (x - 5) + ' ' + (y + 1) + ' L ' + (x - 3) + ' ' + (y + 1) + ' L ' + (x - 3) + ' 60 L ' + (x - 5) + ' 60 Z', WAX[2]]]);
-  const crown = [[24, 47], [41, 36], [58, 29], [75, 25], [92, 29], [109, 36], [126, 47]].map(([x, y]) => stub(x, y)).join('');
+  const crown = [[24, 47], [41, 36], [58, 29], [75, 25], [92, 29], [109, 29], [126, 27]].map(([x, y]) => stub(x, y)).join('');
   const rib = (list, tone, width = 3) => line(list, INK, width + 2) + line(list, tone, width);
   const ribs = [0, 1, 2, 3, 4, 5].map(i => {
     const [y, wide] = [156 + i * 11, 21 - Math.abs(i - 2) * 1.6];
