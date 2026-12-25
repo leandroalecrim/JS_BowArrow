@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 2.2.0
+
+More story, more ways to play and a darker look. Saved progress, high score and preferences from 2.1.1 still work.
 
 - Edran has a new look in the levels, the story and the Game Over screen: smaller head and a sharper face under a deep hood, a heavier torn cloak, a cape of crow feathers, and the lead tags of his graves on the belt. The Cloak of the Names now has a hood too. The bow, the string and the arrow are where they were, so nothing changes in how he aims or is hit.
 - Level 5: the openings between the bones are 40 pixels taller in every column: 184, 144 and 120 pixels.
