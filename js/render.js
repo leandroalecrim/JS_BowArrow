@@ -72,6 +72,25 @@ function archerFrame() {
   if (time < BOW_RELEASE_TIME) return { name: 'archer_release', frame: onceFrame('archer_release', time, BOW_RELEASE_TIME) };
   return { name: 'archer_empty', frame: loopFrame('archer_empty', levelTime) };
 }
+// Where an arrow shot now would fly. It says nothing about what is in the way: bones, stone and wax are drawn over it.
+// Only with an arrow on the string, and not in the crypt, whose dots already follow the ricochets.
+function drawAimLine() {
+  if (!aimLine || bow.empty || !['ready', 'playing', 'paused', 'countdown'].includes(state) || currentStage().moveArrow) return;
+  const { color, dash, gap, near, far } = AIM_LINE;
+  const start = bow.x + 56 + SPRITES.arrow.w + gap;
+  // It comes in as the string is drawn.
+  const drawn = Math.min(1, (bow.animationTime ?? BOW_DRAW_TIME) / BOW_DRAW_TIME);
+  const y = Math.round(bow.y + bow.h / 2 - 2) + (SPRITES.arrow.h - 1) / 2;
+  // On a phone the picture is smaller than it was drawn, and one row would be lost.
+  const rows = cnv.clientWidth < WIDTH ? 2 : 1;
+  ctx.save();
+  ctx.fillStyle = color;
+  for (let x = start; x < WIDTH; x += dash + gap) {
+    ctx.globalAlpha = drawn * (near + (far - near) * (x - start) / (WIDTH - start));
+    ctx.fillRect(x, y, dash, rows);
+  }
+  ctx.restore();
+}
 function drawArrow(arrow) {
   const { flight } = arrow;
   if (!flight || (flight.dx > 0 && !flight.dy)) return drawSprite('arrow', arrow);
@@ -94,6 +113,7 @@ function render() {
   ride.draw(ride);
   drawArcher();
   ride.drawFront?.(ride);
+  drawAimLine();
   draw?.();
   targets.forEach(renderTarget);
   // In front of the targets, so the tip is visible where it strikes.

@@ -105,7 +105,7 @@ test('a level shows its scene, or its plain color when the picture is missing', 
   const drawn = async options => {
     const g = await game(options);
     assert.equal(g.run('state'), 'idle');
-    return g.run(`startLevel(3); tintedScene = (name, scene, img) => ({ path: img.path }); targets = []; var calls = []; ctx.drawImage = img => calls.push(img.path); ctx.fillRect = () => calls.push(ctx.fillStyle);
+    return g.run(`startLevel(3); aimLine = false; tintedScene = (name, scene, img) => ({ path: img.path }); targets = []; var calls = []; ctx.drawImage = img => calls.push(img.path); ctx.fillRect = () => calls.push(ctx.fillStyle);
       drawSprite = () => {}; render(); calls.join()`);
   };
   // The dark picture first, then what the lights show of it.
@@ -1039,6 +1039,28 @@ test('hand preference persists and works when storage is unavailable', async () 
     assert.equal(g.elements.handButton['aria-pressed'],'true');
     if(!blockedStorage) assert.equal(g.store.get('bowArrow.leftHanded'),'yes');
   }
+});
+test('the aim line shows where the next arrow flies, only with an arrow on the string, and can be turned off', async () => {
+  const g = await game();
+  g.run('var rows=[]; ctx.fillRect=(x,y,w,h)=>{ if (h===1) rows.push(y); }; var line=()=>{ rows.length=0; drawAimLine(); return rows.length; }');
+  assert.equal(g.run('line()'), 0);
+  g.run('start(); if (state==="ready") setState("playing"); bow.y=200.4');
+  assert.ok(g.run('line()') > 20);
+  assert.equal(g.run('new Set(rows).size'), 1);
+  g.run('shootOrReload()');
+  assert.equal(g.run('rows[0]'), g.run('Math.round(arrows[0].y) + 2'));
+  assert.equal(g.run('line()'), 0);
+  g.run('reloadBow(); bow.animationTime=BOW_DRAW_TIME');
+  assert.ok(g.run('line()') > 20);
+  // The crypt has dots of its own.
+  g.run('startLevel(10)');
+  assert.equal(g.run('line()'), 0);
+  g.run('startLevel(0)');
+  g.elements.aimLineButton.handlers.click();
+  assert.equal(g.run('line()'), 0);
+  assert.deepEqual([g.elements.aimLineButton.textContent, g.elements.aimLineButton['aria-pressed'], g.store.get('tallowKing.aimLine')], ['Aim line: Off', 'false', 'off']);
+  assert.equal((await game({ saved: { 'tallowKing.aimLine': 'off' } })).run('aimLine'), false);
+  assert.equal((await game({ blockedStorage: true })).run('aimLine'), true);
 });
 test('mobile briefing freezes stage until Begin and returns for checkpoints', async () => {
   const g=await game();

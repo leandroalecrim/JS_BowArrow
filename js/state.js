@@ -49,6 +49,7 @@ let feedbackAction = '';
 let soundEnabled = readStored(SOUND_KEY) !== 'off';
 let leftHanded = readStored(LEFT_HANDED_KEY) === 'yes';
 let dragPreset = readDragPreset();
+let aimLine = readStored(AIM_LINE_KEY) !== 'off';
 let difficulty = readDifficulty(hasAllNames());
 let gameSpeed = readGameSpeed();
 let namedGarb = readStored(GARB_KEY) === 'names';

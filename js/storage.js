@@ -8,6 +8,7 @@ const COMPLETED_KEY = 'tallowKing.completed';
 const SOUND_KEY = 'bowArrow.sound';
 const LEFT_HANDED_KEY = 'bowArrow.leftHanded';
 const DRAG_PRESET_KEY = 'bowArrow.dragPreset';
+const AIM_LINE_KEY = 'tallowKing.aimLine';
 const LANGUAGE_KEY = 'tallowKing.language';
 const DIFFICULTY_KEY = 'tallowKing.difficulty';
 const GAME_SPEED_KEY = 'tallowKing.gameSpeed';

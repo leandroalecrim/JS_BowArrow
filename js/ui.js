@@ -1,6 +1,6 @@
 // Page elements: the menu shown over the canvas and buttons. Reads the game state, never changes it.
 const cnv = document.querySelector('#game-area');
-const ui = Object.fromEntries(['score', 'highScore', 'level', 'levelName', 'arrowLeft', 'magicFeathers', 'timeLeft', 'targetsLeft', 'bowStatus', 'pauseButton', 'startButton', 'shootButton', 'soundButton', 'nextLevelButton', 'continueButton', 'fullscreenButton', 'handButton', 'stageIntro', 'stageBrief', 'beginButton', 'sensitivityButton', 'settingsMenu', 'settingsSummary', 'wakeStatus', 'overlay', 'overlayTitle', 'overlayText', 'overlayStory', 'resumeButton', 'optionsButton', 'closeOptionsButton', 'helpMenu', 'helpSummary', 'closeHelpButton', 'hud', 'stats', 'targetIcon', 'arrowStat', 'featherStat', 'timeStat', 'timeBar', 'cutscene', 'cutsceneText', 'skipButton', 'languageButton', 'levelsMenu', 'levelsSummary', 'levelList', 'closeLevelsButton', 'replayButton', 'titleButton', 'difficultyButton', 'difficultyHint', 'speedButton', 'announcer', 'garbButton', 'namesCount', 'namesButton'].map(id => [id, document.getElementById(id)]));
+const ui = Object.fromEntries(['score', 'highScore', 'level', 'levelName', 'arrowLeft', 'magicFeathers', 'timeLeft', 'targetsLeft', 'bowStatus', 'pauseButton', 'startButton', 'shootButton', 'soundButton', 'nextLevelButton', 'continueButton', 'fullscreenButton', 'handButton', 'stageIntro', 'stageBrief', 'beginButton', 'sensitivityButton', 'settingsMenu', 'settingsSummary', 'wakeStatus', 'overlay', 'overlayTitle', 'overlayText', 'overlayStory', 'resumeButton', 'optionsButton', 'closeOptionsButton', 'helpMenu', 'helpSummary', 'closeHelpButton', 'hud', 'stats', 'targetIcon', 'arrowStat', 'featherStat', 'timeStat', 'timeBar', 'cutscene', 'cutsceneText', 'skipButton', 'languageButton', 'levelsMenu', 'levelsSummary', 'levelList', 'closeLevelsButton', 'replayButton', 'titleButton', 'difficultyButton', 'difficultyHint', 'speedButton', 'announcer', 'garbButton', 'namesCount', 'namesButton', 'aimLineButton'].map(id => [id, document.getElementById(id)]));
 
 // Title and text of the menu over the canvas. Null while playing: nothing covers the game.
 function overlayContent() {
@@ -119,6 +119,10 @@ function updateSensitivity() {
   setOption(ui.sensitivityButton, tr('drag', { speed }));
   ui.sensitivityButton.setAttribute('aria-label', tr('dragLabel', { speed }));
 }
+function updateAimLine() {
+  setOption(ui.aimLineButton, tr(aimLine ? 'aimLineOn' : 'aimLineOff'));
+  ui.aimLineButton.setAttribute('aria-pressed', String(aimLine));
+}
 function updateDifficulty() {
   setOption(ui.difficultyButton, tr('difficulty', { name: tr(difficulty.name) }));
   ui.difficultyHint.textContent = tr('hint_' + difficulty.name);
@@ -131,6 +135,7 @@ function updateLanguage() {
   updateFullscreen();
   updateHandPreference();
   updateSensitivity();
+  updateAimLine();
   updateDifficulty();
   updateRewards();
   updateWakeStatus();

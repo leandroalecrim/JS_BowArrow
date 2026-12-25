@@ -350,13 +350,15 @@ canvas:focus-visible { outline: 2px solid var(--accent); }
     :root { --hud: 44px; }
     .stats { gap: 4px; }
     .stat { height: 32px; }
-    .settings-panel { display: grid; grid-template-columns: repeat(6, 1fr); width: min(560px, 100vw - 16px); padding: 4px 12px 8px; }
-    .settings-panel button { grid-column: span 3; }
+    .settings-panel { display: grid; grid-template-columns: repeat(12, 1fr); width: min(560px, 100vw - 16px); padding: 4px 12px 8px; }
+    .settings-panel button { grid-column: span 6; }
     .settings-panel :is(h2, p) { grid-column: 1 / -1; }
     /* With the cloak of the names there are three buttons after the hint. */
-    #garbButton:not([hidden]), #garbButton:not([hidden]) ~ button:not(.back) { grid-column: span 2; gap: 4px; padding-inline: 8px; font-size: .82rem; }
-    .settings-panel #wakeStatus { grid-column: span 3; align-self: center; }
-    .settings-panel .back { justify-self: center; margin: 0; }
+    #garbButton:not([hidden]), #garbButton:not([hidden]) ~ button:not(.back, #aimLineButton) { grid-column: span 4; gap: 4px; padding-inline: 8px; font-size: .82rem; }
+    /* The last row: the aim line, the screen and the way back. */
+    .settings-panel #aimLineButton { grid-column: span 5; gap: 4px; padding-inline: 10px; font-size: .88rem; }
+    .settings-panel #wakeStatus { grid-column: span 4; align-self: center; font-size: .75rem; line-height: 1.15; }
+    .settings-panel .back { grid-column: span 3; min-width: 0; margin: 0; }
 }
 /* Narrow windows have height to spare: the numbers get a row of their own. */
 @media (max-width: 600px) and (orientation: portrait) {
