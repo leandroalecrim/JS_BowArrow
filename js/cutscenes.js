@@ -762,7 +762,7 @@ function drawLane(t) {
   });
   const x = 20 + 38 * t;
   drawLoop('edran_walks', x, 90, t);
-  drawLight(x + 93, 157, t, 0.09);
+  drawLight(x + 78, 160, t, 0.09);
 }
 function drawVigil(t, passed) {
   drawLight(383, 168, t, 0.07);
@@ -831,8 +831,8 @@ function drawPinewood(t) {
     ctx.fillRect(x + 1, y + 1, 2, 1);
     ctx.fillRect(x + 9, y + 1, 2, 1);
   });
-  drawLight(209, 72, t, 0.15);
-  drawLight(209, 72, t + 2, 0.07);
+  drawLight(204, 99, t, 0.15);
+  drawLight(204, 99, t + 2, 0.07);
   drawLoop('edran_lantern', 164, 62, t);
   drawLoop('wolf_stalks', 372 - 17 * t, 138, t);
 }
@@ -910,7 +910,7 @@ function drawProcession(t, passed) {
 // Before level 11
 function drawStair(t) {
   const y = -8 + 11 * t;
-  drawLight(252, y + 92, t, 0.13);
+  drawLight(249, y + 90, t, 0.13);
   drawLoop('edran_descends', 171, y, t);
 }
 // Where the scraper has already been: left edge, top and the second each stroke starts.
@@ -952,7 +952,7 @@ function drawListensToSlab(t) {
     ctx.fillStyle = '#767c96';
     ctx.fillRect(250 + i * 8, Math.round(36 + 110 * fall * fall), 2, 2);
   }
-  drawLoop('edran_listens', 127 - shake, 40, t);
+  drawLoop('edran_listens', 137 - shake, 40, t);
 }
 
 // The ending
