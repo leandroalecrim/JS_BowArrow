@@ -19,7 +19,7 @@
 - The story now says why only Edran can put out the candles: neither breath nor water can, a soul answers only to its name, and he cuts one into each arrow. Two new shots in the opening show it, and five lines before levels 11 and 12 and in the ending follow from it, in the three languages.
 - The Tallow King is now a skeleton under the tallow of his candles, in level 12, in the scene before it and in the ending, where the tallow runs off and leaves his bones in the pool.
 - The levels are darker: each scene lies in the night, and only the flames, the souls, the moon and the lantern of Edran light what is around them. The archer, the targets and the arrows keep their colors.
-- Level 12: the two candles on the right of the crown are taller. An arrow can now reach them also while the king sinks; the last one could only be hit while he rose.
+- Level 12: the two candles on the right of the crown are taller. An arrow can now reach them also while the king sinks; the last one could only be hit while he rose. He also rises and sinks 20% slower.
 
 ## 2.1.1
 
