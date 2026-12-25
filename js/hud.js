@@ -50,14 +50,14 @@ function updateHud() {
   setCount(ui.score, score);
   setCount(ui.targetsLeft, targets.filter(t => !t.hit && !t.friendly).length);
   setCount(ui.arrowLeft, arrowsLeft);
-  setCount(ui.magicFeathers, magicFeathers);
+  setCount(ui.magicFeathers, feathersAtHand());
   setText(ui.timeLeft, difficulty.timed ? Math.ceil(remainingTime) + 's' : '∞');
   setText(ui.bowStatus, bowStatusText());
   setFlag(ui.bowStatus, 'warning', state === 'playing' && protectionTime > 0);
   setFlag(ui.bowStatus, 'lost', state === 'lost');
   setFlag(ui.arrowStat, 'low', Boolean(currLevel) && arrowsLeft <= LOW_ARROWS);
-  setFlag(ui.featherStat, 'empty', magicFeathers === 0);
-  setFlag(ui.featherStat, 'count', Math.min(MAX_FEATHERS, magicFeathers));
+  setFlag(ui.featherStat, 'empty', feathersAtHand() === 0);
+  setFlag(ui.featherStat, 'count', Math.min(MAX_FEATHERS, feathersAtHand()));
   const low = difficulty.timed && remainingTime <= LOW_TIME;
   setFlag(ui.timeStat, 'low', Boolean(currLevel) && low);
   setFlag(ui.timeBar, 'low', low);

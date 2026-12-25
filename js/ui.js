@@ -1,6 +1,6 @@
 // Page elements: the menu shown over the canvas and buttons. Reads the game state, never changes it.
 const cnv = document.querySelector('#game-area');
-const ui = Object.fromEntries(['score', 'highScore', 'level', 'levelName', 'arrowLeft', 'magicFeathers', 'timeLeft', 'targetsLeft', 'bowStatus', 'pauseButton', 'startButton', 'shootButton', 'soundButton', 'nextLevelButton', 'continueButton', 'fullscreenButton', 'handButton', 'stageIntro', 'stageBrief', 'beginButton', 'sensitivityButton', 'settingsMenu', 'settingsSummary', 'wakeStatus', 'overlay', 'overlayTitle', 'overlayText', 'overlayStory', 'resumeButton', 'optionsButton', 'closeOptionsButton', 'helpMenu', 'helpSummary', 'closeHelpButton', 'hud', 'stats', 'targetIcon', 'arrowStat', 'featherStat', 'timeStat', 'timeBar', 'cutscene', 'cutsceneText', 'skipButton', 'languageButton', 'levelsMenu', 'levelsSummary', 'levelList', 'closeLevelsButton', 'replayButton', 'titleButton', 'difficultyButton', 'difficultyHint', 'speedButton', 'announcer'].map(id => [id, document.getElementById(id)]));
+const ui = Object.fromEntries(['score', 'highScore', 'level', 'levelName', 'arrowLeft', 'magicFeathers', 'timeLeft', 'targetsLeft', 'bowStatus', 'pauseButton', 'startButton', 'shootButton', 'soundButton', 'nextLevelButton', 'continueButton', 'fullscreenButton', 'handButton', 'stageIntro', 'stageBrief', 'beginButton', 'sensitivityButton', 'settingsMenu', 'settingsSummary', 'wakeStatus', 'overlay', 'overlayTitle', 'overlayText', 'overlayStory', 'resumeButton', 'optionsButton', 'closeOptionsButton', 'helpMenu', 'helpSummary', 'closeHelpButton', 'hud', 'stats', 'targetIcon', 'arrowStat', 'featherStat', 'timeStat', 'timeBar', 'cutscene', 'cutsceneText', 'skipButton', 'languageButton', 'levelsMenu', 'levelsSummary', 'levelList', 'closeLevelsButton', 'replayButton', 'titleButton', 'difficultyButton', 'difficultyHint', 'speedButton', 'announcer', 'garbButton', 'namesCount', 'namesButton'].map(id => [id, document.getElementById(id)]));
 
 // Title and text of the menu over the canvas. Null while playing: nothing covers the game.
 function overlayContent() {
@@ -19,8 +19,13 @@ function overlayContent() {
     default: return { title: 'The Tallow King', text: tr('titleText') };
   }
 }
+// The name a won level brought back, or what came with the last one.
+function withReward(content) {
+  if (!content || !recovered || !['transition', 'won'].includes(state)) return content;
+  return { ...content, story: recovered.all ? tr('allNames') : tr('nameBack', { name: recovered.name }) };
+}
 function updateOverlay() {
-  const content = overlayContent();
+  const content = withReward(overlayContent());
   ui.overlay.hidden = !content;
   if (!content) { ui.helpMenu.open = ui.levelsMenu.open = false; return; }
   ui.overlay.setAttribute('data-state', state);
@@ -46,19 +51,28 @@ function canReplay() {
 // A picture for each level. Those not completed keep their name and place in the dark.
 function updateLevelList() {
   ui.levelList.replaceChildren?.(...LEVELS.map((level, index) => {
-    const [button, number, name] = ['button', 'strong', 'span'].map(tag => document.createElement(tag));
+    const [button, number, name, soul] = ['button', 'strong', 'span', 'em'].map(tag => document.createElement(tag));
     const open = index < completed;
     button.type = 'button';
     button.className = 'level-card';
     button.disabled = !open;
     number.textContent = level.id;
     name.textContent = open ? levelText(level).name : '';
-    button.setAttribute('aria-label', open ? tr('levelTitle', { level: level.id }) + ': ' + levelText(level).name : tr('levelLocked', { level: level.id }));
+    // Beside a flame, the name that came back.
+    const lit = open && names.has(index);
+    soul.textContent = lit ? SOUL_NAMES[index] : '';
+    soul.hidden = !lit;
+    button.setAttribute('aria-label', open ? tr('levelTitle', { level: level.id }) + ': ' + levelText(level).name + (lit ? '. ' + tr('nameOf', { name: SOUL_NAMES[index] }) : '') : tr('levelLocked', { level: level.id }));
     if (open) button.style.backgroundImage = `url("images/backgrounds/${level.scene}.png")`;
     button.addEventListener('click', () => replayLevel(index));
-    button.append(number, name);
+    button.append(number, soul, name);
     return button;
   }));
+  ui.namesCount.textContent = hasAllNames() ? tr('namesAll') : tr('namesCount', { count: names.size, total: LEVELS.length });
+}
+function updateRewards() {
+  ui.garbButton.hidden = !hasAllNames();
+  setOption(ui.garbButton, tr('garb', { name: tr(namedGarb ? 'garb_names' : 'garb_old') }));
 }
 function updateInfo() {
   setOption(ui.soundButton, tr(soundEnabled ? 'soundOn' : 'soundOff'));
@@ -84,6 +98,7 @@ function updateInfo() {
   ui.nextLevelButton.hidden = state !== 'transition' || replaying;
   ui.nextLevelButton.disabled = ui.nextLevelButton.hidden;
   ui.levelsMenu.hidden = !canReplay();
+  ui.namesButton.hidden = !hasAllNames() || replaying;
   ui.replayButton.hidden = !replaying || !['lost', 'transition'].includes(state);
   ui.titleButton.hidden = !replaying || noChoices;
   ui.resumeButton.hidden = state !== 'paused';
@@ -117,6 +132,7 @@ function updateLanguage() {
   updateHandPreference();
   updateSensitivity();
   updateDifficulty();
+  updateRewards();
   updateWakeStatus();
   updateLevelList();
   updateInfo();
@@ -138,8 +154,8 @@ function focusMenu() {
 }
 // Tells screen readers which menu opened. The HUD already announces a defeat.
 function announceMenu() {
-  const { title, text = '' } = ['paused', 'transition', 'won'].includes(state) ? overlayContent() : {};
-  setText(ui.announcer, title ? title.replace(/[^.!?]$/, '$&.') + ' ' + text : '');
+  const { title, story, text } = ['paused', 'transition', 'won'].includes(state) ? withReward(overlayContent()) : {};
+  setText(ui.announcer, title ? [title.replace(/[^.!?]$/, '$&.'), story, text].filter(Boolean).join(' ') : '');
 }
 function isCoarsePointer() {
   return Boolean(window.matchMedia?.('(pointer: coarse)')?.matches);

@@ -184,6 +184,8 @@ ui.languageButton.addEventListener('click', nextLanguage);
 ui.soundButton.addEventListener('click', toggleSound);
 ui.difficultyButton.addEventListener('click', changeDifficulty);
 ui.speedButton.addEventListener('click', changeGameSpeed);
+ui.garbButton.addEventListener('click', changeGarb);
+ui.namesButton.addEventListener('click', retellNames);
 ui.handButton.addEventListener('click', () => {
   leftHanded = !leftHanded;
   writeStored(LEFT_HANDED_KEY, leftHanded ? 'yes' : 'no');

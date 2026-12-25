@@ -11,6 +11,8 @@ const shotPictures = new Map();
 // at is the scene that plays before a level, by the level's id; opening and ending have their own places in js/game.js.
 // picture names images/cutscenes/, color shows until it loads. pan moves the camera from one x to another.
 // sounds are [second, name in js/audio.js]. draw gets the seconds of the shot and how much of it has passed, 0 to 1.
+// The mallet falls once per loop of edran_chisels, and each blow cuts a letter.
+const CHISEL = { first: 0.85, every: 12 / 11 };
 const CUTSCENES = {
   opening: [
     {
@@ -233,6 +235,28 @@ const CUTSCENES = {
       draw: drawRest,
     },
   ],
+  names: [
+    {
+      seconds: 6.5, picture: 'hill', color: '#373659', pan: [0, 20],
+      sounds: [[0.5, 'grind'], [2.4, 'toll'], [3.4, 'grind']],
+      draw: drawHauling,
+    },
+    {
+      seconds: 8, picture: 'headstone', color: '#5c637e', pan: [10, 4],
+      sounds: [0, 1, 2, 3, 4, 5].map(i => [CHISEL.first + i * CHISEL.every, 'chisel']),
+      draw: drawNaming,
+    },
+    {
+      seconds: 8, picture: 'twelve', color: '#1b2037', pan: [14, 26],
+      sounds: [[0.6, 'rekindle'], [1.8, 'rekindle'], [3, 'rekindle'], [4.4, 'farewell']],
+      draw: drawTwelve,
+    },
+    {
+      seconds: 8, picture: 'last_stone', color: '#a07e88', pan: [40, 30],
+      sounds: [[0.6, 'lament'], [3.6, 'block'], [5, 'farewell']],
+      draw: drawLastStone,
+    },
+  ],
 };
 
 // Playing a scene
@@ -291,7 +315,8 @@ function drawCutscene() {
 }
 // What stays behind the last menu, after the king is gone.
 function drawLastShot() {
-  const shot = CUTSCENES.ending[CUTSCENES.ending.length - 1];
+  const last = CUTSCENES[hasAllNames() ? 'names' : 'ending'];
+  const shot = last[last.length - 1];
   drawShot(shot, shot.seconds, 1);
 }
 function drawShot({ seconds, picture, color, pan, draw }, time, light) {
@@ -546,6 +571,68 @@ function drawCrowned(t, passed) {
 function drawCarving(t, passed) {
   drawLight(76, 66, t, 0.08);
   drawPart('edran_carves', 136, 46, passed);
+}
+
+// The names, after the ending. Letters cut in stone, 5 by 7.
+const CUT_LETTERS = {
+  A: ['.###.', '#...#', '#...#', '#####', '#...#', '#...#', '#...#'], D: ['####.', '#...#', '#...#', '#...#', '#...#', '#...#', '####.'],
+  H: ['#...#', '#...#', '#...#', '#####', '#...#', '#...#', '#...#'], I: ['#####', '..#..', '..#..', '..#..', '..#..', '..#..', '#####'],
+  L: ['#....', '#....', '#....', '#....', '#....', '#....', '#####'], N: ['#...#', '##..#', '##..#', '#.#.#', '#..##', '#..##', '#...#'],
+  O: ['.###.', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'], S: ['.####', '#....', '#....', '.###.', '....#', '....#', '####.'],
+  T: ['#####', '..#..', '..#..', '..#..', '..#..', '..#..', '..#..'], W: ['#...#', '#...#', '#...#', '#.#.#', '#.#.#', '##.##', '#...#'],
+};
+function drawLetter(letter, x, y, size, dark, light) {
+  for (const [shift, color] of [[1, light], [0, dark]]) {
+    ctx.fillStyle = color;
+    CUT_LETTERS[letter].forEach((row, i) => [...row].forEach((dot, k) => { if (dot === '#') ctx.fillRect(x + k * size + shift, y + i * size + shift, size, size); }));
+  }
+}
+function drawHauling(t) {
+  const x = -16 + 15 * t;
+  drawLoop('edran_hauls', x, 75, t);
+  // Grass and earth thrown up by the runners
+  ctx.fillStyle = '#5a4c66';
+  for (let i = 0; i < 7; i++) {
+    const up = (t * 1.3 + i * 0.377) % 1;
+    ctx.fillRect(Math.round(x + 8 - 16 * up - i), Math.round(188 - 14 * up * (1 - up) * 2 - i % 3), 2, 1);
+  }
+}
+function drawNaming(t) {
+  const [left, top, step] = [140, 88, 22];
+  const cutAt = i => CHISEL.first + i * CHISEL.every;
+  [...'ALDITH'].forEach((letter, i) => { if (t >= cutAt(i)) drawLetter(letter, left + i * step, top, 3, '#2a2e44', '#8b93ac'); });
+  // The chisel goes to the next letter after each blow; the last one leaves it there.
+  let at = 0;
+  for (let i = 1; i < 6; i++) at += between(t, cutAt(i - 1) + 0.2, cutAt(i - 1) + 0.7);
+  const done = between(t, cutAt(5) + 0.3, cutAt(5) + 0.9);
+  // The blow is seen at 0.72 of the loop.
+  const beat = done ? 0 : t - CHISEL.first + 0.74 * CHISEL.every;
+  drawLoop('edran_chisels', Math.round(left + 7 + at * step - 40 + 30 * done), Math.round(top + 10 - 22 + 60 * done), Math.max(0, beat));
+}
+// Left edge and ground of each grave. The last one stays dark: its name is not a soul's to bring.
+const NAMED_GRAVES = [[48, 134], [110, 130], [172, 132], [234, 130], [296, 133], [358, 130], [22, 184], [80, 188], [136, 182], [286, 184], [340, 188], [392, 183]];
+const NAMED_SOULS = ['soul_woman', 'soul_smith', 'soul_child', 'soul_elder'];
+function drawTwelve(t) {
+  NAMED_GRAVES.forEach(([x, ground], i) => {
+    const come = i < 11 ? between(t, 0.5 + i * 0.36, 1.5 + i * 0.36) : 0;
+    if (come > 0) {
+      drawLoop(NAMED_SOULS[(i * 3 + (i > 5 ? 1 : 0)) % 4], x - 3, ground - 66 + Math.round(12 * (1 - come)), t + i * 0.43, 0.9 * come);
+      drawLight(x + 27, ground - 6, t + i, 0.05 * come);
+    }
+    drawSprite('name_stone', { x, y: ground - 38 }, i % 3);
+    if (come > 0) drawFlame(x + 36, ground + 1, t + i * 0.3, come);
+  });
+  drawLoop('edran_sits', 176, 126, t);
+}
+function drawLastStone(t, passed) {
+  [...'OSWIN'].forEach((letter, i) => drawLetter(letter, 247 + i * 12, 138, 2, '#3f4460', '#c9b8b2'));
+  drawPart('edran_crowns', 150, 71, passed);
+  // Leaves of the old tree
+  for (let i = 0; i < 12; i++) {
+    const down = (t * (0.07 + i % 4 * 0.02) + i * 0.377) % 1;
+    ctx.fillStyle = ['#6f8767', '#a3ab78', '#4d6156'][i % 3];
+    ctx.fillRect(Math.round(70 + i * 29 % 110 + 90 * down + 8 * Math.sin(t * 2 + i)), Math.round(30 + 160 * down), 2, 1 + i % 2);
+  }
 }
 
 // Before level 2

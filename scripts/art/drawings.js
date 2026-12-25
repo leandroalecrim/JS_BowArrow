@@ -203,9 +203,40 @@ function edranCollar(breath) {
     [[[52, 38], [41, 41]], [[54, 39], [46, 47]], [[58, 40], [54, 48]], [[61, 40], [62, 47]], [[62, 39], [69, 43]]].map(([from, to]) => plume(from, to, 2.6)).join(''),
   ].join('');
 }
+// What Edran wears: the old cloak, or the one of the names, a pale shroud stitched with the names he gave back,
+// with a bow of black hawthorn in bloom. The names are won in the game (js/game.js); only the look changes.
+const LINEN = ['#8d8794', '#cbc3bb', '#f3ecdc'];
+const THREAD = '#8c3346';
+const THORN = ['#2c1f2a', '#4d333c', '#8a6262'];
+const BLOSSOM = ['#d99aa6', '#fbe9e6'];
+const tint = (art, from, to) => from.reduce((text, color, i) => text.split(color).join(to[i]), art);
+const OLD_GARB = { body: edranBody, limb: boneLimb };
+const NAMED_GARB = {
+  body(wind, lift) {
+    // Lines of stitches that follow the fall of the cloth, up to where the legs and the quiver cover it.
+    const names = [[37, 50, 9], [31, 56, 10], [28, 62, 10], [25, 68, 10], [21, 74, 12], [17, 80, 14], [15, 86, 14]].map(([x, y, wide], i) => {
+      const sway = wind * i / 7;
+      return Array.from({ length: Math.floor(wide / 3) }, (_, k) => rect(Math.round(x + sway - 5 + k * 3), Math.round(y + lift * i / 7), 2, k % 2 ? 1 : 2, THREAD)).join('');
+    }).join('');
+    // Longer than the old one, and a band of the same cloth hangs from the belt.
+    const cloak = shaded(`M 50 38 Q 30 43 23 58 Q 15 74 ${n(3 + wind)} ${n(86 + lift)} L ${n(10 + wind)} ${n(87 + lift)} L ${n(6 + wind)} ${n(96 + lift)} L ${n(15 + wind)} ${n(92 + lift)} L ${n(17 + wind * 0.8)} ${n(101 + lift)} L ${n(26 + wind * 0.6)} 94 L ${n(32 + wind * 0.4)} 100 L 40 92 L 54 74 L 60 42 Z`, LINEN[1], [
+      [`M 46 44 Q 40 66 ${n(25 + wind)} 102 L 60 102 L 62 40 Z`, LINEN[0]],
+      [`M 34 46 Q 26 56 23 68 Q 16 80 ${n(6 + wind)} ${n(86 + lift)} L ${n(11 + wind)} ${n(86 + lift)} Q 24 76 28 64 Q 31 54 39 45 Z`, LINEN[2]],
+    ]);
+    const band = shaded(`M 52 66 L 60 66 L ${n(59 + wind * 0.4)} 87 L ${n(55.5 + wind * 0.4)} 84 L ${n(51 + wind * 0.4)} 88 Z`, LINEN[1], [[`M 57 66 L 62 66 L 60 90 L 56 90 Z`, LINEN[0]]]) + [70, 74, 78].map(y => rect(54, y, 4, 1, THREAD)).join('');
+    return cloak + names + edranBody(wind, lift).replace(/^<clipPath.*?(?=<clipPath)/, '') + band;
+  },
+  limb(side, bend) {
+    const flower = (x, y) => {
+      const [px, py] = [Math.round(x - bend * 2.4 * (42 - y) / 42), Math.round(46 - side * (46 - y - bend * 3 * (42 - y) / 42))];
+      return rect(px - 2, py - 1, 5, 3, BLOSSOM[0]) + rect(px - 1, py - 2, 3, 5, BLOSSOM[0]) + rect(px - 1, py - 1, 3, 3, BLOSSOM[1]) + rect(px, py, 1, 1, AMBER[1]);
+    };
+    return tint(boneLimb(side, bend), BONE, THORN) + flower(96, 25) + flower(89.5, 14.5) + flower(82, 8);
+  },
+};
 // string is the x of the string's middle, 80.5 at rest. arrow is the x of its tail, or null.
 // The string, the arrow and the grip have fixed places: js/game.js shoots from them.
-function archerArt({ pose = ANCHOR, string = 80.5, arrow = null, breath = 0, loose = false }) {
+function archerArt({ garb = OLD_GARB, pose = ANCHOR, string = 80.5, arrow = null, breath = 0, loose = false }) {
   const bend = Math.max(0, 80.5 - string) / 26;
   const tip = [79.5 - 2.4 * bend, 2 + 3 * bend];
   const wind = 2 * wave(breath, 0.45);
@@ -214,7 +245,7 @@ function archerArt({ pose = ANCHOR, string = 80.5, arrow = null, breath = 0, loo
   const { hand, elbow } = pose;
   const wrist = mix(elbow, hand, 0.8);
   return '<g transform="translate(0 6)">' + [
-    edranBody(wind, lift),
+    garb.body(wind, lift),
     lanternArt(66, 71 + Math.round(0.6 * wave(breath, 0.2))),
     // The quiver at the hip: arrows lean back, within reach of a lowered hand
     `<g transform="translate(32 60) rotate(24)">` + spareArrow(-6, -14) + spareArrow(1, -12) + spareArrow(-3, -16) +
@@ -226,7 +257,7 @@ function archerArt({ pose = ANCHOR, string = 80.5, arrow = null, breath = 0, loo
     '</g>',
     edranCollar(breath),
     // Bow, string, arrow and the hand on the grip
-    boneLimb(1, bend) + boneLimb(-1, bend) + polygon([[90.4, 39], [96, 39], [97, 43], [97, 49], [96, 53], [90.4, 53]], STRAP) + rect(91, 40, 5, 1, LEATHER[2]) + rect(91, 51, 5, 1, LEATHER[2]),
+    garb.limb(1, bend) + garb.limb(-1, bend) + polygon([[90.4, 39], [96, 39], [97, 43], [97, 49], [96, 53], [90.4, 53]], STRAP) + rect(91, 40, 5, 1, LEATHER[2]) + rect(91, 51, 5, 1, LEATHER[2]),
     line([tip, [string, 42.5], [tip[0], 92 - tip[1]]], white),
     arrow === null ? '' : arrowArt(arrow, 40),
     shaded('M 89.5 43 L 95 42.5 L 97.4 44.5 L 97.4 48.5 L 95 50.4 L 89.5 50 Z', LEATHER[1], [['M 89 47.5 L 98 47.5 L 98 51 L 89 51 Z', LEATHER[0]], ['M 91 43.5 L 95 43.5 L 95 44.6 L 91 44.6 Z', LEATHER[2]]]) + line([[93, 46.5], [96.5, 46.5]], INK, 0.9),
@@ -237,15 +268,18 @@ function archerArt({ pose = ANCHOR, string = 80.5, arrow = null, breath = 0, loo
       : [-1, 1].map(dy => rect(Math.round(hand[0]) - 1, Math.round(hand[1]) + dy, 4, 1, INK)).join(''),
   ].join('') + '</g>';
 }
+function archerReleaseArt(t, garb) {
+  return archerArt({ garb, string: 80.5 + 4.5 * Math.cos(t * TAU * 2) * (1 - t) ** 1.6, loose: t < 0.4, pose: poseBetween({ hand: [51, 45], elbow: [26, 40] }, ANCHOR, t) });
+}
 // Reload: lower the hand to the quiver, bring an arrow to the string and draw it back.
-function archerDrawArt(t) {
-  if (t < 0.2) return archerArt({ pose: poseBetween(ANCHOR, QUIVER, t / 0.2) });
+function archerDrawArt(t, garb) {
+  if (t < 0.2) return archerArt({ garb, pose: poseBetween(ANCHOR, QUIVER, t / 0.2) });
   if (t < 0.5) {
     const pose = poseBetween(QUIVER, STRING, (t - 0.2) / 0.3);
-    return archerArt({ pose, arrow: Math.min(80, pose.hand[0] + 3) });
+    return archerArt({ garb, pose, arrow: Math.min(80, pose.hand[0] + 3) });
   }
   const pose = poseBetween(STRING, { hand: [54, 43.5], elbow: [28, 41] }, (t - 0.5) / 0.5);
-  return archerArt({ pose, string: pose.hand[0] + 3, arrow: pose.hand[0] + 3 });
+  return archerArt({ garb, pose, string: pose.hand[0] + 3, arrow: pose.hand[0] + 3 });
 }
 
 // Level 1. A candle of tallow: a steady flame that gutters low for a moment, once per loop.
@@ -697,6 +731,13 @@ const INTERLUDES = require('./interludes.js')({
   ...STORY.helpers,
 });
 
+// The last scene, of who won every level in Normal.
+const EPILOGUE = require('./epilogue.js')({
+  INK, white, SKIN, LOCKS, BONE, GOLD, WAX, SPIRIT, STONE, MOSS, HEMP, LEATHER, STRAP, SOOTY, ASH, CROW, AMBER, TIMBER, STEEL, WOOD,
+  n, wave, mix, path, ellipse, line, polygon, rect, oval, shaded, sleeve, plume, lanternArt, edranHead, edranBody, edranCollar,
+  ...STORY.helpers,
+});
+
 // The Game Over screen.
 const GAME_OVER = require('./gameover.js').gameOverSprites({
   INK, white, WAX, CROW, BONE, LEATHER, STRAP, IRON, AMBER, WOOD, GOLD, SPIRIT, STEEL,
@@ -709,6 +750,7 @@ const DRAWINGS = {
   crow: t => crowBird(15, 14, t, 0.95),
   ...STORY.drawings,
   ...INTERLUDES.drawings,
+  ...EPILOGUE.drawings,
   lift_timber: () => platformArt(TIMBER, IRON),
   lift_cloth: () => platformArt(TIMBER, GOLD, clothTrim()),
   lift_iron: () => platformArt(IRON, GRANITE, grateTrim()),
@@ -726,8 +768,11 @@ const DRAWINGS = {
   crows: crowsArt,
   arrow: () => arrowArt(0, 0),
   archer_draw: (t, frame, frames) => archerDrawArt(frame / (frames - 1)),
-  archer_release: t => archerArt({ string: 80.5 + 4.5 * Math.cos(t * TAU * 2) * (1 - t) ** 1.6, loose: t < 0.4, pose: poseBetween({ hand: [51, 45], elbow: [26, 40] }, ANCHOR, t) }),
+  archer_release: t => archerReleaseArt(t),
   archer_empty: t => archerArt({ breath: t }),
+  archer_draw_named: (t, frame, frames) => archerDrawArt(frame / (frames - 1), NAMED_GARB),
+  archer_release_named: t => archerReleaseArt(t, NAMED_GARB),
+  archer_empty_named: t => archerArt({ garb: NAMED_GARB, breath: t }),
   candle: t => candleArt(t),
   candle_pop: (t, frame, frames) => candlePopArt(t, frame === frames - 1),
   grave: (t, frame) => graveArt(frame),
@@ -774,6 +819,7 @@ const DRAWINGS = {
   crown_flame_pop: crownFlamePopArt,
 };
 // Colors each sprite may use, besides the outline. A sprite and its _pop share them.
+const NAMED_PALETTE = [...ARCHER_PALETTE, LINEN, THREAD, THORN, BLOSSOM];
 const PALETTES = {
   candle: [WAX, AMBER, SPIRIT, white],
   grave: [STONE, MOSS],
@@ -810,6 +856,10 @@ const PALETTES = {
   crow: [CROW, AMBER],
   ...STORY.palettes,
   ...INTERLUDES.palettes,
+  ...EPILOGUE.palettes,
+  archer_draw_named: NAMED_PALETTE,
+  archer_release_named: NAMED_PALETTE,
+  archer_empty_named: NAMED_PALETTE,
   ...GAME_OVER.palettes,
   edran_ledge: [...ARCHER_PALETTE, FIRE],
   lift_timber: [TIMBER, IRON],

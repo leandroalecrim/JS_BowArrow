@@ -229,6 +229,11 @@ canvas:focus-visible { outline: 2px solid var(--accent); }
     font-size: .88rem; line-height: 1.1; letter-spacing: 0; text-align: left; text-shadow: 0 1px 2px #000, 0 0 4px #000; white-space: normal;
 }
 .level-card strong { color: var(--tallow); font-size: 1.3rem; line-height: 1; }
+/* The name that came back, beside its flame. */
+.level-card em { position: absolute; top: 5px; right: 6px; padding-right: 14px; color: var(--tallow); font-size: .8rem; }
+.level-card em::after { --u: .75px; content: ""; position: absolute; right: 0; bottom: 1px; width: calc(14 * var(--u)); height: calc(24 * var(--u)); background: url("../images/flame.png") 0 0 / calc(224 * var(--u)) 100% no-repeat; image-rendering: pixelated; }
+#namesCount { padding-bottom: 12px; color: #cdbf9d; font-size: 1rem; text-wrap: balance; }
+#namesButton { width: auto; padding-inline: 16px; }
 .overlay-actions .level-card:is(:hover:enabled, :focus-visible) { border-color: var(--accent); filter: brightness(1.2); }
 .overlay-actions .level-card:disabled { border-color: #2a3044; box-shadow: inset 2px 2px #03040a; opacity: 1; }
 .level-card:disabled strong { color: #5d6786; }
@@ -290,7 +295,8 @@ canvas:focus-visible { outline: 2px solid var(--accent); }
 /* There, the twelve levels fit without scrolling. */
 @container menu (max-height: 460px) {
     #levelsMenu[open] { width: 100%; }
-    #levelsHint { display: none; }
+    #levelsHint, #namesCount { display: none; }
+    .level-card em { top: 2px; right: 3px; height: 19px; font-size: 0; }
     #levelList { grid-auto-rows: clamp(46px, 17.5cqh, 64px); gap: 6px; margin: 8px 0; }
     #levelList .level-card { aspect-ratio: auto; padding: 2px 4px 3px; overflow: hidden; font-size: .72rem; line-height: 1; }
     .level-card strong { font-size: 1rem; }
@@ -342,9 +348,12 @@ canvas:focus-visible { outline: 2px solid var(--accent); }
     :root { --hud: 44px; }
     .stats { gap: 4px; }
     .stat { height: 32px; }
-    .settings-panel { display: grid; grid-template-columns: 1fr 1fr; width: min(560px, 100vw - 16px); padding: 4px 12px 8px; }
+    .settings-panel { display: grid; grid-template-columns: repeat(6, 1fr); width: min(560px, 100vw - 16px); padding: 4px 12px 8px; }
+    .settings-panel button { grid-column: span 3; }
     .settings-panel :is(h2, p) { grid-column: 1 / -1; }
-    .settings-panel #wakeStatus { grid-column: 1; align-self: center; }
+    /* With the cloak of the names there are three buttons after the hint. */
+    #garbButton:not([hidden]), #garbButton:not([hidden]) ~ button:not(.back) { grid-column: span 2; gap: 4px; padding-inline: 8px; font-size: .82rem; }
+    .settings-panel #wakeStatus { grid-column: span 3; align-self: center; }
     .settings-panel .back { justify-self: center; margin: 0; }
 }
 /* Narrow windows have height to spare: the numbers get a row of their own. */

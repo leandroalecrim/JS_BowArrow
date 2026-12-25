@@ -103,13 +103,19 @@ The game preloads sprites and uses a fixed simulation step for consistent moveme
 
 ## Difficulty and accessibility
 
-Options has two difficulties (`DIFFICULTIES` in `js/config.js`). Normal is the default and the only one before it existed. Easy has no time limit and reloads the bow by itself once the string settles. It can change in the middle of a level: the clock stops where it is, or goes on from there. A level played in Easy, even in part, gives no points for the time left. The difficulty also counts in replays.
+Options has two difficulties (`DIFFICULTIES` in `js/config.js`), and a third for who has the twelve names. Normal is the default and the only one before they existed. Easy has no time limit and reloads the bow by itself once the string settles. It can change in the middle of a level: the clock stops where it is, or goes on from there. A level played in Easy, even in part, gives no points for the time left. The difficulty also counts in replays. Hard is Normal without crow feathers, which neither protect nor are won, and with 60% of each level's arrows.
 
 Game speed slows the levels to 85% or 70% (`GAME_SPEEDS`), clock included, but not the scenes, the menus or the archer's answer to the keyboard. It does not change the points.
 
 When the device asks for less motion (`reducedMotion()` in `js/animation.js`), nothing blinks or trembles, the camera of the scenes stands still, and the lantern of level 6 swells and fades. A new effect that blinks or shakes must check it too.
 
 The main button of a menu takes the focus: at once on pause, and a second after a level ends (`MENU_DELAY` in `js/game.js`), so a key pressed for the last shot does not choose something. The hidden `announcer` tells screen readers about pause, a completed level and the ending; the status in the HUD tells them about a defeat. Aiming still depends on sight.
+
+## The twelve names
+
+A level won against the clock from start to end, in the journey or in a replay, gives back the name of a soul (`SOUL_NAMES` in `js/config.js`), shown beside a flame in the Levels page. A level played in Easy, even in part, does not. Game speed makes no difference. With the twelve names comes a last scene (`names` in `js/cutscenes.js`), which the Levels page then offers again, and Options gains the Hard difficulty and the Cloak of the Names, which only changes how Edran looks in the levels.
+
+`tallowKing.names` holds the levels whose names came back. Saves without it are from when Normal was the only difficulty, so all their completed levels count. The sprites of the cloak are the archer's with `_named` after the name, with the same sizes and frames, and those of the scene are in `scripts/art/epilogue.js`.
 
 ## Replaying levels
 

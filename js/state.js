@@ -32,6 +32,11 @@ let arrowsLeft = 0;
 let magicFeathers = 0;
 let checkpoint = readCheckpoint();
 let completed = readCompleted(checkpoint);
+// The levels whose names came back. All of them bring the last scene, the cloak of the names and the Hard difficulty.
+const names = readNames(completed);
+const hasAllNames = () => names.size === LEVELS.length;
+// What the level just won brought: name, the first time, and all, when it was the last one missing.
+let recovered = null;
 // Playing again a level already completed, apart from the journey: it changes neither the checkpoint nor the high score.
 let replaying = false;
 
@@ -44,7 +49,8 @@ let feedbackAction = '';
 let soundEnabled = readStored(SOUND_KEY) !== 'off';
 let leftHanded = readStored(LEFT_HANDED_KEY) === 'yes';
 let dragPreset = readDragPreset();
-let difficulty = readDifficulty();
+let difficulty = readDifficulty(hasAllNames());
 let gameSpeed = readGameSpeed();
+let namedGarb = readStored(GARB_KEY) === 'names';
 // Seconds until the menu that ends a level takes the focus (js/game.js).
 let menuDelay = 0;
