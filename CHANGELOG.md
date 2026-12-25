@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Level 5: the openings between the bones are 94 pixels tall instead of 74.
+
 ## 2.1.0
 
 The game speaks three languages and has a new look for its HUD, menus and defeat. Saved progress, high score and preferences from 2.0.0 still work.

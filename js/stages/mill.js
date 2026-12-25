@@ -1,5 +1,6 @@
 // Level 5: columns of bones that the mill drags up and down between the archer and the chained souls.
-const BONE_SPACING = 150;
+// From the top of a bone to the top of the next: 76 px of bone and 94 px to shoot through.
+const BONE_SPACING = 170;
 STAGES.mill = {
   create: level => ({ columns: level.mill.map(([x, speed], i) => ({ x, speed, offset: i * 55 })) }),
   update(dt) {
