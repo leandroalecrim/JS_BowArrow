@@ -432,6 +432,22 @@ test('level 3 statues stop arrows asleep, and a melting one takes its neighbors 
   assert.equal(g.run('targets.map(t=>+t.hit).join("")'), '1100000000000000');
   assert.equal(g.run('score'), 20);
 });
+test('level 3 statues turn to stone again halfway, stop arrows there and then go on', async () => {
+  const g = await level(3, 'var t=targets[0]; targets=[t]; receivePlayerHit=()=>{}; var until=(done,most=20)=>{let time=0; while(!done()&&time<most){update(1/120); time+=1/120} return time}; until(()=>t.speed>0)');
+  g.run('until(()=>!t.awake)');
+  const middle = g.run('(440 + bow.x + bow.w) / 2');
+  assert.ok(Math.abs(g.run('t.x') - middle) < 1);
+  assert.equal(g.run('targetSprite(t)'), 'statue');
+  // Stone: it stays, and an arrow stops on it.
+  g.run('var x=t.x; arrows=[{x:t.x-60,y:t.y+30,w:50,h:5}]');
+  assert.ok(Math.abs(g.run('until(()=>t.awake)') - g.run('STONE_TIME')) < 0.05);
+  assert.deepEqual([g.run('t.hit'), g.run('arrows.length'), g.run('t.x === x')], [false, 0, true]);
+  // It rests once on each way.
+  assert.ok(g.run('until(()=>t.x>700)') < 20);
+  assert.equal(g.run('t.awake'), true);
+  g.run('until(()=>!t.awake)');
+  assert.ok(Math.abs(g.run('t.x') - g.run('(WIDTH + bow.x + bow.w) / 2')) < 1);
+});
 test('level 4 flames go out only in order, and a wrong one lights the last again without paying twice', async () => {
   const g = await level(4, 'targets.forEach(t=>{t.dive=1}); var inOrder=[...targets].sort((a,b)=>a.order-b.order); var shoot=t=>{t.dive=1; targetTypeOf(t).move(t,0); arrows=[{x:t.x-44,y:t.y+15,w:50,h:5}]; for(let i=0;i<30;i++) update(1/120)}');
   g.run('shoot(inOrder[0])');

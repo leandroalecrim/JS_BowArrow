@@ -80,7 +80,7 @@ TEXTS.pt = {
   levels: {
     1: { name: 'A vigília', goal: 'Atire nas chamas para libertar as almas. A cera e a pedra param as flechas.' },
     2: { name: 'Ninguém dorme', goal: 'Atire nos servos de cera nas janelas. Acertar um morador custa pontos e tempo.' },
-    3: { name: 'O jardim de cera', goal: 'Atire nas estátuas que acordam. A cera derretida também leva as que estão ao lado.' },
+    3: { name: 'O jardim de cera', goal: 'Atire nas estátuas enquanto estão acordadas. No meio do caminho, elas voltam a ser pedra por um instante. A cera derretida também leva as que estão ao lado.' },
     4: { name: 'Velas afogadas', goal: 'Apague as chamas âmbar, duas por vez. Acertar uma chama pálida antes da hora reacende a última.' },
     5: { name: 'O moinho de ossos', goal: 'Atire por entre os ossos em movimento para quebrar as correntes das almas.' },
     6: { name: 'Olhos nos pinheiros', goal: 'Atire nos lobos de cera ou desvie deles. A lanterna só os mostra por um instante.' },

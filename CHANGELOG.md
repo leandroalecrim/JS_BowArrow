@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Level 3: halfway to the archer, each statue turns to stone again for 3 seconds and stops arrows, then wakes and goes on.
+
 ## 2.1.1
 
 Saved progress, high score and preferences from 2.1.0 still work.

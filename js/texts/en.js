@@ -81,7 +81,7 @@ TEXTS.en = {
   levels: {
     1: { name: 'The Vigil', goal: 'Shoot the flames to free the souls. Wax and stone stop your arrows.' },
     2: { name: 'Nobody Sleeps', goal: 'Shoot the wax servants at the windows. Hitting a villager costs points and time.' },
-    3: { name: 'The Wax Garden', goal: 'Shoot the statues that wake. Melting wax also takes the ones beside them.' },
+    3: { name: 'The Wax Garden', goal: 'Shoot the statues while they are awake. Halfway, they turn to stone again for a moment. Melting wax also takes the ones beside them.' },
     4: { name: 'Drowned Candles', goal: 'Put out the amber flames, two at a time. A pale flame shot too soon lights the last one again.' },
     5: { name: 'The Bone Mill', goal: 'Shoot between the moving bones to break the chains of the souls.' },
     6: { name: 'Eyes in the Pines', goal: 'Shoot or dodge the wax wolves. Your lantern only shows them for a moment.' },

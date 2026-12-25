@@ -80,7 +80,7 @@ TEXTS.es = {
   levels: {
     1: { name: 'La vigilia', goal: 'Dispara a las llamas para liberar las almas. La cera y la piedra detienen las flechas.' },
     2: { name: 'Nadie duerme', goal: 'Dispara a los siervos de cera en las ventanas. Acertar a un aldeano cuesta puntos y tiempo.' },
-    3: { name: 'El jardín de cera', goal: 'Dispara a las estatuas que despiertan. La cera derretida también se lleva a las de al lado.' },
+    3: { name: 'El jardín de cera', goal: 'Dispara a las estatuas mientras estén despiertas. A mitad de camino vuelven a ser piedra un instante. La cera derretida también se lleva a las de al lado.' },
     4: { name: 'Velas ahogadas', goal: 'Apaga las llamas ámbar, de dos en dos. Acertar a una llama pálida antes de tiempo reaviva la última.' },
     5: { name: 'El molino de huesos', goal: 'Dispara entre los huesos en movimiento para romper las cadenas de las almas.' },
     6: { name: 'Ojos en los pinos', goal: 'Dispara a los lobos de cera o esquívalos. Tu farol solo los muestra un instante.' },
