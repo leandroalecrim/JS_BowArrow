@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Cutscenes move smoothly. The characters whose movement lasts a whole shot had only 2 to 5 drawings a second and now have 12, the slow loops have twice as many, and the camera and whoever walks no longer jump two or more pixels at a time. No frame was being lost: it only looked like it.
+
 ## 2.2.0
 
 More story, more ways to play and a darker look. Saved progress, high score and preferences from 2.1.1 still work.

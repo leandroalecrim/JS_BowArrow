@@ -1,5 +1,5 @@
 // Render every sprite of js/config.js from its vector drawing, then update the collision silhouettes.
-// Each PNG is a strip of animation frames, side by side, with one image pixel per canvas pixel.
+// Each PNG is a strip of animation frames, side by side and in as many rows as SHEET_WIDTH asks for, with one image pixel per canvas pixel.
 // Needs Chrome or Edge; set BROWSER to its path if it is not found.
 // Usage: node scripts/build-sprites.js [names of the sprites to render; all of them if none]
 const { execFile } = require('child_process');
@@ -28,34 +28,42 @@ const PAGE_WIDTH = 1600;
 const PAGE_HEIGHT = 500;
 // Pages drawn at the same time.
 const BROWSERS_AT_ONCE = 3;
-function buildPage(sprites) {
+// parts are frames of a sprite, from one to another.
+function buildPage(parts) {
   let y = 0;
   let art = '';
-  const strips = Object.entries(sprites).map(([name, { w, h, frames }]) => {
+  const placed = parts.map(({ name, from, to }) => {
+    const { w, h, frames } = SPRITES[name];
     const columns = Math.floor(PAGE_WIDTH / w);
-    const cells = Array.from({ length: frames }, (_, i) => ({ x: i % columns * w, y: y + Math.floor(i / columns) * h }));
-    cells.forEach((cell, i) => {
-      art += `<svg x="${cell.x}" y="${cell.y}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${DRAWINGS[name](i / frames, i, frames)}</svg>`;
-    });
-    y = cells[frames - 1].y + h;
-    return { name, w, h, cells };
+    const cells = Array.from({ length: to - from }, (_, i) => ({ frame: from + i, x: i % columns * w, y: y + Math.floor(i / columns) * h }));
+    for (const { frame, x, y: top } of cells) {
+      art += `<svg x="${x}" y="${top}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${DRAWINGS[name](frame / frames, frame, frames)}</svg>`;
+    }
+    y = cells[cells.length - 1].y + h;
+    return { name, cells };
   });
   const size = { width: PAGE_WIDTH * SAMPLES, height: y * SAMPLES };
   const html = `<!DOCTYPE html><style>*{margin:0}svg{display:block}body{overflow:hidden}</style><svg shape-rendering="crispEdges" width="${size.width}" height="${size.height}" viewBox="0 0 ${PAGE_WIDTH} ${y}">${art}</svg>`;
-  return { strips, size, html };
+  return { placed, size, html };
 }
-// As many sprites on each page as fit, and at least one.
-function splitPages(sprites) {
+// As many frames on each page as fit, and at least one row.
+function splitPages(names) {
   const pages = [];
   let left = 0;
-  for (const [name, sprite] of Object.entries(sprites)) {
-    const height = sprite.h * Math.ceil(sprite.frames / Math.floor(PAGE_WIDTH / sprite.w));
-    if (height > left) {
-      pages.push({});
-      left = PAGE_HEIGHT;
+  for (const name of names) {
+    const { w, h, frames } = SPRITES[name];
+    const columns = Math.floor(PAGE_WIDTH / w);
+    for (let from = 0; from < frames;) {
+      if (h > left) {
+        pages.push([]);
+        left = PAGE_HEIGHT;
+      }
+      const rows = Math.min(Math.ceil((frames - from) / columns), Math.max(1, Math.floor(left / h)));
+      const to = Math.min(frames, from + rows * columns);
+      pages[pages.length - 1].push({ name, from, to });
+      left -= rows * h;
+      from = to;
     }
-    pages[pages.length - 1][name] = sprite;
-    left -= height;
   }
   return pages;
 }
@@ -108,35 +116,43 @@ function pixelColor(image, set, left, top) {
   return set.outlines.find(color => counts.get(color) >= 0.45 * SAMPLES ** 2) ??
     set.colors.reduce((best, color) => (counts.get(color) > counts.get(best) ? color : best));
 }
-function buildStrip(image, { name, w, h, cells }) {
-  const set = buildColors(name);
-  const width = w * cells.length;
-  const data = Buffer.alloc(width * h * 4);
-  cells.forEach((cell, frame) => {
+// The picture of a sprite, filled as its pages are drawn.
+function createSheet(name) {
+  const { w, h, frames } = SPRITES[name];
+  const columns = Math.min(frames, Math.floor(SHEET_WIDTH / w));
+  const [width, height] = [w * columns, h * Math.ceil(frames / columns)];
+  return { name, w, h, columns, width, height, left: frames, set: buildColors(name), data: Buffer.alloc(width * height * 4) };
+}
+function fillSheet(sheet, image, cells) {
+  const { name, w, h, columns, width, set, data } = sheet;
+  for (const cell of cells) {
     let drawn = false;
+    const [left, top] = [cell.frame % columns * w, Math.floor(cell.frame / columns) * h];
     for (let y = 0; y < h; y++) {
       for (let x = 0; x < w; x++) {
         const color = pixelColor(image, set, (cell.x + x) * SAMPLES, (cell.y + y) * SAMPLES);
         if (!color) continue;
         drawn = true;
-        data.set([...color, 255], (y * width + frame * w + x) * 4);
+        data.set([...color, 255], ((top + y) * width + left + x) * 4);
       }
     }
-    if (!drawn) throw new Error(`The browser left frame ${frame} of ${name} empty. Run it again.`);
-  });
-  return { width, height: h, data };
+    if (!drawn) throw new Error(`The browser left frame ${cell.frame} of ${name} empty. Run it again.`);
+  }
+  sheet.left -= cells.length;
+  if (!sheet.left) writePng(path.join(IMAGES, name + '.png'), sheet);
 }
 
-const { SPRITES } = readConfig();
+const { SPRITES, SHEET_WIDTH } = readConfig();
 const names = process.argv.slice(2);
 const unknown = names.filter(name => !SPRITES[name]);
 if (unknown.length) throw new Error('Not in SPRITES: ' + unknown.join(', '));
-const wanted = names.length ? Object.fromEntries(names.map(name => [name, SPRITES[name]])) : SPRITES;
+const wanted = names.length ? names : Object.keys(SPRITES);
+const sheets = new Map(wanted.map(name => [name, createSheet(name)]));
 async function renderPage(page) {
-  const { strips, size, html } = buildPage(page);
+  const { placed, size, html } = buildPage(page);
   const image = await screenshot(html, size);
   if (image.width < size.width || image.height < size.height) throw new Error(`Screenshot too small: ${image.width}x${image.height}`);
-  for (const strip of strips) writePng(path.join(IMAGES, strip.name + '.png'), buildStrip(image, strip));
+  for (const { name, cells } of placed) fillSheet(sheets.get(name), image, cells);
 }
 async function build() {
   const pages = splitPages(wanted);
