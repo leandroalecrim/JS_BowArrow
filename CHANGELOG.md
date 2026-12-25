@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Level 9: the boiling tallow flies about 13% slower, along the same arc, and each furnace keeps its hatch open for 2.4 seconds instead of 1.9 and spits every 5.2 seconds instead of 4.6.
 - Level 12: the king takes 7.5 seconds to light a candle again, instead of 6.
 - Cutscenes move smoothly. The characters whose movement lasts a whole shot had only 2 to 5 drawings a second and now have 12, the slow loops have twice as many, and the camera and whoever walks no longer jump two or more pixels at a time. No frame was being lost: it only looked like it.
 - Edran's head no longer looks loose from his body. The cloth of his hood now falls over his shoulders and closes under the chin, in every scene, in the levels and in the Cloak of the Names. The bow, the string, the arrow and where he is hit are the same.
