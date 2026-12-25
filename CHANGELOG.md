@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 2.1.1
+
+Saved progress, high score and preferences from 2.1.0 still work.
 
 - Level 5: the openings between the bones are wider and get narrower from one column to the next: 144, 104 and 80 pixels tall instead of 74 in all of them.
 
