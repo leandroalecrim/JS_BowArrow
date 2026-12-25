@@ -170,6 +170,7 @@ To estimate the difficulty of every level with simulated players of three skills
 
 ```sh
 node scripts/simulate-difficulty.js --games=10 --player=average
+node scripts/simulate-difficulty.js --level=8 --games=25
 ```
 
 The players are models, not people: use them to compare levels and changes, not to predict how a person will do. The options are listed at the top of the script.

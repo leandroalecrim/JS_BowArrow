@@ -673,6 +673,15 @@ test('on touch screens small targets forgive a near miss, and only there', async
   const g = await level(1, 'window.matchMedia=()=>({matches:true}); shootOrReload()');
   assert.equal(g.run('arrows[0].aided'), true);
 });
+test('on touch screens the small moths forgive a near miss, and the big ones do not', async () => {
+  for (const type of ['moth', 'mothling']) for (const touch of [false, true]) {
+    const g = await level(8, 'var mother=targets[0]; mother.x=400; mother.y=mother.baseY=300; var t=' + (type === 'moth' ? 'mother' : 'TARGET_TYPES.mothling.create(mother,1)') + '; Object.assign(t,{born:false,speed:0,push:0,phase:0}); FLUTTER.reach=0; targets=[t]; update(1/120)');
+    // The lowest row that hits no frame of the wings, over them.
+    const top = g.run('var y=t.y; const rows=SILHOUETTES[t.type]; while(rows.some(frame=>Array.from({length:60},(_,x)=>tipTouches({x:t.x-46+x,y,w:50,h:5},frame,t)).some(Boolean))) y--; y');
+    g.run('arrows=[{x:t.x-60,y:' + top + ',w:50,h:5,aided:' + touch + '}]; for(let i=0;i<120&&!t.hit;i++) update(1/120)');
+    assert.equal(g.run('t.hit'), touch && type === 'mothling', type);
+  }
+});
 test('a slow finger aims finely and a fast one crosses the screen', async () => {
   const drag = async (step, ms) => {
     const g = await game();
