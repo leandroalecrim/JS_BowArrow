@@ -27,6 +27,9 @@ let highScore = readHighScore();
 let arrowsLeft = 0;
 let magicFeathers = 0;
 let checkpoint = readCheckpoint();
+let completed = readCompleted(checkpoint);
+// Playing again a level already completed, apart from the journey: it changes neither the checkpoint nor the high score.
+let replaying = false;
 
 // Short-lived effects, in seconds
 let protectionTime = 0;

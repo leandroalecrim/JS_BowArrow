@@ -101,6 +101,12 @@ A target scores 10 points and returns one arrow, unless its level says otherwise
 
 The game preloads sprites and uses a fixed simulation step for consistent movement across display refresh rates. Pausing freezes the clock and animations. Clearing a level displays a completion screen and waits for Next Level. This preserves the score and remaining resources on screen until you continue; Restart explicitly begins a new game.
 
+## Replaying levels
+
+Levels, in the menu, shows the twelve levels and opens those already completed; it appears once there is one. A replay is apart from the journey (`replaying` in `js/state.js`): it starts with no points, the level's own arrows and the feathers of who got there unharmed (one per earlier level, up to three), skips the scenes, and touches neither the checkpoint nor the high score. Main Menu goes back to the title, where Continue has the journey as it was.
+
+`tallowKing.completed` holds how many levels were ever completed; a new game or the ending does not erase it. Saves from before it count the levels behind the checkpoint. Whoever had already finished the game then has no checkpoint left, so their levels cannot be recognized and open again as they are completed.
+
 ## Sprites
 
 All sprites are drawn in `scripts/art/drawings.js` as shaded pixel art with dark outlines, lit from the upper left. Each sprite has its own palette (`PALETTES`), with three to six tones for each material. Edran wears a torn ash-gray cloak and a collar of crow feathers; his bow is bone, his quiver hangs at the hip and a lantern at the belt. Amber light marks what can be shot; what is cold or pale cannot, or not yet. The string, the grip and the arrow have fixed places in the archer's drawing, because the game shoots from them, and the arrow in its hand is the one that flies. Motion has 12 to 24 frames per animation, including the archer taking an arrow from the quiver, nocking and drawing it. `SPRITES` in `js/config.js` lists each sprite's size, number of frames and speed. The game loads `images/<name>.png`, a strip with every frame side by side. The canvas is enlarged by whole numbers on dense and full-screen displays, so the pixels stay crisp and even. Names ending in `_pop` play once after a hit.

@@ -23,6 +23,11 @@ function saveCheckpoint() {
   // The in-memory checkpoint still works when storage is unavailable.
   writeStored(CHECKPOINT_KEY, JSON.stringify(checkpoint));
 }
+function saveCompleted() {
+  completed = Math.max(completed, levelIndex + 1);
+  writeStored(COMPLETED_KEY, String(completed));
+  updateLevelList();
+}
 function clearCheckpoint() {
   checkpoint = null;
   removeStored(CHECKPOINT_KEY);
@@ -30,6 +35,7 @@ function clearCheckpoint() {
 function continueCheckpoint() {
   if (!checkpoint || !['idle', 'lost'].includes(state)) return;
   const retry = state === 'lost';
+  replaying = false;
   unlockAudio();
   score = checkpoint.score;
   arrowsLeft = checkpoint.arrowsLeft;
@@ -41,7 +47,7 @@ function continueCheckpoint() {
   focusGame();
 }
 function updateHighScore() {
-  if (score <= highScore) return;
+  if (replaying || score <= highScore) return;
   highScore = score;
   writeStored(HIGH_SCORE_KEY, String(highScore));
 }
@@ -50,6 +56,7 @@ function updateHighScore() {
 function startLevel(index) {
   defeatReason = '';
   ui.settingsMenu.open = false;
+  ui.levelsMenu.open = false;
   levelIndex = index;
   currLevel = LEVELS[index];
   remainingTime = currLevel.time;
@@ -83,14 +90,40 @@ function beginStory() {
 function start() {
   if (state === 'loading' || state === 'error') return;
   unlockAudio();
+  replaying = false;
   score = 0;
   arrowsLeft = 0;
   magicFeathers = 0;
   startLevel(0);
   focusGame();
 }
+// A completed level by itself, with its own arrows and the feathers of who got there unharmed.
+function replayLevel(index) {
+  if (!canReplay() || !(index >= 0 && index < completed)) return;
+  unlockAudio();
+  replaying = true;
+  score = 0;
+  arrowsLeft = 0;
+  magicFeathers = Math.min(MAX_FEATHERS, index);
+  startLevel(index);
+  focusGame();
+}
+// From a replay back to the title, where Continue has the journey as it was.
+function leaveReplay() {
+  if (!replaying || !canReplay()) return;
+  replaying = false;
+  currLevel = null;
+  stage = null;
+  levelIndex = score = arrowsLeft = magicFeathers = remainingTime = protectionTime = feedbackTime = 0;
+  arrows = [];
+  targets = [];
+  globs = [];
+  Object.assign(bow, { y: (HEIGHT - bow.h) / 2, empty: false, animationTime: null });
+  setState('idle');
+  (checkpoint ? ui.continueButton : ui.startButton).focus({ preventScroll: true });
+}
 function nextLevel() {
-  if (state !== 'transition') return;
+  if (state !== 'transition' || replaying) return;
   unlockAudio();
   ui.settingsMenu.open = false;
   enterLevel(levelIndex + 1);
@@ -111,6 +144,12 @@ function pauseOrResume() {
 function finishLevel() {
   score += Math.ceil(remainingTime) * 10 + arrowsLeft * 10;
   updateHighScore();
+  if (replaying) {
+    setState('transition');
+    playSound('level');
+    return;
+  }
+  saveCompleted();
   if (levelIndex === LEVELS.length - 1) {
     clearCheckpoint();
     playCutscene('ending', () => { setState('won'); playSound('win'); });

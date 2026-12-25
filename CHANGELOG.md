@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- New page in the menu, Levels: play again any level already completed. A replay changes neither the saved progress nor the high score. Levels completed in earlier versions are recognized by the saved progress.
+
 ## 2.1.1
 
 Saved progress, high score and preferences from 2.1.0 still work.
