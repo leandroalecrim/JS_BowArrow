@@ -464,7 +464,7 @@ test('level 4 amber candles stay up for 8 seconds and pale ones for 4.8', async 
 });
 test('level 5 bones stop arrows and leave gaps to shoot through', async () => {
   const g = await level(5, 'targets.forEach(t=>t.x=2000); var all=stage.columns; var pass=(i,y)=>{stage.columns=[{...all[i],speed:0,offset:0}]; arrows=[{x:80,y,w:50,h:5}]; for(let i=0;i<480;i++) update(1/120); return arrows.length}');
-  const openings = [144, 104, 80];
+  const openings = [184, 144, 120];
   openings.forEach((opening, i) => {
     const bone = 76 + opening;
     assert.equal(g.run(`pass(${i}, ${bone + 30})`), 0);

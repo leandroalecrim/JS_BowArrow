@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Level 5: the openings between the bones are 40 pixels taller in every column: 184, 144 and 120 pixels.
+
 ## 2.1.1
 
 Saved progress, high score and preferences from 2.1.0 still work.
