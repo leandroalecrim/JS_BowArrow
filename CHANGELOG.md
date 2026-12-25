@@ -6,6 +6,7 @@
 - New page in the menu, Levels: play again any level already completed. A replay changes neither the saved progress nor the high score. Levels completed in earlier versions are recognized by the saved progress.
 - New cutscenes before levels 2, 3, 5, 6, 7, 8, 10 and 11, in the three languages: 17 shots with their own pictures, characters and animations. Every level now has a scene before it.
 - Level 3: halfway to the archer, each statue turns to stone again for 3 seconds and stops arrows, then wakes and goes on.
+- The story now says why only Edran can put out the candles: neither breath nor water can, a soul answers only to its name, and he cuts one into each arrow. Two new shots in the opening show it, and five lines before levels 11 and 12 and in the ending follow from it, in the three languages.
 
 ## 2.1.1
 
