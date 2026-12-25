@@ -79,8 +79,10 @@ const LEVELS = [
   },
   {
     id: 5,
-    // Left edge, speed and opening between the bones of each column, and where each soul hangs.
-    mill: [[270, 46, 184], [390, -62, 144], [510, 38, 120]],
+    // Left edge, way it turns (1 is down) and opening between the bones of each column, the heights where the
+    // openings line up in turn, and where each soul hangs.
+    mill: [[270, 1, 184], [390, -1, 144], [510, 1, 120]],
+    openings: [280, 170, 390],
     prisoners: [[590, 70], [650, 150], [720, 60], [590, 230], [720, 240], [650, 320], [590, 410], [720, 400], [650, 490], [720, 510]],
     targetType: 'prisoner', targets: 10, arrow: 20, time: 100, speed: 0, stage: 'mill',
     scene: 'windmills', ride: 'mill_lift', background: '#485c70',
@@ -88,13 +90,13 @@ const LEVELS = [
   {
     id: 6,
     targetType: 'wolf', targets: 24, arrow: 20, time: 90, speed: 94, stage: 'pines',
-    scene: 'dark_forest', ride: 'rope', background: '#445266', moon: { x: 300, y: 50, r: 56, cold: true }, shade: '#a09cb8',
+    scene: 'dark_forest', ride: 'trail', background: '#445266', moon: { x: 300, y: 28, r: 56, cold: true }, shade: '#a09cb8',
   },
   {
     id: 7,
     lanes: [120, 215, 310, 405, 500, 590],
     targetType: 'knight', targets: 10, arrow: 20, time: 100, speed: 106,
-    scene: 'tournament_dusk', ride: 'tilt_lift', background: '#4a5a6d',
+    scene: 'tournament_dusk', ride: 'trail', background: '#4a5a6d',
   },
   {
     id: 8,
@@ -112,7 +114,7 @@ const LEVELS = [
     id: 10,
     lanes: [120, 235, 350, 465, 580],
     targetType: 'penitent', targets: 28, arrow: 25, time: 90, speed: 62, stage: 'bell',
-    scene: 'ash_valley', ride: 'crows', background: '#4f5a6d',
+    scene: 'ash_valley', ride: 'trail', background: '#4f5a6d',
   },
   {
     id: 11,
@@ -143,6 +145,13 @@ const SPRITES = {
   archer_draw_named: { w: 132, h: 112, frames: 24 },
   archer_release_named: { w: 132, h: 112, frames: 16 },
   archer_empty_named: { w: 132, h: 112, frames: 16, fps: 12 },
+  // Without the legs, for the level where he walks (edran_steps).
+  archer_draw_walk: { w: 132, h: 112, frames: 24 },
+  archer_release_walk: { w: 132, h: 112, frames: 16 },
+  archer_empty_walk: { w: 132, h: 112, frames: 16, fps: 12 },
+  archer_draw_named_walk: { w: 132, h: 112, frames: 24 },
+  archer_release_named_walk: { w: 132, h: 112, frames: 16 },
+  archer_empty_named_walk: { w: 132, h: 112, frames: 16, fps: 12 },
   // The flame gutters once per loop. The last frame of candle_pop is the cold candle left on the grave.
   candle: { w: 20, h: 40, frames: 32, fps: 12 },
   candle_pop: { w: 20, h: 40, frames: 16 },
@@ -198,6 +207,9 @@ const SPRITES = {
   // Level 12. The skirt repeats down to the floor.
   king: { w: 150, h: 250, frames: 16, fps: 8 },
   king_skirt: { w: 150, h: 24, frames: 1 },
+  // The tallow he stands in: all of it, behind him, and what is in front of his robe.
+  king_pool: { w: 270, h: 66, frames: 16, fps: 6 },
+  king_pool_front: { w: 270, h: 66, frames: 16, fps: 6 },
   crown_flame: { w: 16, h: 26, frames: 16, fps: 14 },
   crown_flame_pop: { w: 16, h: 26, frames: 14 },
   // What carries the archer. A pulley shows a quarter of a turn; ropes are pieces to stack.
@@ -206,7 +218,6 @@ const SPRITES = {
   lift_iron: { w: 96, h: 23, frames: 1 },
   pulley_wood: { w: 40, h: 37, frames: 8 },
   pulley_iron: { w: 40, h: 37, frames: 8 },
-  weight_stone: { w: 24, h: 34, frames: 1 },
   weight_coffin: { w: 24, h: 34, frames: 1 },
   weight_sack: { w: 24, h: 34, frames: 1 },
   weight_iron: { w: 24, h: 34, frames: 1 },
@@ -215,7 +226,8 @@ const SPRITES = {
   vine: { w: 20, h: 24, frames: 1 },
   perch_vine: { w: 70, h: 66, frames: 16, fps: 8 },
   raft: { w: 124, h: 40, frames: 16, fps: 7 },
-  perch_rope: { w: 70, h: 66, frames: 16, fps: 7 },
+  // Edran on foot: standing, then short, middle and long steps, 20 frames each.
+  edran_steps: { w: 88, h: 64, frames: 61 },
   crows: { w: 122, h: 64, frames: 16, fps: 14 },
   // Cutscenes.
   edran_back: { w: 74, h: 112, frames: 32, fps: 16 },

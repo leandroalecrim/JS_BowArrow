@@ -134,12 +134,15 @@ In each level something carries the archer up and down, chosen to fit the scene 
 
 | Levels | Ride | Why |
 | --- | --- | --- |
-| 1, 2, 7 | Wooden lift with a rope, a wheel and a counterweight | Graveyard, village and tournament have builders; the graveyard's counterweight is a coffin, and the tournament's lift has cloth in its colors |
+| 1, 2 | Wooden lift with a rope, a wheel and a counterweight | Graveyard and village have builders; the graveyard's counterweight is a coffin |
 | 5 | The mill's sack hoist | It takes the grain up in real mills |
 | 9, 11, 12 | Iron lift on chains | The furnaces, the crypt and the king's hall have iron of their own |
-| 3, 6 | A log tied to a vine or a rope | The trees of the garden and the pines hold it |
+| 3 | A log tied to a vine | The trees of the garden hold it |
+| 6, 7, 10 | Nothing: he walks along a trail | The wood, the lists and the valley are open ground seen from a little above, so up is away for him and for the enemies. His steps follow how far he moves (`updateSteps` in `js/rides.js`), and his legs are a sprite of their own |
 | 4 | A raft | The lake is seen from above, so up is away and down is closer |
-| 8, 10 | A flock of crows with a net | Open sky and open ground, with nothing to hang from |
+| 8 | A flock of crows with a net | Open sky, with nothing to hang from |
+
+In each level up is either height or distance, for the archer, the targets and the scene alike, never one for some and the other for the rest.
 
 Rides are only drawn. They do not move the archer, stop arrows or take hits, and everything that flies passes in front of them. The guide posts and branches are part of the scenes; the moving parts are sprites.
 
@@ -186,7 +189,7 @@ Fourteen candles burn on the graves of a hillside cemetery. A flame that is shot
 | 2 Nobody Sleeps | Wax servants show up at the windows, among the people of the village | At most four servants and three villagers at a time. Hitting a villager costs points and time |
 | 3 The Wax Garden | Statues wake one after another and walk to the archer | Asleep they stop arrows. Halfway to the archer each one turns to stone again for 3 seconds. A melting statue also melts those right beside it. One that walks out comes back |
 | 4 Drowned Candles | Candles rise from the swamp and sink | Only the two oldest flames, the amber ones, go out, and they stay up for 8 seconds instead of 4.8. Shooting a pale one lights the last again |
-| 5 The Bone Mill | Souls hang from chains behind moving columns of bones | Bones stop arrows; shoot through the gaps |
+| 5 The Bone Mill | Souls hang from chains behind moving columns of bones | Bones stop arrows; the columns move, then rest with their gaps lined up |
 | 6 Eyes in the Pines | Wax wolves run in the dark | Only the eyes show, until the lantern flares or the wolf is close. Wolves may be dodged |
 | 7 The Hollow Joust | Empty armors charge in six tracks | The first arrow takes the shield, the second the flame. Those that ride past come back |
 | 8 Crow Road | Giant moths fly around the archer | Each moth splits in two when hit; the small ones do not |

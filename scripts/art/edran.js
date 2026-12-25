@@ -83,6 +83,32 @@ module.exports = ({ INK, white, BONE, WOOD, AMBER, CROW, STRAP, IRON, ASH, SOOTY
       [`M 47 62 Q 44 82 ${hem(36, 98, 0.4)} L ${hem(39, 98, 0.3)} Q 47 82 49 62 Z`, base],
     ]) + line([[30 - wide * 0.5, 48], [26 - wide * 0.8, 56], [20 - wide, 69], [15 - wide, 78], [n(8 - wide * 0.4 + wind * 0.8), n(86 + lift * 0.8)]], rim, 1.3);
   }
+  const BOOTS = [
+    shaded('M 33 85 L 44 89.5 L 40 97 L 40.5 103.4 L 20 103.4 Q 19 100.5 23 99 L 29.5 95.5 Z', COAT[0], [['M 32.5 87 L 36 88.5 L 32 96 L 24 100.6 L 22 100.4 L 29.5 95 Z', COAT[2]]]) + line([[31, 92], [40, 95.5]], STRAP, 1.2),
+    shaded('M 58.5 86 L 69.5 86 L 69.8 96 L 78 99.3 Q 81 101 80 103.4 L 58.5 103.4 Z', COAT[0], [['M 64 97 L 69 97 L 76 100 L 74 101.4 L 65 100 Z', COAT[2]]]) +
+      shaded('M 62.5 82 L 69 81 L 71 86 L 70.6 95.6 L 64 95.6 Z', IRON[1], [['M 62 82 L 65.4 82 L 66.4 96 L 62 96 Z', IRON[0]], ['M 68 83 L 69.6 86 L 69.4 93 L 68.4 93 Z', IRON[2]]]) + line([[59.5, 89], [70, 89]], STRAP, 1.2),
+  ];
+  // His legs alone, from y 62 down, for where he walks away from us or back. Frame 0 stands. The foot on the ground goes
+  // back as much as he goes ahead; the other one is in the air. The two are half a turn apart.
+  function stepsArt(frame) {
+    if (!frame) return '<g transform="translate(0 -62)">' + legs() + '</g>';
+    const reach = 9 * (Math.floor((frame - 1) / 20) + 1) / 3;
+    const leg = (i, at) => {
+      const down = at < 0.5;
+      const along = down ? 4 * at - 1 : 3 - 4 * at;
+      const rise = down ? 0 : (2 + reach * 0.6) * Math.sin((at - 0.5) * TAU);
+      const y = reach * along - rise;
+      const [hip, top] = [[[48, 68], [38, 88 + y]], [[59, 68], [64, 88 + y]]][i];
+      const [dx, dy] = [top[0] - hip[0], top[1] - hip[1]];
+      const far = Math.hypot(dx, dy);
+      // The knee comes towards us more than to the side, so little of the bend is seen.
+      const out = Math.min(4.5, Math.sqrt(Math.max(1, 12.5 ** 2 - (far / 2) ** 2)));
+      const knee = [hip[0] + dx / 2 + dy / far * out, hip[1] + dy / 2 - dx / far * out];
+      return sleeve([hip, knee, top], HIDE, 8) + `<g transform="translate(0 ${n(y)})">` + BOOTS[i] + '</g>';
+    };
+    const at = ((frame - 1) % 20) / 20;
+    return '<g transform="translate(0 -62)">' + leg(0, at) + leg(1, (at + 0.5) % 1) + '</g>';
+  }
   function legs() {
     return shaded('M 45 66 L 56 68 L 50 81 L 43 92 L 33 89 L 39 78 Z', HIDE[0], [['M 45 68 L 48 68 L 42 80 L 37 88 L 35 87.5 L 40 78 Z', HIDE[1]]]) +
       shaded('M 51 66 L 63.5 66 L 69 79 L 68 91 L 59 91 L 60 81 L 53 74 Z', HIDE[0], [['M 59 68 L 63 68 L 67.5 79.5 L 66.5 88 L 63 88 L 63.5 80 Z', HIDE[1]]]) +
@@ -105,8 +131,8 @@ module.exports = ({ INK, white, BONE, WOOD, AMBER, CROW, STRAP, IRON, ASH, SOOTY
   }
 
   // Cloak, legs, coat and belt. The lantern is apart, because some poses hold it.
-  function edranBody(wind, lift, { tones = CLOAK, rim = RIM, wide = 0, over = '' } = {}) {
-    return cloakArt(wind, lift, tones, rim, wide) + over + legs() +
+  function edranBody(wind, lift, { tones = CLOAK, rim = RIM, wide = 0, over = '', afoot = false } = {}) {
+    return cloakArt(wind, lift, tones, rim, wide) + over + (afoot ? '' : legs()) +
       shaded('M 42 62 L 65 62 L 69 78 L 65 85 L 61 79 L 55 88 L 50 82 L 42 89 L 41 74 Z', COAT[1], [['M 41 62 L 52 62 L 50 90 L 40 90 Z', COAT[0]], ['M 61 64 L 64.6 64 L 67.6 77 L 65 80 Z', COAT[2]]]) +
         shaded('M 53 64 L 61 64 L 62 77 L 58 82 L 54 77 Z', WINE[1], [['M 53 64 L 56 64 L 56 84 L 53 84 Z', WINE[0]]]) +
         shaded('M 44 41 Q 50 38 58 39 L 67.6 42 L 68 51 Q 65 55 65 62 L 65 64 L 42.5 64 Q 43 55 42 49 Z', HIDE[1], [['M 40 40 L 51 42 L 52 66 L 40 66 Z', HIDE[0]], ['M 62 44 L 67 45 Q 64 52 63.6 60 L 61 60 Z', HIDE[2]]]) +
@@ -155,7 +181,7 @@ module.exports = ({ INK, white, BONE, WOOD, AMBER, CROW, STRAP, IRON, ASH, SOOTY
   const BLOSSOM = ['#d99aa6', '#fbe9e6'];
   const OLD_GARB = { body: edranBody, head: edranHead, limb: boneLimb };
   const NAMED_GARB = {
-    body(wind, lift) {
+    body(wind, lift, { afoot } = {}) {
       // Lines of stitches that follow the fall of the cloth, where the legs and the quiver leave it in sight.
       const names = [[23, 54, 9], [18, 60, 10], [15, 66, 10], [13, 72, 10], [11, 78, 10], [9, 84, 12], [13, 90, 16]].map(([x, y, wide], i) => {
         const sway = wind * i / 7;
@@ -163,7 +189,7 @@ module.exports = ({ INK, white, BONE, WOOD, AMBER, CROW, STRAP, IRON, ASH, SOOTY
       }).join('');
       // A band of the same cloth hangs from the belt.
       const band = shaded(`M 53 66 L 61 66 L ${n(60 + wind * 0.4)} 87 L ${n(56.5 + wind * 0.4)} 84 L ${n(52 + wind * 0.4)} 88 Z`, LINEN[1], [[`M 58 66 L 63 66 L 61 90 L 57 90 Z`, LINEN[0]]]) + [70, 74, 78].map(y => rect(55, y, 4, 1, THREAD)).join('');
-      return edranBody(wind, lift, { tones: LINEN, rim: white, wide: 7, over: names }) + band;
+      return edranBody(wind, lift, { tones: LINEN, rim: white, wide: 7, over: names, afoot }) + band;
     },
     head: () => tint(edranHead(), [...CLOAK, RIM], [...LINEN, white]),
     limb(side, bend) {
@@ -174,6 +200,8 @@ module.exports = ({ INK, white, BONE, WOOD, AMBER, CROW, STRAP, IRON, ASH, SOOTY
       return tint(boneLimb(side, bend), BONE, THORN) + flower(96, 25) + flower(89.5, 14.5) + flower(82, 8);
     },
   };
+  // The same clothes without the legs, which stepsArt draws.
+  const onFoot = (garb = OLD_GARB) => ({ ...garb, body: (wind, lift) => garb.body(wind, lift, { afoot: true }) });
   // string is the x of the string's middle, 80.5 at rest. arrow is the x of its tail, or null.
   // low is how far below the string the arrow still is, in the hand that brings it from the quiver.
   // The string, the arrow and the grip have fixed places: js/game.js shoots from them.
@@ -221,5 +249,5 @@ module.exports = ({ INK, white, BONE, WOOD, AMBER, CROW, STRAP, IRON, ASH, SOOTY
     const pose = poseBetween(STRING, { hand: [54, 43.5], elbow: [39, 41] }, (t - 0.5) / 0.5);
     return archerArt({ garb, pose, string: pose.hand[0] + 3, arrow: pose.hand[0] + 3 });
   }
-  return { PALETTE, NAMED_PALETTE: [...PALETTE, LINEN, THREAD, THORN, BLOSSOM].flat(), CLOAK, COAT, HIDE, HAIR, wear, hoodBack, edranHead, edranBody, edranCollar, edranArm, edranLimb, edranFist, edranTop, NEAR, FAR, archerArt, archerReleaseArt, archerDrawArt, NAMED_GARB };
+  return { PALETTE, NAMED_PALETTE: [...PALETTE, LINEN, THREAD, THORN, BLOSSOM].flat(), CLOAK, COAT, HIDE, HAIR, wear, hoodBack, edranHead, edranBody, edranCollar, edranArm, edranLimb, edranFist, edranTop, NEAR, FAR, archerArt, archerReleaseArt, archerDrawArt, NAMED_GARB, onFoot, stepsArt };
 };

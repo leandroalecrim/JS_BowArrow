@@ -62,7 +62,8 @@ function drawSprite(name, { x, y }, frame = 0, alpha = 1) {
 function drawArcher() {
   const alpha = protectionTime <= 0 ? 1 : reducedMotion() ? 0.6 : 0.45 + 0.55 * (Math.floor(protectionTime * 12) % 2);
   const { name, frame } = archerFrame();
-  drawSprite(namedGarb && hasAllNames() ? name + '_named' : name, { x: bow.x + ARCHER_OFFSET.x, y: bow.y + ARCHER_OFFSET.y }, frame, alpha);
+  const garb = namedGarb && hasAllNames() ? '_named' : '';
+  drawSprite(name + garb + (currentRide().walks ? '_walk' : ''), { x: bow.x + ARCHER_OFFSET.x, y: bow.y + ARCHER_OFFSET.y }, frame, alpha);
 }
 // Reloading draws the string and holds the last frame; a shot releases it, then the archer waits.
 function archerFrame() {

@@ -1,6 +1,8 @@
 // What crosses the screen toward the archer: wolves (6), knights (7) and moths (8).
 // Wax wolves. In the dark only their eyes show, until the lantern flares or they come close.
 const WOLF_SEEN_AT = 210;
+// The farthest a wolf goes and still has ground under its feet.
+const WOLF_FIRST_LANE = 36;
 TARGET_TYPES.wolf = {
   popDuration: 0.6,
   sound: 'snuff',
@@ -19,13 +21,15 @@ TARGET_TYPES.wolf = {
     if (target.x < target.veerAt && target.veer) {
       const step = Math.sign(target.veer) * Math.min(Math.abs(target.veer), 110 * dt);
       target.veer -= step;
-      target.lane = Math.max(10, Math.min(HEIGHT - target.h - 10, target.lane + step));
+      target.lane = Math.max(WOLF_FIRST_LANE, Math.min(HEIGHT - target.h - 10, target.lane + step));
     }
     target.y = target.lane - 8 * Math.abs(Math.sin((target.motionTime + target.phase) * 6));
   },
   draw(target) {
     const seen = target.hit ? 1 : Math.max(lanternLight(), Math.min(1, (WOLF_SEEN_AT + 60 - target.x) / 60));
     if (target.hit) return drawTarget(target, this.popDuration);
+    // The shadow stays on the ground while the wolf leaps.
+    if (seen > 0) drawShadow(target.x + target.w / 2, target.lane + target.h - 1, target.w * 0.8, 0.4 * seen);
     if (seen > 0) drawSprite('wolf', target, targetFrame(target), seen);
     if ((target.motionTime + target.phase) % 2.3 > 0.14) drawSprite('wolf_eyes', target, targetFrame(target));
   },
@@ -59,6 +63,7 @@ TARGET_TYPES.knight = {
   },
   light: target => (target.hit ? null : { x: target.x + target.w / 2, y: target.y + 16, r: 72 }),
   draw(target) {
+    if (!target.hit) drawShadow(target.x + target.w / 2, target.y + target.h - 1, target.w * 0.8, 0.4);
     drawTarget(target, this.popDuration);
     const { x, y } = shieldPlace(target);
     if (target.shield && !target.hit) drawSprite('shield', { x, y });

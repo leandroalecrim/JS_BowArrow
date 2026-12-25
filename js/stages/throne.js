@@ -23,8 +23,11 @@ STAGES.throne = {
   blocks: arrow => tipTouches(arrow, SILHOUETTES.king[kingFrame()], kingPlace()),
   draw() {
     const { x, y } = kingPlace();
+    const pool = { x: KING.x + (SPRITES.king.w - SPRITES.king_pool.w) / 2 - 1, y: HEIGHT - SPRITES.king_pool.h };
+    drawSprite('king_pool', pool, loopFrame('king_pool', stage.time));
     for (let at = y + SPRITES.king.h; at < HEIGHT; at += SPRITES.king_skirt.h) drawSprite('king_skirt', { x, y: at });
     drawSprite('king', { x, y }, kingFrame());
+    drawSprite('king_pool_front', pool, loopFrame('king_pool_front', stage.time));
     const cold = stage.relight < KING.warning && coldestCandle();
     if (!cold) return;
     const { w, h, frames } = SPRITES.glow;
