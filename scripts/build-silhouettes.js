@@ -36,7 +36,7 @@ const SHAPES = {
 
 function readConfig() {
   const code = fs.readFileSync(path.join(ROOT, 'js/config.js'), 'utf8');
-  return vm.runInNewContext(code + '\n({ SPRITES, LEVELS })');
+  return vm.runInNewContext(code + '\n({ SPRITES, SHEET_WIDTH, LEVELS })');
 }
 function silhouette({ SPRITES }, { sprite, shape, rows, frames }) {
   const { w, h, frames: count } = SPRITES[sprite];

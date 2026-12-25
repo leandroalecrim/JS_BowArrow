@@ -1,6 +1,6 @@
 // Level 12: Oswin, the Tallow King. His crown of candles is the target; he lights them again one by one
 // and throws boiling tallow. His wax stops arrows.
-const KING = { x: 590, top: 34, reach: 215, pace: 0.4, relight: 6, warning: 1.2, attack: 2 };
+const KING = { x: 590, top: 34, reach: 215, pace: 0.4, relight: 7.5, warning: 1.2, attack: 2 };
 STAGES.throne = {
   create: () => ({ time: 0, relight: KING.relight, attack: KING.attack }),
   update(dt) {

@@ -2,7 +2,7 @@
 // Each belongs to one shot only. drawings.js lends its brushes, and story.js its helpers.
 module.exports = ({
   INK, white, SKIN, LOCKS, BONE, GOLD, WAX, SPIRIT, STONE, MOSS, HEMP, LEATHER, STRAP, SOOTY, ASH, CROW, AMBER, TIMBER, STEEL, WOOD,
-  n, wave, mix, path, ellipse, line, polygon, rect, oval, shaded, sleeve, plume, lanternArt, hoodBack, edranHead, edranBody, edranCollar, BOOT,
+  n, TAU, wave, mix, path, ellipse, line, polygon, rect, oval, shaded, sleeve, plume, lanternArt, hoodBack, edranHead, edranBody, edranArm, edranLimb, edranFist, edranTop, NEAR, FAR, edranCollar, BOOT,
   step, move, turn,
 }) => {
   // He pulls a sledge with the blank stones up the hill, leaning into the rope.
@@ -25,14 +25,15 @@ module.exports = ({
       line([[4, 112], [84, 112], [94, 108], [98, 99]], INK, 5) + line([[4, 112], [84, 112], [94, 108], [98, 99]], TIMBER[2], 2.6));
     return line([[96, 101], [126, 74], [148, 54]], INK, 3.4) + line([[96, 101], [126, 74], [148, 54]], HEMP[1], 1.8) + sledge +
       leg(0.5, [SOOTY[0], SOOTY[0], SOOTY[1]]) +
+      move(pull * 0.4, pull, edranArm([151, 63], [165, 78])) +
       move(82 + pull * 0.4, 14 + pull, turn(20, 58, 66,
         shaded(`M 48 38 Q 34 46 31 62 Q 27 76 ${n(16 + wind)} 86 L ${n(24 + wind)} 86 L ${n(24 + wind)} 93 L ${n(33 + wind)} 87 L 42 92 L 56 62 L 60 42 Z`, ASH[1], [[`M 48 42 Q 45 66 ${n(34 + wind * 0.5)} 96 L 60 96 L 62 40 Z`, ASH[0]], [`M 38 48 Q 33 58 32 70 Q 26 80 ${n(19 + wind)} 86 L ${n(24 + wind)} 86 Q 35 74 37 60 Z`, ASH[2]]]) +
         shaded('M 42 40 Q 52 37 66 42 L 66 62 L 66 74 L 44 74 Z', SOOTY[1], [['M 40 40 L 49 42 L 50 78 L 40 78 Z', SOOTY[0]], ['M 62 42 L 66 44 L 66 72 L 63 72 Z', SOOTY[2]]]) + polygon([[42, 60], [67, 60], [67, 64.6], [42, 64.6]], STRAP) + rect(57, 61, 5, 3, BONE[0]) +
-        edranHead() + edranCollar(t))) +
+        edranTop(t, edranLimb(NEAR, [76, 53]), edranHead()))) +
       leg(0, SOOTY) +
       // The rope goes over the shoulder, and both hands hold its end.
-      line([[132, 66], [146, 52], [160, 66], [168, 78]], INK, 4.4) + line([[132, 66], [146, 52], [160, 66], [168, 78]], HEMP[2], 2.4) +
-      sleeve([[150, 62], [156, 80], [166, 76]], SOOTY, 7) + sleeve([[158, 80], [166, 76]], LEATHER, 5.6) + ellipse(168, 75, 3.6, 3.4, SKIN[1], INK);
+      move(pull * 0.4, pull,line([[132, 66], [144, 53], [154, 64], [165, 78]], INK, 4.4) + line([[132, 66], [144, 53], [154, 64], [165, 78]], HEMP[2], 2.4) +
+      edranFist([161.4, 74]) + edranFist([165, 78]));
   }
   // His hands, close: the chisel stands on the stone and the mallet falls on it. The tip is at 40, 22.
   function edranChisels(t) {
@@ -95,25 +96,37 @@ module.exports = ({
       shaded(`M 34 ${n(40 - breath)} Q 22 56 16 72 Q 10 80 4 85 L 96 85 Q 86 80 82 70 Q 76 52 64 ${n(40 - breath)} Z`, ASH[1], [['M 54 38 Q 66 60 62 88 L 98 88 L 84 60 Z', ASH[0]], [`M 34 44 Q 24 60 19 74 L 12 82 L 18 82 Q 30 66 39 47 Z`, ASH[2]], ['M 44 52 Q 40 70 32 86 L 38 86 Q 46 70 48 52 Z', ASH[0]], ['M 62 52 Q 70 70 76 85 L 80 85 Q 74 66 66 50 Z', ASH[1]]]) +
       [[[36, 42], [20, 48]], [[39, 43], [26, 58]], [[43, 45], [36, 64]], [[48, 46], [48, 67]], [[53, 45], [61, 64]], [[58, 43], [71, 57]], [[61, 41], [77, 47]]].map(([from, to], i) => plume(from, [to[0], to[1] + 0.6 * wave(t, i / 7)], 3.6)).join('') +
       [[[41, 39], [31, 49]], [[45, 40], [42, 54]], [[51, 40], [54, 54]], [[55, 39], [65, 49]]].map(([from, to]) => plume(from, to, 3)).join('') +
-      move(0, nod, hoodBack(48.5, 9, 25, 29));
+      move(0, nod, hoodBack(47.5, 10, 27, 31));
   }
   // The king's crown, bent and with his wax still on it.
   const crown = (x, y, tilt) => move(x, y, turn(tilt, 0, 0,
     shaded('M -13 0 L -15 -12 L -9 -6 L -6 -15 L -1 -7 L 4 -16 L 7 -6 L 13 -11 L 12 0 Z', GOLD[1], [['M 3 -18 L 16 -18 L 16 2 L 4 2 Z', GOLD[0]], ['M -13 -3 L 12 -3 L 12 -1.4 L -13 -1.4 Z', GOLD[2]]]) +
     shaded('M -11 -4 Q -8 -7 -4 -4 L -4 1 Q -5 4 -6.4 1 L -8 0 L -9 4 Q -10.6 5 -11 2 Z', WAX[1], [['M -11 -4 L -9 -5 L -9.4 2 L -11 2 Z', WAX[2]]])));
-  // He lays it on the last stone, whose top is at 126, 47, stays a moment and takes his hands away.
+  // He lays it on the last stone, whose top is at 116, 47, stays a moment and takes his hands away.
   function edranCrowns(t) {
     const give = step(t, 0.14, 0.46);
     const leave = step(t, 0.62, 0.86);
     const wind = 1.8 * wave(t * 3);
     const bow = 9 * give * (1 - 0.35 * leave);
-    const held = mix([92, 66], [126, 47], give);
-    const hand = mix([held[0] - 13, held[1] - 1], [84, 74], leave);
-    const elbow = mix([72, 64], [70, 62], leave);
-    const arm = (dx, dy) => sleeve([[62 + dx, 47 + dy], [elbow[0] + dx, elbow[1] + dy], [hand[0] + dx - 3, hand[1] + dy]], SOOTY, 7.4) + sleeve([mix(elbow, hand, 0.45), [hand[0] - 3, hand[1]]].map(([x, y]) => [x + dx, y + dy]), LEATHER, 5.8) + ellipse(hand[0] + dx, hand[1] + dy, 3.8, 3.4, SKIN[1], INK);
-    return move(0, 10, edranBody(wind, wave(t * 3, 0.3)) + lanternArt(40, 70)) + move(0, 10, turn(0.4 * bow, 54, 64, arm(6, -4))) +
+    const held = mix([101, 64], [109, 47], give);
+    const hand = mix([held[0] - 13, held[1] - 1], [84, 72], leave);
+    const low = 10 * (1 - give) + 4 * give;
+    // The shoulders go down and ahead with the back that bows, and the arms start from there.
+    const lean = bow / 360 * TAU;
+    const shoulder = (x, y) => [54 + (x - 54) * Math.cos(lean) - (y - 60) * Math.sin(lean), 70 + (x - 54) * Math.sin(lean) + (y - 60) * Math.cos(lean)];
+    // He stands close, in front of the edge of the stone, so that he reaches its top.
+    const stand = art => move(18, 10, art);
+    const arm = (x, y, dx, dy, sag) => {
+      const [sx, sy] = shoulder(x, y);
+      const from = [sx + 18, sy];
+      const to = [hand[0] + dx, hand[1] + low + dy];
+      return edranLimb(from, to, sag === undefined ? {} : { elbow: [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2 + sag] });
+    };
+    const far = arm(...FAR, 10, -1, 3 + 5 * (1 - give) + 5 * leave);
+    const near = arm(...NEAR, 0, 0);
+    return stand(edranBody(wind, wave(t * 3, 0.3)) + lanternArt(40, 70)) + far.upper + far.fore + 
       crown(held[0], held[1], -8 + 14 * give) +
-      move(0, 10, turn(bow, 54, 60, edranHead() + edranCollar(t * 3))) + arm(0, 10 * (1 - give) + 4 * give);
+      near.upper + stand(turn(bow, 54, 60, edranCollar(t * 3) + edranHead())) + near.fore;
   }
   const once = draw => (t, frame, frames) => draw(frame / (frames - 1));
   return {

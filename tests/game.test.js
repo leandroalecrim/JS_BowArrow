@@ -63,17 +63,19 @@ test('initial screen and preload failure', async () => {
 });
 test('every sprite strip has the size and number of frames in the config', async () => {
   const g = await game();
-  const { SPRITES } = readConfig();
+  const { SPRITES, SHEET_WIDTH } = readConfig();
   const used = Object.keys(SPRITES);
   for (const [name, { w, h, frames }] of Object.entries(SPRITES)) {
     const { width, height, data } = readPng(path.join(__dirname, '../images', name + '.png'));
-    assert.deepEqual([width, height], [w * frames, h], name);
+    const columns = Math.min(frames, Math.floor(SHEET_WIDTH / w));
+    assert.deepEqual([width, height], [w * columns, h * Math.ceil(frames / columns)], name);
     // Hard edges, and only the colors of the sprite's own palette.
     const palette = new Set(paletteOf(name).map(hex => parseInt(hex.slice(1) + 'ff', 16)));
     for (let i = 0; i < data.length; i += 4) assert.ok(data[i + 3] === 0 || palette.has(data.readUInt32BE(i)), name + ' leaves the palette');
     for (let frame = 0; frame < frames; frame++) {
       let visible = 0;
-      for (let y = 0; y < height; y++) for (let x = 0; x < w; x++) visible += data[(y * width + frame * w + x) * 4 + 3] > 0;
+      const from = g.run(`framePlace('${name}', ${frame})`);
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) visible += data[((from.y + y) * width + from.x + x) * 4 + 3] > 0;
       assert.ok(visible > 0, name + ' frame ' + frame + ' is empty');
     }
   }
@@ -592,7 +594,9 @@ test('level 11 dots follow the flight of the arrow', async () => {
 test('level 12 king lights his candles again without paying twice, and only a dark crown wins', async () => {
   const g = await level(12, 'receivePlayerHit=()=>{}; update(1/120); registerTargetHit(targets[2])');
   assert.equal(g.run('score'), 30);
-  g.run('for(let i=0;i<120*7;i++) update(1/120)');
+  g.run('for(let i=0;i<120*(KING.relight-0.5);i++) update(1/120)');
+  assert.equal(g.run('targets[2].hit'), true);
+  g.run('for(let i=0;i<120;i++) update(1/120)');
   assert.deepEqual([g.run('targets[2].hit'), g.run('targets[2].paid')], [false, true]);
   g.run('registerTargetHit(targets[2])');
   assert.equal(g.run('score'), 30);
@@ -1538,6 +1542,62 @@ test('every target type draws valid frames alive and through its whole hit anima
     assert.deepEqual([...frames].sort((a, b) => a - b), Array.from({ length: SPRITES[name].frames }, (_, i) => i), name);
   }
   for (const name of ['candle', 'candle_pop', 'grave', 'glow', 'soul', 'servant_pop', 'villager_pop', 'statue_awake_pop', 'candle_cold', 'ripple', 'prisoner_pop', 'wolf_pop', 'knight_pop', 'shield', 'moth_pop', 'vat', 'vat_open_pop', 'penitent_pop', 'ringer_pop', 'niche', 'crown_flame_pop']) assert.ok(seen.has(name), name);
+});
+test('what moves in a cutscene gets at least 10 drawings a second, and the camera never jumps', async () => {
+  const g = await game();
+  // The canvas of a browser that enlarges the game twice: four places for each pixel of a scene.
+  g.run('cnv.width = 1600; globalThis.cameras = []; ctx.translate = x => cameras.push(-x);');
+  const rates = JSON.parse(g.run(`(() => {
+    const rates = [];
+    const paint = drawPart;
+    for (const shots of Object.values(CUTSCENES)) for (const shot of shots) {
+      const seen = new Map();
+      drawPart = (name, x, y, passed) => seen.set(name, (seen.get(name) ?? []).concat(passed));
+      const steps = shot.seconds * 120;
+      for (let i = 0; i <= steps; i++) drawShot(shot, i / 120, 1);
+      // passed may go from 0 to 1 in only a part of the shot.
+      for (const [name, passed] of seen) rates.push([name, SPRITES[name].frames * (passed[121] - passed[120]) * 120]);
+    }
+    drawPart = paint;
+    return JSON.stringify(rates);
+  })()`));
+  assert.ok(rates.length >= 24);
+  for (const [name, rate] of rates) assert.ok(rate >= 10, name + ' has only ' + rate.toFixed(1) + ' drawings a second');
+  assert.equal(g.run('placesPerPixel'), 1, 'the levels keep to whole pixels');
+  g.run('cameras.length = 0; { const shot = { ...CUTSCENES.before2[0], draw() {} }; for (let i = 0; i <= shot.seconds * 60; i++) drawShot(shot, i / 60, 1); }');
+  const cameras = JSON.parse(g.run('JSON.stringify(cameras)')).filter((_, i) => i % 2);
+  assert.equal(cameras[cameras.length - 1], 40);
+  for (let i = 1; i < cameras.length; i++) assert.ok(cameras[i] - cameras[i - 1] <= 0.25, 'the camera jumps');
+});
+test('a cutscene keeps only the large sprites of two shots open, and none after it ends', async () => {
+  const g = await game();
+  g.run(`globalThis.openNow = 0; globalThis.most = 0;
+    window.createImageBitmap = async () => { most = Math.max(most, ++openNow); return { close() { openNow--; } }; };`);
+  for (const name of ['before12', 'ending']) {
+    g.run("playCutscene('" + name + "', () => setState('idle'))");
+    for (let shots = g.run("CUTSCENES['" + name + "'].length"); shots > 0; shots--) {
+      await new Promise(resolve => setImmediate(resolve));
+      assert.ok(g.run('(currentShot().cast ?? []).every(name => openImages.get(name))'));
+      assert.ok(g.run('openNow === openImages.size'));
+      g.run('nextShot()');
+    }
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(g.run('openNow'), 0);
+  }
+  // Skipped before the pictures open: they close as soon as they do.
+  g.run("playCutscene('before12', () => setState('idle')); endCutscene()");
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(g.run('openNow'), 0);
+  // Every shot names all of its large sprites.
+  assert.deepEqual(JSON.parse(g.run(`(() => {
+    const missing = [];
+    const paint = drawSprite;
+    let shot;
+    drawSprite = name => { const { w, h, frames } = SPRITES[name]; if (w * h * frames > 5e5 && !shot.cast?.includes(name)) missing.push(name); };
+    for (shot of Object.values(CUTSCENES).flat()) for (let i = 0; i <= 60; i++) drawShot(shot, shot.seconds * i / 60, 1);
+    drawSprite = paint;
+    return JSON.stringify([...new Set(missing)]);
+  })()`)), []);
 });
 test('page loads every script and every level has a complete target type', async () => {
   const root = path.join(__dirname, '..');
