@@ -158,7 +158,7 @@ test('every level has a ride that follows the archer and changes nothing in the 
     }
     assert.equal(new Set(ys).size, 1, 'level ' + (level + 1) + ' leaves the archer behind');
   }
-  for (const name of ['lift_timber', 'lift_cloth', 'lift_iron', 'chain', 'rope', 'vine', 'perch_vine', 'raft', 'perch_rope', 'crows']) assert.ok(seen.has(name), name);
+  for (const name of ['lift_timber', 'lift_cloth', 'lift_iron', 'chain', 'rope', 'vine', 'perch_vine', 'raft', 'pine_stand', 'crows']) assert.ok(seen.has(name), name);
   // Before the first level the menu already shows the archer in the first scene.
   g.run('currLevel=null');
   assert.equal(g.run('currentRide() === RIDES.grave_hoist'), true);

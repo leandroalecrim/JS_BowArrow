@@ -219,6 +219,40 @@ function createPicture(seed, wide = WIDTH, tall = HEIGHT) {
     bough(tones) {
       picture.shade(join(polygon([0, 0], [0, 26], [44, 17], [96, 12], [150, 2], [150, 0]), line(60, 10, 104, 34, 6, 2), line(20, 18, 34, 44, 5, 1.5), line(112, 6, 168, 14, 5, 1.5)), tones, 3);
     },
+    // The old pine that the archer's stand climbs, by its middle and half its width: straight, for the hooks to hold its edges.
+    greatPine(x, half, bark, needles) {
+      // Boughs first, so they come out from behind the trunk
+      for (const [y, side, reach] of [[18, 1, 104], [4, -1, 60], [150, 1, 46], [330, 1, 38], [476, 1, 50]]) {
+        const end = [x + side * (half + reach), y + reach * 0.24];
+        const along = at => [x + side * (half + reach * at), y + reach * 0.24 * at * at];
+        const tufts = Array.from({ length: Math.round(reach / 7) }, (_, i) => {
+          const [tx, ty] = along(0.25 + 0.75 * (i + 1) / Math.round(reach / 7));
+          const deep = 6 + reach * 0.1;
+          return polygon([tx - side * 12, ty - 4], [tx + side * 4, ty - 4], [tx + side * 12, ty + 3], [tx + side * 6, ty + deep * random(0.9, 1.3)], [tx + side * 1, ty + deep * 0.7], [tx - side * 5, ty + deep * random(0.8, 1.2)], [tx - side * 8, ty + 4]);
+        });
+        picture.fill(line(x + side * (half - 4), y, ...end, 7, 1.5), bark[0]);
+        picture.shade(join(...tufts), needles, 2);
+      }
+      picture.shade(join(rect(x - half, 0, half * 2, tall), polygon([x - half, tall - 34], [x - half - 18, tall], [x + half + 26, tall], [x + half, tall - 40])), bark, 4);
+      // Plates of bark, each with its lit edge
+      for (let column = 0; column < 4; column++) {
+        const left = x - half + 3 + column * (half * 2 - 6) / 4;
+        for (let y = -random(0, 30); y < tall;) {
+          const size = random(16, 40);
+          const shift = random(-1.5, 1.5);
+          picture.fill(rect(left + shift, y, 2, size), bark[0]);
+          picture.fill(rect(left + shift + 2, y + 2, 1, size - 5), bark[2]);
+          picture.fill(line(left + shift, y + size, left + shift + 8, y + size + random(-3, 4), 2, 1), bark[0]);
+          y += size + random(2, 7);
+        }
+      }
+      // Knots where boughs broke off
+      for (const [dx, y] of [[7, 92], [-8, 214], [5, 402], [-6, 540]]) {
+        picture.fill(disk(x + dx, y, 7, 9), bark[2]);
+        picture.fill(disk(x + dx + 0.6, y + 0.8, 5.5, 7.5), bark[0]);
+        picture.fill(disk(x + dx + 1, y + 1, 2.5, 4), bark[1]);
+      }
+    },
     windmill(x, y, size, tones, turn) {
       const top = y - size;
       picture.shade(polygon([x - size * 0.11, top], [x + size * 0.11, top], [x + size * 0.17, y + 60], [x - size * 0.17, y + 60]), tones, 3);
@@ -487,7 +521,7 @@ function darkForest(p) {
       else p.bush(x, y + 2, p.random(40, 70), ['#3b4659', '#445063', '#4f5d70'], 26);
     }
   }
-  p.bough(['#38425a', '#434e67', '#56617b']);
+  p.greatPine(40, 22, ['#43404e', '#504c5a', '#645e69'], ['#38425a', '#414d63', '#516078']);
 }
 function ashValley(p) {
   p.sky(NIGHT_SKY, 90, 4);

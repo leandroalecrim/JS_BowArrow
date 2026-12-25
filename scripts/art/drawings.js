@@ -256,6 +256,29 @@ function perchArt(tones, t, { leaves = false, wood = TIMBER } = {}) {
     ellipse(65, 5.2, 2.4, 3.8, wood[2], INK) + line([[14, 5], [24, 5]], wood[0]) + line([[46, 6], [57, 6]], wood[0]) +
     [29, 33, 37].map(x => rect(x, 0, 4, 11, dark) + rect(x, 1, 3, 9, base) + rect(x, 1, 1, 8, light)).join('');
 }
+// Level 6. Half a log that slides on two notched bars, one at each edge of the trunk, which are at 16 and 60. The log is
+// 28 below the top of the picture, to leave room for the bars. frame is how many pixels it has climbed. A bar bites the
+// bark for 24 of every 32: it goes down in the picture as much as the log goes up. Then it lets go and slides up.
+function pineStandArt(frame) {
+  const bar = (side, step) => {
+    const at = step % 32;
+    const swing = at < 24 ? 0 : (at - 23) / 9;
+    const x = Math.round(38 + side * (22 + 3 * Math.sin(swing * Math.PI)));
+    const foot = Math.round(48 + (swing ? 24 * (1 - swing) : at));
+    const notches = Array.from({ length: 9 }, (_, i) => rect(x + (side > 0 ? 1 : -2), foot - 41 + i * 4, 2, 2, INK)).join('');
+    // The hook bites towards the middle of the trunk.
+    const hook = polygon([[x - 2.5, foot - 6], [x + 2.5, foot - 6], [x + side * 3, foot + 1], [x - side * 1, foot + 4.5], [x - side * 9, foot + 1.5], [x - side * 2, foot]], IRON[1]);
+    return rect(x - 3, foot - 44, 6, 42, INK) + rect(x - 2, foot - 43, 4, 40, IRON[1]) + rect(x - 2, foot - 43, 1, 40, IRON[2]) + notches + hook + line([[x - side * 1, foot + 1.5], [x - side * 6, foot + 1.8]], IRON[2], 1);
+  };
+  const log = 'M 5 1 L 80 1 Q 83 4 80 8 L 74 11 L 10 11 L 5 8 Q 2 4 5 1 Z';
+  return bar(-1, frame) + bar(1, frame + 16) + '<g transform="translate(0 28)">' +
+    // The strap that goes round the trunk
+    rect(20, 11, 36, 6, INK) + rect(20, 12, 36, 4, STRAP) + rect(34, 10, 8, 8, INK) + rect(35, 11, 6, 6, IRON[1]) + rect(37, 13, 2, 2, INK) +
+    shaded(log, TIMBER[1], [['M 0 7 L 84 7 L 84 12 L 0 12 Z', TIMBER[0]], ['M 0 0 L 84 0 L 84 3 L 0 3 Z', TIMBER[2]]]) +
+    line([[24, 5], [34, 5]], TIMBER[0]) + line([[40, 6], [51, 6]], TIMBER[0]) +
+    // The clasps that the bars slide through
+    [16, 60].map(x => rect(x - 6, -1, 12, 14, INK) + rect(x - 5, 0, 10, 12, IRON[1]) + rect(x - 5, 0, 10, 1, IRON[2]) + rect(x - 5, 0, 1, 12, IRON[2]) + rect(x + 4, 1, 1, 11, IRON[0]) + rect(x - 1, 3, 2, 2, INK) + rect(x - 1, 8, 2, 2, INK)).join('') + '</g>';
+}
 // Logs tied together, seen a little from above, with rings on the water around them.
 function raftArt(t) {
   const ring = k => {
@@ -657,7 +680,7 @@ const DRAWINGS = {
   vine: () => vineArt(LEAF, true),
   perch_vine: t => perchArt(LEAF, t, { leaves: true }),
   raft: raftArt,
-  perch_rope: t => perchArt(HEMP, t),
+  pine_stand: (t, frame) => pineStandArt(frame),
   crows: crowsArt,
   arrow: () => arrowArt(0, 0),
   archer_draw: (t, frame, frames) => archerDrawArt(frame / (frames - 1)),
@@ -767,7 +790,7 @@ const PALETTES = {
   vine: [LEAF],
   perch_vine: [LEAF, TIMBER],
   raft: [TIMBER, HEMP, POND],
-  perch_rope: [HEMP, TIMBER],
+  pine_stand: [TIMBER, IRON, STRAP],
 };
 // Edran's clothes, in every scene. On the Game Over screen he is wax.
 const isEdran = name => name.startsWith('edran_') && name !== 'edran_candle';

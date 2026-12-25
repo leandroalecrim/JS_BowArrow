@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Level 5: the columns of bones now move for 2.2 seconds and rest for 5 with their openings lined up, which leaves a clear way through the three. The place where they line up changes each time. The goal of the level says so.
+- Level 6: Edran no longer hangs from a rope that looked like a vine. A great pine now stands at the left edge, and he goes up and down on a woodcutter's stand whose two iron hooks grip the bark in turn. Aim, arrows and where he is hit are the same.
 - Level 9: the boiling tallow flies about 13% slower, along the same arc, and each furnace keeps its hatch open for 2.4 seconds instead of 1.9 and spits every 5.2 seconds instead of 4.6.
 
 ## 2.2.1

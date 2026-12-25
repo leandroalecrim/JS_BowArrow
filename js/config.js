@@ -90,7 +90,7 @@ const LEVELS = [
   {
     id: 6,
     targetType: 'wolf', targets: 24, arrow: 20, time: 90, speed: 94, stage: 'pines',
-    scene: 'dark_forest', ride: 'rope', background: '#445266', moon: { x: 300, y: 50, r: 56, cold: true }, shade: '#a09cb8',
+    scene: 'dark_forest', ride: 'pine_stand', background: '#445266', moon: { x: 300, y: 50, r: 56, cold: true }, shade: '#a09cb8',
   },
   {
     id: 7,
@@ -217,7 +217,8 @@ const SPRITES = {
   vine: { w: 20, h: 24, frames: 1 },
   perch_vine: { w: 70, h: 66, frames: 16, fps: 8 },
   raft: { w: 124, h: 40, frames: 16, fps: 7 },
-  perch_rope: { w: 70, h: 66, frames: 16, fps: 7 },
+  // One frame for each pixel it climbs.
+  pine_stand: { w: 84, h: 78, frames: 32 },
   crows: { w: 122, h: 64, frames: 16, fps: 14 },
   // Cutscenes.
   edran_back: { w: 74, h: 112, frames: 32, fps: 16 },
