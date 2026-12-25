@@ -28,7 +28,7 @@ module.exports = ({
       move(82 + pull * 0.4, 14 + pull, turn(20, 58, 66,
         shaded(`M 48 38 Q 34 46 31 62 Q 27 76 ${n(16 + wind)} 86 L ${n(24 + wind)} 86 L ${n(24 + wind)} 93 L ${n(33 + wind)} 87 L 42 92 L 56 62 L 60 42 Z`, ASH[1], [[`M 48 42 Q 45 66 ${n(34 + wind * 0.5)} 96 L 60 96 L 62 40 Z`, ASH[0]], [`M 38 48 Q 33 58 32 70 Q 26 80 ${n(19 + wind)} 86 L ${n(24 + wind)} 86 Q 35 74 37 60 Z`, ASH[2]]]) +
         shaded('M 42 40 Q 52 37 66 42 L 66 62 L 66 74 L 44 74 Z', SOOTY[1], [['M 40 40 L 49 42 L 50 78 L 40 78 Z', SOOTY[0]], ['M 62 42 L 66 44 L 66 72 L 63 72 Z', SOOTY[2]]]) + polygon([[42, 60], [67, 60], [67, 64.6], [42, 64.6]], STRAP) + rect(57, 61, 5, 3, BONE[0]) +
-        edranHead() + edranCollar(t))) +
+        edranCollar(t) + edranHead())) +
       leg(0, SOOTY) +
       // The rope goes over the shoulder, and both hands hold its end.
       line([[132, 66], [146, 52], [160, 66], [168, 78]], INK, 4.4) + line([[132, 66], [146, 52], [160, 66], [168, 78]], HEMP[2], 2.4) +
@@ -95,7 +95,7 @@ module.exports = ({
       shaded(`M 34 ${n(40 - breath)} Q 22 56 16 72 Q 10 80 4 85 L 96 85 Q 86 80 82 70 Q 76 52 64 ${n(40 - breath)} Z`, ASH[1], [['M 54 38 Q 66 60 62 88 L 98 88 L 84 60 Z', ASH[0]], [`M 34 44 Q 24 60 19 74 L 12 82 L 18 82 Q 30 66 39 47 Z`, ASH[2]], ['M 44 52 Q 40 70 32 86 L 38 86 Q 46 70 48 52 Z', ASH[0]], ['M 62 52 Q 70 70 76 85 L 80 85 Q 74 66 66 50 Z', ASH[1]]]) +
       [[[36, 42], [20, 48]], [[39, 43], [26, 58]], [[43, 45], [36, 64]], [[48, 46], [48, 67]], [[53, 45], [61, 64]], [[58, 43], [71, 57]], [[61, 41], [77, 47]]].map(([from, to], i) => plume(from, [to[0], to[1] + 0.6 * wave(t, i / 7)], 3.6)).join('') +
       [[[41, 39], [31, 49]], [[45, 40], [42, 54]], [[51, 40], [54, 54]], [[55, 39], [65, 49]]].map(([from, to]) => plume(from, to, 3)).join('') +
-      move(0, nod, hoodBack(48.5, 9, 25, 29));
+      move(0, nod, hoodBack(47.5, 10, 27, 31));
   }
   // The king's crown, bent and with his wax still on it.
   const crown = (x, y, tilt) => move(x, y, turn(tilt, 0, 0,
@@ -113,7 +113,7 @@ module.exports = ({
     const arm = (dx, dy) => sleeve([[62 + dx, 47 + dy], [elbow[0] + dx, elbow[1] + dy], [hand[0] + dx - 3, hand[1] + dy]], SOOTY, 7.4) + sleeve([mix(elbow, hand, 0.45), [hand[0] - 3, hand[1]]].map(([x, y]) => [x + dx, y + dy]), LEATHER, 5.8) + ellipse(hand[0] + dx, hand[1] + dy, 3.8, 3.4, SKIN[1], INK);
     return move(0, 10, edranBody(wind, wave(t * 3, 0.3)) + lanternArt(40, 70)) + move(0, 10, turn(0.4 * bow, 54, 64, arm(6, -4))) +
       crown(held[0], held[1], -8 + 14 * give) +
-      move(0, 10, turn(bow, 54, 60, edranHead() + edranCollar(t * 3))) + arm(0, 10 * (1 - give) + 4 * give);
+      move(0, 10, turn(bow, 54, 60, edranCollar(t * 3) + edranHead())) + arm(0, 10 * (1 - give) + 4 * give);
   }
   const once = draw => (t, frame, frames) => draw(frame / (frames - 1));
   return {

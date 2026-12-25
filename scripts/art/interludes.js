@@ -23,7 +23,7 @@ module.exports = ({
       shaded(`M 48 38 Q 32 46 28 64 Q 22 80 ${n(8 + wind)} 88 L ${n(16 + wind)} 88 L ${n(14 + wind)} 96 L ${n(24 + wind)} 90 L ${n(30 + wind * 0.6)} 98 L 42 90 L 56 60 L 60 42 Z`, ASH[1], [[`M 48 42 Q 44 68 ${n(28 + wind * 0.5)} 100 L 60 100 L 62 40 Z`, ASH[0]], [`M 38 48 Q 32 58 29 72 Q 22 84 ${n(12 + wind)} 88 L ${n(17 + wind)} 88 Q 32 76 36 60 Z`, ASH[2]]]) +
       leg(0, SOOTY) +
       shaded('M 42 40 Q 52 37 66 42 L 67 62 L 69 78 L 60 75 L 54 80 L 42 77 Z', SOOTY[1], [['M 40 40 L 49 42 L 50 86 L 40 86 Z', SOOTY[0]], ['M 62 42 L 66 44 L 66 62 L 68 78 L 64 76 Z', SOOTY[2]]]) + polygon([[42, 60], [67, 60], [67, 64.6], [42, 64.6]], STRAP) + rect(57, 61, 5, 3, BONE[0]) +
-      move(0, 0, edranHead()) + edranCollar(t) +
+      edranCollar(t) + edranHead() +
       sleeve([[60, 46], [74, 56], [88, 50]], SOOTY, 7) + sleeve([[78, 55], [88, 50]], LEATHER, 5.6) + ellipse(91, 49, 3.4, 3.2, SKIN[1], INK) + move(1.2 * wave(t, 0.1), 0, lanternArt(92, 55)));
   }
   // Before level 2: a woman who must not fall asleep. Her head sinks, and then she hears it.
@@ -194,7 +194,7 @@ module.exports = ({
     const wind = 1.6 * wave(t, 0.4);
     const knife = [[92, 66 + shake], [108, 58 + shake]];
     return move(0, 26, edranBody(wind, wave(t, 0.7)) + sleeve([[62, 48], [76, 60], [90, 66 + shake]], SOOTY, 7.4) + sleeve([[78, 61], [90, 66 + shake]], LEATHER, 5.8) + line(knife, INK, 5) + line(knife, STEEL[1], 3) + line([[93, 65 + shake], [107, 57.4 + shake]], STEEL[2], 1) + ellipse(91, 67 + shake, 3.8, 3.6, SKIN[1], INK) +
-      move(0, Math.round(0.7 * wave(t)), edranHead()) + edranCollar(t) +
+      edranCollar(t) + move(0, Math.round(0.7 * wave(t)), edranHead()) +
       sleeve([[50, 46], [38, 26], [44, 2]], SOOTY, 8) + sleeve([[39, 20], [44, 2]], LEATHER, 6.4) + ellipse(45, -4, 4, 4.4, SKIN[1], INK)) + move(45 + shake * 0.6, 9, `<g transform="scale(1.5)">${lanternArt(0, 2)}</g>`);
   }
   // Before level 6: a wolf that goes round the light, low and slow. Only its back and its eyes catch it.
@@ -266,7 +266,7 @@ module.exports = ({
     const flap = landed ? 0 : wave(t * 14);
     const crow = shaded(`M ${n(x - 13)} ${n(y + 9)} Q ${n(x - 4)} ${n(y - 7)} ${n(x + 6)} ${n(y - 7)} L ${n(x + 5)} ${n(y + 4)} Q ${n(x)} ${n(y + 10)} ${n(x - 13)} ${n(y + 9)} Z`, CROW[1], [[`M ${n(x - 14)} ${n(y + 5)} L ${n(x + 8)} ${n(y + 2)} L ${n(x + 6)} ${n(y + 12)} L ${n(x - 14)} ${n(y + 12)} Z`, CROW[0]]]) + ball(x - 5 + 8, y - 8, 5, 4.6, CROW) + polygon([[x - 1, y - 9], [x - 8, y - 6], [x - 1, y - 5]], SOOTY[2]) + rect(x + 1, y - 10, 2, 2, AMBER[2]) +
       (landed ? line([[x - 9, y + 6], [x + 3, y - 1]], CROW[2], 1.4) + line([[x - 2, y + 8], [x - 2, y + 13]], INK, 1.4) + line([[x + 2, y + 7], [x + 2, y + 13]], INK, 1.4) : polygon([[x - 5, y - 2], [x + 4, y - 24 * flap - 3], [x + 20, y - 21 * flap], [x + 6, y + 3]], CROW[1]) + polygon([[x - 6, y], [x - 12, y - 20 * flap - 2], [x - 22, y - 15 * flap], [x - 6, y + 4]], CROW[0]));
-    return move(0, 22, edranBody(wind, wave(t * 2, 0.7)) + lanternArt(66, 71) + move(0, 0, turn(-9 * (1 - near) - 3, 55, 38, edranHead())) + edranCollar(t * 2) +
+    return move(0, 22, edranBody(wind, wave(t * 2, 0.7)) + lanternArt(66, 71) + edranCollar(t * 2) + turn(-9 * (1 - near) - 3, 55, 40, edranHead()) +
       sleeve([[62, 46], [78, 50 + dip], [hand[0] - 3, hand[1]]], SOOTY, 7.4) + sleeve([[80, 48 + dip], [hand[0] - 2, hand[1]]], LEATHER, 6) + ellipse(hand[0] + 3, hand[1] - 1, 4, 3.4, SKIN[1], INK) + crow +
       // Bread in the other hand
       sleeve([[50, 48], [46, 60], [56, 66]], SOOTY, 7.4) + ellipse(59, 66, 3.6, 3.4, SKIN[1], INK) + shaded('M 57 59 Q 64 56 68 62 L 64 67 L 57 65 Z', WOOD[2], []));
@@ -369,7 +369,7 @@ module.exports = ({
       sleeve([[62, 48], [78, 60], [88, 48]], SOOTY, 8) + sleeve([[79, 58], [88, 48]], LEATHER, 6.4) +
       // Palm flat on the stone
       shaded('M 85 32 L 92 30 L 93 47 L 85 49 Z', SKIN[1], [['M 89 30 L 95 30 L 95 50 L 89 50 Z', SKIN[0]]]) + [0, 1, 2].map(i => line([[87 + i * 2.4, 33], [88 + i * 2.2, 25 + i]], INK, 3) + line([[87 + i * 2.4, 33], [88 + i * 2.2, 26 + i]], SKIN[1], 1.5)).join('') +
-      move(13, 7, turn(11, 58, 38, edranHead({ closed: true }))) + move(2, 3, edranCollar(t)) + '</g>');
+      move(4, 3, edranCollar(t)) + move(11, 5, turn(11, 54, 42, edranHead({ closed: true }))) + '</g>');
   }
 
   const once = draw => (t, frame, frames) => draw(frame / (frames - 1));

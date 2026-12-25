@@ -45,14 +45,18 @@ module.exports = ({ INK, white, BONE, WOOD, AMBER, CROW, STRAP, IRON, ASH, SOOTY
     'KRDDCCCcCCcchHhhKKKKhK..',
     'KRDCCCccCCCchHHhhSShhK..',
     'KDDCCCCcCCCchhHHHLGLhK..',
-    'KDCCCCccCCCCchhHLGLhK...',
-    '.KDCCCCccCCCCchhhhhK....',
-    '.KKDCCCCccCCCCKKKKCK....',
-    '...KKKCCCCCCCCCCCCK.....',
+    '.DCCCCccCCCCchhHLGLhK...',
+    '..DCCCCccCCCCchhhhhK....',
+    '...CCCCCccCCCCKKKKK.....',
   ];
   const ASLEEP = HOODED.map((row, i) => i === 11 ? row.replace(/[KwW]+(?=s)|KwK(?=\.)/g, eye => 's'.repeat(eye.length)) : row);
+  // The cloth of the hood falls over the shoulders and closes under the chin, so the head never comes off the body:
+  // draw it after the cape, and turn or move it as one piece.
   function edranHead({ closed = false } = {}) {
-    return pixels(42, 13, closed ? ASLEEP : HOODED);
+    return shaded('M 43 29 L 42.6 33 Q 41 37.6 32.6 41.4 Q 38 46.4 47 47 Q 57 48.4 64 45.4 Q 67.6 43.4 66 40.6 Q 62.6 38.6 61.4 34 L 58 29 Z', CLOAK[1], [
+      ['M 52 36 Q 53 42 49 49 L 70 49 L 70 34 L 60 34 Z', CLOAK[0]], ['M 57 37 Q 60 41 65 42 L 66 44 Q 58 44 55 38 Z', CLOAK[1]],
+      ['M 42 34 Q 41 38.6 34 41.6 L 37.6 43.6 Q 44.6 40 45 34 Z', CLOAK[2]], ['M 47 36 Q 46.4 41 41.4 45 L 43 46 Q 48.4 42 48.6 36 Z', CLOAK[0]],
+    ]) + rect(57, 43, 4, 4, INK) + rect(58, 44, 2, 2, BONE[1]) + pixels(42, 13, closed ? ASLEEP : HOODED);
   }
   // The hood from behind, by its middle, its top, its width and its height.
   function hoodBack(x, y, w, h) {
@@ -110,9 +114,8 @@ module.exports = ({ INK, white, BONE, WOOD, AMBER, CROW, STRAP, IRON, ASH, SOOTY
   }
   // The cape of feathers. Its upper part goes over the shoulder that draws the bow.
   const capeArt = breath => [[[45, 44], [29, 50]], [[46, 46], [30, 58]], [[49, 47], [36, 63]], [[53, 48], [44, 64]], [[58, 47], [53, 61]], [[62, 46], [62, 58]], [[64, 44], [71, 53]]].map(([from, to], i) => feather(from, [to[0] + 0.6 * wave(breath, i / 7), to[1]], 3.2)).join('') +
-        [[[47, 40], [33, 45]], [[49, 41], [38, 52]], [[53, 42], [46, 54]], [[58, 42], [55, 53]], [[62, 41], [66, 50]]].map(([from, to]) => feather(from, to, 2.8)).join('') +
-        shaded('M 46 37 Q 54 41 65 38 L 67 41.6 Q 56 47 44 42 Z', CLOAK[1], [['M 45 37 L 52 39.4 L 50 42 L 44 41 Z', CLOAK[2]]]) + rect(60, 41, 4, 4, INK) + rect(61, 42, 2, 2, BONE[1]);
-  const shoulderArt = breath => [[[44, 38], [28, 42]], [[45, 40], [31, 49]], [[48, 41], [38, 52]], [[52, 41], [46, 50]], [[55, 40], [54, 47]]].map(([from, to], i) => feather(from, [to[0] + 0.5 * wave(breath, i / 5), to[1]], 3)).join('') + shaded('M 41 36 Q 50 40 61 38 L 62 41 Q 51 44 41 40 Z', CLOAK[1], [['M 40 35 L 49 38 L 48 41 L 40 40 Z', CLOAK[2]]]);
+        [[[47, 40], [33, 45]], [[49, 41], [38, 52]], [[53, 42], [46, 54]], [[58, 42], [55, 53]], [[62, 41], [66, 50]]].map(([from, to]) => feather(from, to, 2.8)).join('');
+  const shoulderArt = breath => [[[44, 38], [28, 42]], [[45, 40], [31, 49]], [[48, 41], [38, 52]], [[52, 41], [46, 50]], [[55, 40], [54, 47]]].map(([from, to], i) => feather(from, [to[0] + 0.5 * wave(breath, i / 5), to[1]], 3)).join('');
   const edranCollar = breath => capeArt(breath) + shoulderArt(breath);
 
   // The arm holding the string: where the hand and the elbow are in each key pose.
@@ -167,15 +170,16 @@ module.exports = ({ INK, white, BONE, WOOD, AMBER, CROW, STRAP, IRON, ASH, SOOTY
         shaded('M -6 -3 L 7 -3 L 5.5 24 Q 0 27 -4.5 24 Z', HIDE[0], [['M -5 -3 L -1.5 -3 L -1.5 24 L -4 24 Z', HIDE[1]]]) + polygon([[-7, -5], [8, -5], [8, -1], [-7, -1]], IRON[1]) + line([[-5.5, 12], [6, 12]], IRON[1], 1.4) + '</g>',
       // Bow arm
       sleeve([[65, 46], [78, 47]], COAT, 7.4) + sleeve([[78, 47], [89, 46.4]], HIDE, 6.2) + line([[81, 44], [81, 50]], IRON[2], 1.1) + line([[86, 44], [86, 49.6]], IRON[2], 1.1),
+      // The cape, the upper half of the arm that draws, with feathers over its shoulder, and the head
+      capeArt(breath) + sleeve([[47, 46], elbow], COAT, 7.4) + shoulderArt(breath),
       `<g transform="translate(0 ${head})">` + garb.head() + '</g>',
-      capeArt(breath),
       // Bow, string, arrow and the hand on the grip
       garb.limb(1, bend) + garb.limb(-1, bend) + polygon([[90.4, 39], [96, 39], [97, 43], [97, 49], [96, 53], [90.4, 53]], STRAP) + rect(91, 40, 5, 1, HIDE[2]) + rect(91, 51, 5, 1, HIDE[2]),
       line([tip, [string, 42.5], [tip[0], 92 - tip[1]]], white),
       arrow === null ? '' : arrowArt(arrow, 40),
       shaded('M 89.5 43 L 95 42.5 L 97.4 44.5 L 97.4 48.5 L 95 50.4 L 89.5 50 Z', HIDE[1], [['M 89 47.5 L 98 47.5 L 98 51 L 89 51 Z', HIDE[0]], ['M 91 43.5 L 95 43.5 L 95 44.6 L 91 44.6 Z', HIDE[2]]]) + line([[93, 46.5], [96.5, 46.5]], INK, 0.9),
-      // Drawing arm, with the feathers over its shoulder
-      sleeve([[47, 46], elbow], COAT, 7.4) + shoulderArt(breath) + sleeve([elbow, mix(elbow, hand, 0.55)], COAT, 7) + sleeve([mix(elbow, hand, 0.42), wrist], HIDE, 6),
+      // The rest of the drawing arm
+      sleeve([elbow, mix(elbow, hand, 0.55)], COAT, 7) + sleeve([mix(elbow, hand, 0.42), wrist], HIDE, 6),
       line([wrist, hand], INK, 6.4) + line([wrist, hand], FLESH[1], 4.4) + line([[wrist[0], wrist[1] - 1.4], [hand[0], hand[1] - 1.4]], FLESH[2], 1.2),
       loose ? line([[hand[0] + 1, hand[1] - 3], [hand[0] + 4, hand[1] - 5]], INK) + line([[hand[0] + 2, hand[1] + 1], [hand[0] + 5, hand[1] + 2]], INK)
         : [-1, 1].map(dy => rect(Math.round(hand[0]) - 1, Math.round(hand[1]) + dy, 4, 1, INK)).join(''),
