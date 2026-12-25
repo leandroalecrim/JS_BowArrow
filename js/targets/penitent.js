@@ -23,8 +23,9 @@ TARGET_TYPES.penitent = {
   collides: (arrow, target) => tipTouches(arrow, SILHOUETTES.penitent[penitentFrame(target)], target),
   light: target => (target.hit ? null : { x: target.x + 6, y: target.y + 28, r: 48 }),
   draw(target) {
-    if (target.hit) drawTarget(target, this.popDuration);
-    else drawSprite('penitent', target, penitentFrame(target));
+    if (target.hit) return drawTarget(target, this.popDuration);
+    drawShadow(target.x + target.w / 2, target.y + target.h - 1, target.w * 1.1, 0.4);
+    drawSprite('penitent', target, penitentFrame(target));
   },
 };
 // The feet follow the road covered, so they stop with the bell.
@@ -66,6 +67,7 @@ TARGET_TYPES.ringer = {
   light: target => (target.hit ? null : { x: target.x + target.w / 2, y: target.y - 8, r: 86 }),
   draw(target) {
     if (target.hit) return drawTarget(target, this.popDuration);
+    drawShadow(target.x + target.w / 2, target.y + target.h - 1, target.w * 1.1, 0.4);
     drawSprite('ringer', target, ringerFrame(), target.hurt < 0.6 && (reducedMotion() || Math.floor(target.hurt * 12) % 2) ? 0.4 : 1);
     // One flame per life.
     for (let i = 0; i < target.lives; i++) drawSprite('crown_flame', { x: target.x + 1 + i * 13, y: target.y - 20 }, loopFrame('crown_flame', target.motionTime + i * 0.3));

@@ -219,6 +219,19 @@ function createPicture(seed, wide = WIDTH, tall = HEIGHT) {
     bough(tones) {
       picture.shade(join(polygon([0, 0], [0, 26], [44, 17], [96, 12], [150, 2], [150, 0]), line(60, 10, 104, 34, 6, 2), line(20, 18, 34, 44, 5, 1.5), line(112, 6, 168, 14, 5, 1.5)), tones, 3);
     },
+    // The way that the archer walks on open ground, from the bottom up to top: its edge, its earth and its ruts, and pebbles.
+    trail(top, [edge, earth, rut], pebbles) {
+      const middle = y => 46 + 4 * Math.sin(y / 70) + 2 * Math.sin(y / 23);
+      const half = y => 30 + 12 * y / tall;
+      const strip = grow => ({ box: [0, top, 110, tall], has: (x, y) => Math.abs(x - middle(y)) < half(y) + grow + 1.6 * Math.sin(y / 11) + 0.9 * Math.sin(y / 4.3) });
+      picture.fill(strip(4), edge);
+      picture.fill(strip(0), earth);
+      for (const side of [-0.45, 0.4]) picture.fill({ box: [0, top + 2, 110, tall], has: (x, y) => Math.abs(x - middle(y) - side * half(y)) < 3 + Math.sin(y / 9) }, rut);
+      for (let i = 0; i < 70; i++) {
+        const y = random(top + 8, tall);
+        picture.fill(disk(middle(y) + random(-0.9, 0.9) * half(y), y, random(1.5, 4), 1.4), pebbles[i % 2]);
+      }
+    },
     windmill(x, y, size, tones, turn) {
       const top = y - size;
       picture.shade(polygon([x - size * 0.11, top], [x + size * 0.11, top], [x + size * 0.17, y + 60], [x - size * 0.17, y + 60]), tones, 3);
@@ -391,11 +404,11 @@ function tournamentDusk(p) {
     // Trodden earth, and the low barrier behind it
     p.fill(rect(0, ground - 12, WIDTH, 24), '#535a70');
     for (let i = 0; i < 60; i++) p.fill(rect(Math.round(p.random(0, WIDTH)), Math.round(p.random(ground - 10, ground + 9)), Math.round(p.random(5, 22)), 2), ['#4b5268', '#5e657b'][i % 2]);
-    p.shade(rect(0, ground - 34, WIDTH, 6), ['#4e506f', '#5f6080', '#737293'], 2);
+    p.shade(rect(108, ground - 34, WIDTH, 6), ['#4e506f', '#5f6080', '#737293'], 2);
     for (let x = 112; x < WIDTH; x += 58) p.shade(rect(x, ground - 38, 6, 28), ['#4e506f', '#5f6080', '#737293'], 2);
   }
   p.grass(() => 94, ['#59697b', '#415063'], 160, 5);
-  p.liftPosts(['#474a68', '#5d5e7e', '#757494'], 'cross');
+  p.trail(92, ['#465268', '#575d72', '#4b5268'], ['#666c82', '#485066']);
 }
 function volcano(p) {
   p.sky(['#4b5b6e', '#536375', '#5c6c7c', '#667583'], 430);
@@ -470,6 +483,21 @@ function windmills(p) {
   p.shade(rect(-9, -9, 113, 620), ['#437d79', '#4f8a83', '#5a958b'], 4);
   for (let row = 0; row < 25; row++) for (let i = 0; i < 4; i++) if (p.random() < 0.45) p.shade(rect(i * 28 - row % 2 * 14, row * 24 + 3, 24, 18), ['#437d79', '#548f87', '#5f9a90'], 2);
   p.night([86, 98, 128], 0.76);
+  // The field ends at a pit, beside the mill: the chains with the bones and the souls go down into it.
+  const rim = ridge(p.random, 500, 7, 90);
+  const pit = (from, to) => ({ box: [104, 480, WIDTH, HEIGHT], has: (x, y) => y >= rim(x) + from && y < rim(x) + to });
+  p.fill(pit(-3, 0), '#66717f');
+  p.fill(pit(0, 200), '#4b5568');
+  // Layers of rock, darker as they go down
+  for (const [depth, tone] of [[14, '#434d62'], [30, '#495368'], [44, '#3f495f'], [66, '#3b455b']]) {
+    const edge = ridge(p.random, depth, 4, 70);
+    p.fill({ box: [104, 480, WIDTH, HEIGHT], has: (x, y) => y >= rim(x) + edge(x) }, tone);
+  }
+  for (let x = p.random(112, 140); x < WIDTH; x += p.random(16, 44)) {
+    const top = rim(Math.min(799, x)) + p.random(2, 40);
+    p.fill(line(x, top, x + p.random(-8, 8), top + p.random(14, 40), 2, 1), '#39435a');
+    p.fill(line(x + 2, top + 1, x + p.random(6, 16), top + p.random(0, 3), 2, 1), '#566074');
+  }
   p.liftPosts(['#3b4258', '#4f586f', '#68728a'], 'rungs');
 }
 // Open ground among the pines, seen from a little above: up is away. Both the archer and the wolves run on it, so it
@@ -485,17 +513,7 @@ function darkForest(p) {
     p.fill(disk(p.random(0, WIDTH), y, p.random(50, 90) * (0.6 + near), p.random(3, 5) * (0.6 + near)), ['#404e62', '#48566a'][Math.floor(p.random(0, 2))]);
   }
   p.grass(() => 62, ['#4d5c6e', '#394659', '#586875'], 430, 7, HEIGHT);
-  // The trail that the archer walks, worn and pale, with its ruts
-  const middle = y => 46 + 4 * Math.sin(y / 70) + 2 * Math.sin(y / 23);
-  const half = y => 30 + 12 * y / HEIGHT;
-  const trail = grow => ({ box: [0, 60, 110, HEIGHT], has: (x, y) => Math.abs(x - middle(y)) < half(y) + grow + 1.6 * Math.sin(y / 11) + 0.9 * Math.sin(y / 4.3) });
-  p.fill(trail(4), '#404e62');
-  p.fill(trail(0), '#535c6b');
-  for (const side of [-0.45, 0.4]) p.fill({ box: [0, 62, 110, HEIGHT], has: (x, y) => Math.abs(x - middle(y) - side * half(y)) < 3 + Math.sin(y / 9) }, '#4a5363');
-  for (let i = 0; i < 70; i++) {
-    const y = p.random(68, HEIGHT);
-    p.fill(disk(middle(y) + p.random(-0.9, 0.9) * half(y), y, p.random(1.5, 4), 1.4), ['#626b79', '#454e5f'][i % 2]);
-  }
+  p.trail(60, ['#404e62', '#535c6b', '#4a5363'], ['#626b79', '#454e5f']);
   // Pines and bushes, the farthest first, none on the trail
   const plants = [];
   for (let y = 84; y < HEIGHT + 20; y += 17) plants.push([p.random(140, WIDTH), y]);
@@ -522,6 +540,7 @@ function ashValley(p) {
     const lane = Math.floor(p.random(0, 5));
     p.shade(disk(p.random(0, WIDTH), 178 + lane * 115 + p.random(-16, 16), r, r * 0.55), ['#434d60', '#4e596c', '#5d687b'], 2);
   }
+  p.trail(86, ['#475164', '#5a6473', '#4e5868'], ['#6a7482', '#49536a']);
 }
 function dungeon(p) {
   const joint = '#3f455a';

@@ -63,6 +63,7 @@ TARGET_TYPES.knight = {
   },
   light: target => (target.hit ? null : { x: target.x + target.w / 2, y: target.y + 16, r: 72 }),
   draw(target) {
+    if (!target.hit) drawShadow(target.x + target.w / 2, target.y + target.h - 1, target.w * 0.8, 0.4);
     drawTarget(target, this.popDuration);
     const { x, y } = shieldPlace(target);
     if (target.shield && !target.hit) drawSprite('shield', { x, y });

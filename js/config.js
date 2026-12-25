@@ -96,7 +96,7 @@ const LEVELS = [
     id: 7,
     lanes: [120, 215, 310, 405, 500, 590],
     targetType: 'knight', targets: 10, arrow: 20, time: 100, speed: 106,
-    scene: 'tournament_dusk', ride: 'tilt_lift', background: '#4a5a6d',
+    scene: 'tournament_dusk', ride: 'trail', background: '#4a5a6d',
   },
   {
     id: 8,
@@ -114,7 +114,7 @@ const LEVELS = [
     id: 10,
     lanes: [120, 235, 350, 465, 580],
     targetType: 'penitent', targets: 28, arrow: 25, time: 90, speed: 62, stage: 'bell',
-    scene: 'ash_valley', ride: 'crows', background: '#4f5a6d',
+    scene: 'ash_valley', ride: 'trail', background: '#4f5a6d',
   },
   {
     id: 11,
@@ -207,6 +207,9 @@ const SPRITES = {
   // Level 12. The skirt repeats down to the floor.
   king: { w: 150, h: 250, frames: 16, fps: 8 },
   king_skirt: { w: 150, h: 24, frames: 1 },
+  // The tallow he stands in: all of it, behind him, and what is in front of his robe.
+  king_pool: { w: 270, h: 66, frames: 16, fps: 6 },
+  king_pool_front: { w: 270, h: 66, frames: 16, fps: 6 },
   crown_flame: { w: 16, h: 26, frames: 16, fps: 14 },
   crown_flame_pop: { w: 16, h: 26, frames: 14 },
   // What carries the archer. A pulley shows a quarter of a turn; ropes are pieces to stack.
@@ -215,7 +218,6 @@ const SPRITES = {
   lift_iron: { w: 96, h: 23, frames: 1 },
   pulley_wood: { w: 40, h: 37, frames: 8 },
   pulley_iron: { w: 40, h: 37, frames: 8 },
-  weight_stone: { w: 24, h: 34, frames: 1 },
   weight_coffin: { w: 24, h: 34, frames: 1 },
   weight_sack: { w: 24, h: 34, frames: 1 },
   weight_iron: { w: 24, h: 34, frames: 1 },

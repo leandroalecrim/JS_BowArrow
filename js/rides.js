@@ -7,7 +7,6 @@ const HOIST = { x: 54, weightX: 26, wheelX: 40, wheelY: 20, radius: 14 };
 const RIDES = {
   grave_hoist: { draw: drawLift, floor: 'lift_timber', rope: 'rope', pulley: 'pulley_wood', weight: 'weight_coffin' },
   barn_lift: { draw: drawLift, floor: 'lift_timber', rope: 'rope', pulley: 'pulley_wood', weight: 'weight_sack' },
-  tilt_lift: { draw: drawLift, floor: 'lift_cloth', rope: 'rope', pulley: 'pulley_wood', weight: 'weight_stone' },
   throne_lift: { draw: drawLift, floor: 'lift_cloth', rope: 'chain', pulley: 'pulley_iron', weight: 'weight_coffin' },
   pit_lift: { draw: drawLift, floor: 'lift_iron', rope: 'chain', pulley: 'pulley_iron', weight: 'weight_iron' },
   mill_lift: { draw: drawLift, floor: 'lift_timber', rope: 'rope', pulley: 'pulley_wood', weight: 'weight_sack' },
@@ -44,10 +43,28 @@ function drawPerch({ rope, perch }) {
   drawRope(rope, 47, bow.y + FLOOR + 6);
   drawSprite(perch, { x: 12, y: bow.y + FLOOR }, rideFrame(perch));
 }
-// On the ground of the pines up is away too, and he goes there on his own feet. The level keeps the step (js/stages/pines.js).
+// On open ground up is away too, and he goes there on his own feet. The steps follow his height: he walks as far as he moves,
+// forward or back, and stands when he stops.
+const STEPS = { length: 36, fast: 140, most: 7.5, frames: 20 };
+// y is where he was, pace how fast he goes, from 0 to 1, stride how far along two steps he is, also from 0 to 1, and frame
+// the one of edran_steps to show.
+let steps = standing();
+function standing() {
+  return { y: null, pace: 0, stride: 0, frame: 0 };
+}
+function updateSteps(dt) {
+  const moved = (steps.y ?? bow.y) - bow.y;
+  steps.y = bow.y;
+  steps.pace += (Math.min(1, Math.abs(moved) / dt / STEPS.fast) - steps.pace) * Math.min(1, dt * 12);
+  // Slower means shorter steps. However fast the mouse goes, the legs can still be followed.
+  const size = Math.ceil(Math.min(1, steps.pace) * 3 - 0.3);
+  const turn = moved / (STEPS.length * Math.max(1, size) / 3);
+  steps.stride = (steps.stride + Math.max(-STEPS.most * dt, Math.min(STEPS.most * dt, turn)) + 1) % 1;
+  steps.frame = size < 1 ? 0 : 1 + (size - 1) * STEPS.frames + Math.floor(steps.stride * STEPS.frames) % STEPS.frames;
+}
 function drawSteps() {
   drawShadow(46, bow.y + FLOOR + 3, 66, 0.4);
-  drawSprite('edran_steps', { x: 0, y: bow.y + 52 }, stage.step);
+  drawSprite('edran_steps', { x: 0, y: bow.y + 52 }, steps.frame);
 }
 // What stands on the ground darkens it: a flat oval, in whole pixels, by its middle.
 function drawShadow(x, y, width, alpha) {

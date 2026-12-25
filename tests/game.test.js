@@ -166,7 +166,7 @@ test('every level has a ride that follows the archer and changes nothing in the 
 test('in the pines the archer walks as far as he moves, and stands when he stops', async () => {
   const g = await game();
   g.run('startLevel(5); state="playing"; targets=[]; bow.y=300');
-  const walk = (speed, seconds) => JSON.parse(g.run(`var seen=[]; for (let i=0;i<${seconds * 60};i++) { bow.y+=${speed}/60; currentStage().update(1/60); seen.push(stage.step); } JSON.stringify(seen)`));
+  const walk = (speed, seconds) => JSON.parse(g.run(`var seen=[]; for (let i=0;i<${seconds * 60};i++) { bow.y+=${speed}/60; updateSteps(1/60); seen.push(steps.frame); } JSON.stringify(seen)`));
   assert.deepEqual([...new Set(walk(0, 0.5))], [0]);
   // Fast steps are long and slow ones short; going back plays them the other way round.
   const away = walk(-200, 1).slice(30);
