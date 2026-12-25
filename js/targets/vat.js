@@ -1,5 +1,5 @@
 // Level 9: vats of tallow on iron furnaces. Each opens its hatch when it spits; only then its fire can be put out.
-const VAT = { period: 4.6, open: 1.9 };
+const VAT = { period: 5.2, open: 2.4, flight: 3, gravity: 165 };
 const HATCH = { top: 26, bottom: 46 };
 
 const vatClock = target => (target.motionTime + target.phase) % VAT.period;
@@ -24,7 +24,7 @@ TARGET_TYPES.vat = {
     const spits = Math.floor((target.motionTime + target.phase) / VAT.period);
     if (spits === target.spits) return;
     target.spits = spits;
-    throwGlob(target.x + target.w / 2 - 7, target.y - 8, bow.y + bow.h / 2 + (Math.random() - 0.5) * 200, 2.6);
+    throwGlob(target.x + target.w / 2 - 7, target.y - 8, bow.y + bow.h / 2 + (Math.random() - 0.5) * 200, VAT.flight, VAT.gravity);
     playSound('spit');
   },
   sprite: target => (target.hit || hatchOpen(target) ? 'vat_open' : 'vat'),
