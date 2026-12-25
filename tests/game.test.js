@@ -463,9 +463,16 @@ test('level 4 amber candles stay up for 8 seconds and pale ones for 4.8', async 
   assert.ok(Math.abs(g.run('up(targets.find(t=>!isAmber(t)))') - 4.8) < 0.05);
 });
 test('level 5 bones stop arrows and leave gaps to shoot through', async () => {
-  const g = await level(5, 'targets.forEach(t=>t.x=2000); var pass=y=>{stage.columns.forEach(c=>{c.speed=0;c.offset=0}); arrows=[{x:80,y,w:50,h:5}]; for(let i=0;i<480;i++) update(1/120); return arrows.length}');
-  assert.equal(g.run('pass(150+30)'), 0);
-  assert.equal(g.run('pass(150+110)'), 1);
+  const g = await level(5, 'targets.forEach(t=>t.x=2000); var all=stage.columns; var pass=(i,y)=>{stage.columns=[{...all[i],speed:0,offset:0}]; arrows=[{x:80,y,w:50,h:5}]; for(let i=0;i<480;i++) update(1/120); return arrows.length}');
+  const openings = [144, 104, 80];
+  openings.forEach((opening, i) => {
+    const bone = 76 + opening;
+    assert.equal(g.run(`pass(${i}, ${bone + 30})`), 0);
+    // Near both ends of the opening, and the next bone.
+    assert.equal(g.run(`pass(${i}, ${bone + 80})`), 1);
+    assert.equal(g.run(`pass(${i}, ${bone + 76 + opening - 10})`), 1);
+    assert.equal(g.run(`pass(${i}, ${bone * 2 + 30})`), 0);
+  });
 });
 test('level 6 shows wolves only by the lantern or when they are close', async () => {
   const g = await level(6, 'var seen=x=>{const names=[];const old=drawSprite;drawSprite=n=>names.push(n);targets[0].x=x;targets[0].motionTime=1;renderTarget(targets[0]);drawSprite=old;return names.join()}; stage.time=2');
