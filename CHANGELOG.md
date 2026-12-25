@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Level 9: the boiling tallow takes 4.4 seconds to reach the archer instead of 3, along the same arc. Each furnace keeps its hatch open for 3.8 seconds instead of 2.4 and spits every 7.2 seconds instead of 5.2. They spit in three volleys, with a pause between them.
+
 ## 2.3.0
 
 A dashed line helps with the aim. Saved progress, high score and preferences from 2.2.2 still work.

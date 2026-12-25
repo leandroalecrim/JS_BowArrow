@@ -582,7 +582,7 @@ test('level 8 moths split in two, and the small ones do not', async () => {
 });
 test('level 9 furnaces can only be put out through the open hatch', async () => {
   const g = await level(9, 'var t=targets[3]; targets=[t, targets[0]]; var shoot=(clock,dy)=>{t.phase=clock; t.motionTime=0; t.spits=0; fly(t.x-6, t.y+dy, 0.2); return [t.hit, arrows.length].join()}');
-  assert.equal(g.run('shoot(3, 36)'), 'false,0', 'closed');
+  assert.equal(g.run('shoot(5, 36)'), 'false,0', 'closed');
   assert.equal(g.run('shoot(0.5, 15)'), 'false,0', 'the pot');
   assert.equal(g.run('shoot(0.5, 36)'), 'true,0');
   assert.equal(g.run('arrowsLeft'), 21);
@@ -597,11 +597,11 @@ test('boiling tallow lands where it was aimed and costs a feather or the game', 
   const missed = await level(1, 'throwGlob(600,200,bow.y+30,2); bow.y=500; for(let i=0;i<600;i++) update(1/120)');
   assert.deepEqual([missed.run('state'), missed.run('globs.length')], ['playing', 0]);
 });
-test('level 9 tallow takes 3 seconds to reach the archer and the hatch stays open for 2.4', async () => {
+test('level 9 tallow takes 4.4 seconds to reach the archer and the hatch stays open for 3.8', async () => {
   const g = await level(9, 'magicFeathers=1; targets=[targets[3]]; var t=targets[0]; Math.random=()=>0.5; t.phase=VAT.period-1/120; t.motionTime=0; t.spits=0; update(1/120); update(1/120); var landed=0; var open=0; for(let i=0;i<600;i++){ if(hatchOpen(t)) open++; if(!landed && magicFeathers===0) landed=i/120; update(1/120); }');
   const [landed, open] = JSON.parse(g.run('JSON.stringify([landed, open/120])'));
-  assert.ok(landed > 2.5 && landed <= 3.05, 'landed ' + landed);
-  assert.ok(Math.abs(open - 2.4) < 0.05, 'open ' + open);
+  assert.ok(landed > 3.6 && landed <= 4.45, 'landed ' + landed);
+  assert.ok(Math.abs(open - 3.8) < 0.05, 'open ' + open);
 });
 test('level 10 procession walks only while the bell rings and the ringer needs three arrows', async () => {
   const g = await level(10, 'var x=()=>targets[1].x; var start=x(); for(let i=0;i<120;i++) update(1/120)');
