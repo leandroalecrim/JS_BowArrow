@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Faint dashes show the height at which the next arrow will fly, on phones and computers, in every difficulty. They appear while there is an arrow on the string, and pass behind bones, stone and wax. In Options, Aim line turns them off. Level 11 keeps its own dots, which follow the ricochets.
+
 ## 2.2.2
 
 Scenes with one perspective, a clearer way through the bones and gentler furnaces. Saved progress, high score and preferences from 2.2.1 still work.
