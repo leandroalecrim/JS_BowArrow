@@ -209,9 +209,11 @@ Touch/pen dragging is relative: the initial touch never repositions the archer, 
 
 A slow finger moves the archer less than a fast one (`DRAG_PACE`), so fine aim and long moves both fit in one drag. Candles, crown and furnace hatches are only 15 to 20 pixels tall, about 8 to 10 pixels of finger on a phone, so an arrow shot on a touch screen also hits them when it passes up to four pixels away (`TOUCH_AIM`). Mouse and keyboard keep the exact rule.
 
+The aim line (`drawAimLine` in `js/render.js`, `AIM_LINE` in `js/config.js`) is a row of faint dashes at the height of the next arrow, on every device and in every difficulty. It shows only while there is an arrow on the string and is drawn behind targets and obstacles, so it does not tell whether the way is clear. Level 11 has its own dots instead, with or without it. Aim line in Options turns it off, and the choice is saved.
+
 Drag sensitivity cycles through Normal (1x), Fast (1.5x), and Slow (0.65x) using the Drag button. It affects touch/pen relative movement and preserves mouse/keyboard behavior. The chosen preset is saved in browser storage; invalid preferences fall back to Normal. Changing sensitivity ends the current movement gesture; touch the canvas again to continue dragging.
 
-The Options menu groups language, sound, difficulty, game speed, control side and drag sensitivity to reduce toolbar height on mobile. Opening it during play pauses the game. Closing it leaves the game paused; Resume closes the menu and continues. Escape closes the menu with keyboard focus restored to Options. The native details/summary control supports keyboard interaction.
+The Options menu groups language, sound, difficulty, game speed, control side, drag sensitivity and aim line to reduce toolbar height on mobile. Opening it during play pauses the game. Closing it leaves the game paused; Resume closes the menu and continues. Escape closes the menu with keyboard focus restored to Options. The native details/summary control supports keyboard interaction.
 
 Native full screen requests landscape orientation through Screen Orientation API and releases the lock when leaving fullscreen. Browsers that do not support orientation locking keep fullscreen usable and display the portrait rotation hint; rotate the device manually there. The game retains its 800x600 simulation and 4:3 picture.
 

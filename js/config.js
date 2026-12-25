@@ -314,6 +314,9 @@ const DRAG_PACE = { slow: 0.05, fast: 0.5, fine: 0.5, wide: 1.2 };
 // Rows above and below a small target that still count for an arrow shot on a touch screen.
 const TOUCH_AIM = 4;
 
+// The dashes that show the height an arrow will fly at. They fade with the distance.
+const AIM_LINE = { color: '#e8dcc0', dash: 6, gap: 10, near: 0.55, far: 0.3 };
+
 const DRAG_PRESETS = [
   { name: 'slow', multiplier: 0.65 },
   { name: 'normal', multiplier: 1 },

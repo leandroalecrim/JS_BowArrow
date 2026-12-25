@@ -191,6 +191,11 @@ ui.handButton.addEventListener('click', () => {
   writeStored(LEFT_HANDED_KEY, leftHanded ? 'yes' : 'no');
   updateHandPreference();
 });
+ui.aimLineButton.addEventListener('click', () => {
+  aimLine = !aimLine;
+  writeStored(AIM_LINE_KEY, aimLine ? 'on' : 'off');
+  updateAimLine();
+});
 ui.sensitivityButton.addEventListener('click', () => {
   dragPreset = (dragPreset + 1) % DRAG_PRESETS.length;
   // Releasing the old gesture prevents a held finger from jumping after a change.
