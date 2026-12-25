@@ -28,7 +28,7 @@ async function game({ blockedStorage = false, failImage = false, failScenes = fa
   }
   // The list of levels is built by the game.
   element('levelList').replaceChildren = function (...cards) { this.children = cards; };
-  const createElement = () => ({ style: {}, handlers: {}, addEventListener(type, fn) { this.handlers[type] = fn; }, setAttribute(name, value) { this[name] = value; }, append(...children) { this.children = children; } });
+  const createElement = () => ({ getContext() { return context; }, style: {}, handlers: {}, addEventListener(type, fn) { this.handlers[type] = fn; }, setAttribute(name, value) { this[name] = value; }, append(...children) { this.children = children; } });
   // The elements with fixed words, as the page has them.
   const fixed = [...page.matchAll(/<(\w+)([^>]*\sdata-(?:text|title|label)=[^>]*)>([^<]*)/g)].map(([, tag, attributes, textContent]) => ({
     tag, textContent, ...Object.fromEntries([...attributes.matchAll(/([\w-]+)="([^"]*)"/g)].map(([, name, value]) => [name, value])),
@@ -103,11 +103,36 @@ test('a level shows its scene, or its plain color when the picture is missing', 
   const drawn = async options => {
     const g = await game(options);
     assert.equal(g.run('state'), 'idle');
-    return g.run(`startLevel(3); var calls = []; ctx.drawImage = img => calls.push(img.path); ctx.fillRect = () => calls.push(ctx.fillStyle);
+    return g.run(`startLevel(3); tintedScene = (name, scene, img) => ({ path: img.path }); targets = []; var calls = []; ctx.drawImage = img => calls.push(img.path); ctx.fillRect = () => calls.push(ctx.fillStyle);
       drawSprite = () => {}; render(); calls.join()`);
   };
-  assert.equal(await drawn(), 'images/backgrounds/swamp.png');
+  // The dark picture first, then what the lights show of it.
+  assert.match(await drawn(), /^images\/backgrounds\/swamp\.png,/);
   assert.equal(await drawn({ failScenes: true }), '#48566d');
+});
+test('at night only what burns lights the scene, and nothing gives away what hides', async () => {
+  const g = await game();
+  const lights = code => JSON.parse(g.run('JSON.stringify((() => { ' + code + ' })())'));
+  for (let level = 0; level < g.run('LEVELS.length'); level++) {
+    g.run(`startLevel(${level}); ${SKIP} for (let i = 0; i < 240; i++) update(1/120)`);
+    for (const { x, y, r, strength = 1 } of lights('return nightLights()')) {
+      assert.ok([x, y].every(Number.isFinite) && r > 0 && strength >= 0 && strength <= 1, 'level ' + (level + 1));
+    }
+    const [before, after] = lights('const seen = () => JSON.stringify([bow, targets, stage]); const a = seen(); nightLights(); return [a, seen()]');
+    assert.equal(before, after);
+    // The lantern and the moon stay when everything is out.
+    g.run('targets.forEach(t => { t.hit = true; })');
+    assert.equal(lights('return nightLights()').length, lights('return currLevel.moon ? 1 : 0') + 1, 'level ' + (level + 1));
+  }
+  // The wolves in the dark, a sleeping statue, a villager and a candle under the water.
+  assert.equal(g.run('TARGET_TYPES.wolf.light'), undefined);
+  assert.equal(g.run('TARGET_TYPES.statue.light({ hit: false, awake: false })'), null);
+  assert.equal(g.run('TARGET_TYPES.servant.light({ hit: false, window: [0, 0], friendly: true })'), null);
+  assert.equal(g.run('startLevel(3); TARGET_TYPES.drowned.light(Object.assign(targets[0], { dive: DIVE.up + 1 }))'), null);
+});
+test('no two scripts give the same name to a function', () => {
+  const names = [...page.matchAll(/<script src="([^"]+)"/g)].flatMap(([, src]) => [...fs.readFileSync(path.join(__dirname, '..', src), 'utf8').matchAll(/^function (\w+)/gm)].map(([, name]) => name));
+  assert.deepEqual(names.filter((name, i) => names.indexOf(name) !== i), []);
 });
 test('every level has a ride that follows the archer and changes nothing in the game', async () => {
   const g = await game();

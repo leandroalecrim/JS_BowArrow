@@ -31,6 +31,7 @@ The game uses plain scripts, loaded in order by `index.html`, so it still opens 
 | `js/hud.js` | HUD: the numbers, warnings and time bar above the play area |
 | `js/ui.js` | Menu over the canvas and buttons |
 | `js/render.js` | Canvas drawing and sprite loading |
+| `js/night.js` | The dark over each scene and the lights that open it |
 | `js/rides.js` | What carries the archer up and down: lifts, vines and the crows |
 | `js/screen.js` | Full screen, orientation and wake lock |
 | `js/cutscenes.js` | The story: text, timing and drawing of each scene |

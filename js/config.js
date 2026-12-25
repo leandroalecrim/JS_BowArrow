@@ -30,6 +30,7 @@ const SOUL_NAMES = ['Aldith', 'Perrin', 'Ysolt', 'Corwen', 'Hob', 'Maerwyn', 'Ga
 // The name and goal of each level are in js/texts/, by its id.
 // targetType names an entry of TARGET_TYPES (js/targets/). stage names what the level has besides targets (js/stages/).
 // ride names what carries the archer up and down (js/rides.js); it is only seen, never hit.
+// moon is the light of the moon of the scene, and shade how dark the night is, when not the usual (js/night.js).
 // scene names the picture in images/backgrounds/; background is its main color, used by the HUD and until it loads.
 const LEVELS = [
   {
@@ -42,7 +43,7 @@ const LEVELS = [
       [300, 560, 0], [430, 560, 1], [640, 560, 2],
     ],
     targetType: 'candle', targets: 14, arrow: 20, time: 60, speed: 0,
-    scene: 'graveyard', ride: 'grave_hoist', background: '#4a5674',
+    scene: 'graveyard', ride: 'grave_hoist', background: '#4a5674', moon: { x: 236, y: 116, r: 96, cold: true },
   },
   {
     id: 2,
@@ -54,7 +55,7 @@ const LEVELS = [
       [410, 430], [540, 390], [620, 390], [712, 460],
     ],
     targetType: 'servant', targets: 16, friendlyTargets: 6, arrow: 20, time: 90, speed: 0,
-    scene: 'village', ride: 'barn_lift', background: '#4c5873',
+    scene: 'village', ride: 'barn_lift', background: '#4c5873', moon: { x: 200, y: 96, r: 72, cold: true },
   },
   {
     id: 3,
@@ -74,7 +75,7 @@ const LEVELS = [
     pools: [[560, 160], [360, 205], [690, 230], [470, 275], [620, 320], [310, 350], [740, 385], [420, 425], [570, 465], [680, 510], [350, 545], [500, 580]],
     order: [4, 9, 1, 6, 11, 3, 8, 0, 5, 10, 2, 7],
     targetType: 'drowned', targets: 12, arrow: 20, time: 120, speed: 0, stage: 'swamp',
-    scene: 'swamp', ride: 'raft', background: '#48566d',
+    scene: 'swamp', ride: 'raft', background: '#48566d', moon: { x: 560, y: 32, r: 40, cold: true },
   },
   {
     id: 5,
@@ -87,7 +88,7 @@ const LEVELS = [
   {
     id: 6,
     targetType: 'wolf', targets: 24, arrow: 20, time: 90, speed: 94, stage: 'pines',
-    scene: 'dark_forest', ride: 'rope', background: '#445266',
+    scene: 'dark_forest', ride: 'rope', background: '#445266', moon: { x: 300, y: 50, r: 56, cold: true }, shade: '#a09cb8',
   },
   {
     id: 7,
@@ -98,7 +99,7 @@ const LEVELS = [
   {
     id: 8,
     targetType: 'moth', targets: 9, arrow: 20, time: 100, speed: 46,
-    scene: 'skies', ride: 'crows', background: '#556d95',
+    scene: 'skies', ride: 'crows', background: '#556d95', moon: { x: 664, y: 96, r: 86, cold: true },
   },
   {
     id: 9,

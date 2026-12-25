@@ -229,6 +229,8 @@ canvas:focus-visible { outline: 2px solid var(--accent); }
     font-size: .88rem; line-height: 1.1; letter-spacing: 0; text-align: left; text-shadow: 0 1px 2px #000, 0 0 4px #000; white-space: normal;
 }
 .level-card strong { color: var(--tallow); font-size: 1.3rem; line-height: 1; }
+/* As dark as in the level. */
+.overlay-actions .level-card:enabled { background-color: #6a6688; background-blend-mode: multiply; }
 /* The name that came back, beside its flame. */
 .level-card em { position: absolute; top: 5px; right: 6px; padding-right: 14px; color: var(--tallow); font-size: .8rem; }
 .level-card em::after { --u: .75px; content: ""; position: absolute; right: 0; bottom: 1px; width: calc(14 * var(--u)); height: calc(24 * var(--u)); background: url("../images/flame.png") 0 0 / calc(224 * var(--u)) 100% no-repeat; image-rendering: pixelated; }

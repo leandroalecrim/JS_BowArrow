@@ -24,6 +24,7 @@ TARGET_TYPES.candle = {
     target.stuck.push({ x: arrow.x + STUCK_DEPTH, y: arrow.y });
     return true;
   },
+  light: target => (target.hit ? null : { x: target.x + 10, y: target.y + 14, r: 86 }),
   draw(target) {
     if (!target.hit) drawGlow(target.x + 10, target.y + 14);
     target.stuck.forEach(arrow => drawSprite('arrow', arrow));
