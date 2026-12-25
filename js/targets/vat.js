@@ -1,6 +1,6 @@
 // Level 9: vats of tallow on iron furnaces. Each opens its hatch when it spits; only then its fire can be put out.
 // step sets the furnaces to spit in three volleys, with a pause to shoot between them.
-const VAT = { period: 7.2, open: 3.8, flight: 4.4, gravity: 77, step: 2.37 };
+const VAT = { period: 9, open: 4.6, flight: 4.4, gravity: 77, step: 2.97 };
 const HATCH = { top: 26, bottom: 46 };
 
 const vatClock = target => (target.motionTime + target.phase) % VAT.period;
