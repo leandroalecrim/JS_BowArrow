@@ -98,7 +98,7 @@ TEXTS.es = {
     helpStory: 'Historia: haz clic, toca o pulsa Espacio para ver la siguiente imagen. Saltar o Esc termina la escena.',
     helpTouch: 'Pantalla táctil: arrastra para mover al arquero y pulsa Disparar/Recargar para tirar.',
     helpHits: 'Cada blanco devuelve una flecha. Cada 10 aciertos en un nivel dan 100 puntos y una pluma de cuervo, que absorbe un golpe enemigo. Puedes llevar tres.',
-    helpCarry: 'Hasta 10 flechas sin usar y todas las plumas pasan al siguiente nivel. El progreso se guarda entre niveles.',
+    helpCarry: 'Hasta 10 flechas sin usar pasan al siguiente nivel, y cada nivel completado devuelve las tres plumas. El progreso se guarda entre niveles.',
     helpEase: '¿Demasiado difícil? En Opciones, la dificultad Fácil quita el límite de tiempo y recarga el arco por ti, y la velocidad del juego puede ser menor. La línea de mira discontinua también se activa y desactiva ahí.',
     canvasLabel: 'Juego The Tallow King',
     canvasMissing: 'Tu navegador necesita soporte de canvas para jugar.',
