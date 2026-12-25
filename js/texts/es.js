@@ -106,7 +106,7 @@ TEXTS.es = {
     2: { name: 'Nadie duerme', goal: 'Dispara a los siervos de cera en las ventanas. Acertar a un aldeano cuesta puntos y tiempo.' },
     3: { name: 'El jardín de cera', goal: 'Dispara a las estatuas mientras estén despiertas. A mitad de camino vuelven a ser piedra un instante. La cera derretida también se lleva a las de al lado.' },
     4: { name: 'Velas ahogadas', goal: 'Apaga las llamas ámbar, de dos en dos. Acertar a una llama pálida antes de tiempo reaviva la última.' },
-    5: { name: 'El molino de huesos', goal: 'Dispara entre los huesos en movimiento para romper las cadenas de las almas.' },
+    5: { name: 'El molino de huesos', goal: 'Rompe las cadenas de las almas. Las filas de huesos se mueven y luego se detienen alineadas: dispara por las aberturas.' },
     6: { name: 'Ojos en los pinos', goal: 'Dispara a los lobos de cera o esquívalos. Tu farol solo los muestra un instante.' },
     7: { name: 'La justa vacía', goal: 'Rompe el escudo de cada caballero y luego apaga su llama. Apártate de su camino: vuelven.' },
     8: { name: 'Camino de cuervos', goal: 'Dispara a las polillas gigantes. Cada una se divide en dos. No dejes que te toquen.' },

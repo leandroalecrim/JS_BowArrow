@@ -509,16 +509,31 @@ test('level 4 amber candles stay up for 8 seconds and pale ones for 4.8', async 
   assert.ok(Math.abs(g.run('up(targets.find(t=>!isAmber(t)))') - 4.8) < 0.05);
 });
 test('level 5 bones stop arrows and leave gaps to shoot through', async () => {
-  const g = await level(5, 'targets.forEach(t=>t.x=2000); var all=stage.columns; var pass=(i,y)=>{stage.columns=[{...all[i],speed:0,offset:0}]; arrows=[{x:80,y,w:50,h:5}]; for(let i=0;i<480;i++) update(1/120); return arrows.length}');
-  const openings = [184, 144, 120];
-  openings.forEach((opening, i) => {
-    const bone = 76 + opening;
-    assert.equal(g.run(`pass(${i}, ${bone + 30})`), 0);
-    // Near both ends of the opening, and the next bone.
-    assert.equal(g.run(`pass(${i}, ${bone + 80})`), 1);
-    assert.equal(g.run(`pass(${i}, ${bone + 76 + opening - 10})`), 1);
-    assert.equal(g.run(`pass(${i}, ${bone * 2 + 30})`), 0);
+  const g = await level(5, 'targets.forEach(t=>t.x=2000); STAGES.mill.update=()=>{}; var all=stage.columns; var pass=(i,y)=>{stage.columns=[all[i]]; arrows=[{x:80,y,w:50,h:5}]; for(let n=0;n<480;n++) update(1/120); return arrows.length}');
+  [184, 144, 120].forEach((opening, i) => {
+    const middle = 280;
+    assert.equal(g.run(`pass(${i}, ${middle})`), 1);
+    // Near both ends of the opening, and the bones above and below.
+    assert.equal(g.run(`pass(${i}, ${middle - opening / 2 + 4})`), 1);
+    assert.equal(g.run(`pass(${i}, ${middle + opening / 2 - 10})`), 1);
+    assert.equal(g.run(`pass(${i}, ${middle - opening / 2 - 40})`), 0);
+    assert.equal(g.run(`pass(${i}, ${middle + opening / 2 + 30})`), 0);
   });
+});
+test('level 5 openings line up at every rest, each column turns its own way and every soul can be reached', async () => {
+  const g = await level(5, 'var middles=time=>{stage.time=time; return stage.columns.map(millOpening)}; var cycle=MILL_REST+MILL_TURN');
+  // The same height, give or take whole turns of the column.
+  g.run('var apart=time=>middles(time).map((y,i)=>{const {spacing}=stage.columns[i]; const off=(((y-middles(time)[0])%spacing)+spacing)%spacing; return Math.min(off,spacing-off)}).reduce((a,b)=>Math.max(a,b))');
+  for (let rest = 0; rest < 6; rest++) {
+    for (const time of ['0.01', 'MILL_REST/2', 'MILL_REST']) assert.ok(g.run(`apart(${rest}*cycle+${time})`) < 0.01);
+    const moved = JSON.parse(g.run(`JSON.stringify(middles(${rest}*cycle+MILL_REST+MILL_TURN*0.75).map((y,i)=>Math.sign(y-middles(${rest}*cycle+MILL_REST)[i])))`));
+    assert.deepEqual(moved, [1, -1, 1]);
+    // No jump when a turn ends.
+    assert.ok(g.run(`var a=middles(${rest + 1}*cycle-0.001), b=middles(${rest + 1}*cycle+0.001); a.every((y,i)=>{const {spacing}=stage.columns[i]; const off=(((b[i]-y)%spacing)+spacing)%spacing; return Math.min(off,spacing-off)<0.1})`));
+  }
+  // An arrow shot when a rest begins gets to some rest's way through, at the height of each soul.
+  const reached = JSON.parse(g.run(`JSON.stringify(targets.map(({baseY,h})=>currLevel.openings.some((_,rest)=>{for(let y=baseY;y<baseY+h;y+=4){stage.time=rest*cycle; arrows=[{x:80,y,w:50,h:5}]; let clear=true; const kept=targets; targets=[]; for(let n=0;n<330&&clear;n++){stage.time+=1/120; arrows[0].x+=ARROW_SPEED/120; clear=!STAGES.mill.blocks(arrows[0])} targets=kept; arrows=[]; if(clear) return true} return false})))`));
+  assert.deepEqual(reached, Array(10).fill(true));
 });
 test('level 6 shows wolves only by the lantern or when they are close', async () => {
   const g = await level(6, 'var seen=x=>{const names=[];const old=drawSprite;drawSprite=n=>names.push(n);targets[0].x=x;targets[0].motionTime=1;renderTarget(targets[0]);drawSprite=old;return names.join()}; stage.time=2');
@@ -1020,7 +1035,7 @@ test('mobile briefing freezes stage until Begin and returns for checkpoints', as
   assert.equal(g.run('state'),'playing');
   assert.equal(g.elements.stageIntro.hidden,true);
   g.run('startLevel(4)');
-  assert.ok(g.elements.stageBrief.textContent.includes('moving bones'));
+  assert.ok(g.elements.stageBrief.textContent.includes('lined up'));
 });
 test('shot feedback expires and feather damage is announced', async () => {
   const g=await game();

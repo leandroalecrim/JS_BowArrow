@@ -79,8 +79,10 @@ const LEVELS = [
   },
   {
     id: 5,
-    // Left edge, speed and opening between the bones of each column, and where each soul hangs.
-    mill: [[270, 46, 184], [390, -62, 144], [510, 38, 120]],
+    // Left edge, way it turns (1 is down) and opening between the bones of each column, the heights where the
+    // openings line up in turn, and where each soul hangs.
+    mill: [[270, 1, 184], [390, -1, 144], [510, 1, 120]],
+    openings: [280, 170, 390],
     prisoners: [[590, 70], [650, 150], [720, 60], [590, 230], [720, 240], [650, 320], [590, 410], [720, 400], [650, 490], [720, 510]],
     targetType: 'prisoner', targets: 10, arrow: 20, time: 100, speed: 0, stage: 'mill',
     scene: 'windmills', ride: 'mill_lift', background: '#485c70',
