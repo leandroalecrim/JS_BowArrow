@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Level 5: the openings between the bones are 94 pixels tall instead of 74.
+- Level 5: the openings between the bones are wider and get narrower from one column to the next: 144, 104 and 80 pixels tall instead of 74 in all of them.
 
 ## 2.1.0
 
