@@ -91,9 +91,9 @@ Short synthesized effects signal shooting, reloading, hits, level completion, vi
 
 ## Cutscenes
 
-The story is told in short scenes of drawn pictures, with one line of text each: the opening, from the title screen; one before levels 4, 9 and 12; and the ending, after the king falls. They go on by themselves. A click, a tap, Space, Enter or the right arrow shows the next picture, and Skip or Escape ends the scene. Restart and retries do not repeat them, and opening the options makes a scene wait.
+The story is told in short scenes of drawn pictures, with one line of text each: the opening, from the title screen; one before each level from 2 to 12; and the ending, after the king falls. They go on by themselves. A click, a tap, Space, Enter or the right arrow shows the next picture, and Skip or Escape ends the scene. Restart and retries do not repeat them, and opening the options makes a scene wait.
 
-`CUTSCENES` in `js/cutscenes.js` has the duration, camera, sounds and drawing of every shot; the lines are in `js/texts/`. A scene named `before` plus the id of a level plays before that level. Scenes are drawn at twice the size of the game's pixels, 400x210 at a time between two black bars. Oswin has a drawing of his own in every shot he is in; those and the other sprites made only for the scenes are in `scripts/art/story.js`. Their pictures are drawn in `scripts/art/cutscenes.js` and written to `images/cutscenes/` by `node scripts/build-backgrounds.js`. The text is page text over the canvas, so it stays sharp on phones and screen readers can read it.
+`CUTSCENES` in `js/cutscenes.js` has the duration, camera, sounds and drawing of every shot; the lines are in `js/texts/`. A scene named `before` plus the id of a level plays before that level. Scenes are drawn at twice the size of the game's pixels, 400x210 at a time between two black bars. Oswin has a drawing of his own in every shot he is in; those and the other sprites made only for the scenes are in `scripts/art/story.js`, and in `scripts/art/interludes.js` for the scenes before levels 2, 3, 5, 6, 7, 8, 10 and 11. Their pictures are drawn in `scripts/art/cutscenes.js` and written to `images/cutscenes/` by `node scripts/build-backgrounds.js`. The text is page text over the canvas, so it stays sharp on phones and screen readers can read it.
 
 ## Rules
 
@@ -167,7 +167,7 @@ Fourteen candles burn on the graves of a hillside cemetery. A flame that is shot
 | Level | What happens | Rule |
 | --- | --- | --- |
 | 2 Nobody Sleeps | Wax servants show up at the windows, among the people of the village | At most four servants and three villagers at a time. Hitting a villager costs points and time |
-| 3 The Wax Garden | Statues wake one after another and walk to the archer | Asleep they stop arrows. A melting statue also melts those right beside it. One that walks out comes back |
+| 3 The Wax Garden | Statues wake one after another and walk to the archer | Asleep they stop arrows. Halfway to the archer each one turns to stone again for 3 seconds. A melting statue also melts those right beside it. One that walks out comes back |
 | 4 Drowned Candles | Candles rise from the swamp and sink | Only the two oldest flames, the amber ones, go out, and they stay up for 8 seconds instead of 4.8. Shooting a pale one lights the last again |
 | 5 The Bone Mill | Souls hang from chains behind moving columns of bones | Bones stop arrows; shoot through the gaps |
 | 6 Eyes in the Pines | Wax wolves run in the dark | Only the eyes show, until the lantern flares or the wolf is close. Wolves may be dodged |

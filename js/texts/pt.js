@@ -87,7 +87,7 @@ TEXTS.pt = {
   levels: {
     1: { name: 'A vigília', goal: 'Atire nas chamas para libertar as almas. A cera e a pedra param as flechas.' },
     2: { name: 'Ninguém dorme', goal: 'Atire nos servos de cera nas janelas. Acertar um morador custa pontos e tempo.' },
-    3: { name: 'O jardim de cera', goal: 'Atire nas estátuas que acordam. A cera derretida também leva as que estão ao lado.' },
+    3: { name: 'O jardim de cera', goal: 'Atire nas estátuas enquanto estão acordadas. No meio do caminho, elas voltam a ser pedra por um instante. A cera derretida também leva as que estão ao lado.' },
     4: { name: 'Velas afogadas', goal: 'Apague as chamas âmbar, duas por vez. Acertar uma chama pálida antes da hora reacende a última.' },
     5: { name: 'O moinho de ossos', goal: 'Atire por entre os ossos em movimento para quebrar as correntes das almas.' },
     6: { name: 'Olhos nos pinheiros', goal: 'Atire nos lobos de cera ou desvie deles. A lanterna só os mostra por um instante.' },
@@ -107,16 +107,49 @@ TEXTS.pt = {
       'Uma noite, vieram buscar o irmão de Edran.',
       'Edran, o último guardião de túmulos, pegou o arco e seguiu a cera.',
     ],
+    before2: [
+      'No vilarejo, todas as janelas estavam acesas. Passava da meia-noite.',
+      'Quem adormecia era levado. Por isso, ninguém dormia.',
+    ],
+    before3: [
+      'Oswin deu uma festa em seu jardim. Nenhum convidado foi embora.',
+      'Dormem como pedra. Quando alguém passa, lembram como se anda.',
+    ],
     before4: [
       'Longe dali, Oswin sentiu suas velas se apagarem.',
       '“Afoguem as que restam”, disse ele.',
       '“Que o guardião as procure no escuro.”',
       'A água era negra. Sob ela, as chamas ainda queimavam.',
     ],
+    before5: [
+      'Na outra margem, um moinho girava sem vento.',
+      'Moía os ossos dos mortos para branquear o sebo do rei.',
+    ],
+    before6: [
+      'Os cães do rei morreram há muito tempo. Ele os moldou de novo, maiores.',
+      'Entre os pinheiros, Edran contou os olhos. Depois, parou de contar.',
+    ],
+    before7: [
+      'Além dos pinheiros, um torneio ainda era disputado.',
+      'Os cavaleiros morreram há muito tempo. Ninguém avisou as armaduras.',
+    ],
+    before8: [
+      'A ponte havia caído. Edran chamou os corvos que alimentava entre os túmulos.',
+      'Eles o levaram. Mas a lanterna atraiu outras asas.',
+    ],
     before9: [
       'A cada vela perdida, o rei minguava.',
       'Então fez-se moldar de novo, com todos os que lhe restavam.',
       'Ainda havia nomes naquele fogo. Edran desceu até ele.',
+    ],
+    before10: [
+      'Depois das fornalhas, um sino tocava. Quem o ouvia começava a andar.',
+      'Um deles olhou para Edran. Ainda havia alguém ali dentro.',
+    ],
+    before11: [
+      'Sob as cinzas, uma escada descia até os túmulos mais antigos.',
+      'Ali, Oswin raspava os nomes. Uma alma sem nome não pode partir.',
+      'Atrás de uma das lajes, alguém bateu.',
     ],
     before12: [
       'Além da cripta, a trilha de cera chegava ao fim.',

@@ -87,7 +87,7 @@ TEXTS.es = {
   levels: {
     1: { name: 'La vigilia', goal: 'Dispara a las llamas para liberar las almas. La cera y la piedra detienen las flechas.' },
     2: { name: 'Nadie duerme', goal: 'Dispara a los siervos de cera en las ventanas. Acertar a un aldeano cuesta puntos y tiempo.' },
-    3: { name: 'El jardín de cera', goal: 'Dispara a las estatuas que despiertan. La cera derretida también se lleva a las de al lado.' },
+    3: { name: 'El jardín de cera', goal: 'Dispara a las estatuas mientras estén despiertas. A mitad de camino vuelven a ser piedra un instante. La cera derretida también se lleva a las de al lado.' },
     4: { name: 'Velas ahogadas', goal: 'Apaga las llamas ámbar, de dos en dos. Acertar a una llama pálida antes de tiempo reaviva la última.' },
     5: { name: 'El molino de huesos', goal: 'Dispara entre los huesos en movimiento para romper las cadenas de las almas.' },
     6: { name: 'Ojos en los pinos', goal: 'Dispara a los lobos de cera o esquívalos. Tu farol solo los muestra un instante.' },
@@ -107,16 +107,49 @@ TEXTS.es = {
       'Una noche vinieron por el hermano de Edran.',
       'Edran, el último guardián de tumbas, tomó su arco y siguió la cera.',
     ],
+    before2: [
+      'En la aldea, todas las ventanas estaban encendidas. Era más de medianoche.',
+      'A quien se dormía se lo llevaban. Por eso nadie dormía.',
+    ],
+    before3: [
+      'Oswin dio una fiesta en su jardín. Ningún invitado se marchó.',
+      'Duermen como piedra. Cuando alguien pasa, recuerdan cómo se camina.',
+    ],
     before4: [
       'Lejos de allí, Oswin sintió apagarse sus velas.',
       '«Que ahoguen las demás», dijo.',
       '«Que el guardián las busque en la oscuridad».',
       'El agua era negra. Bajo ella, las llamas seguían ardiendo.',
     ],
+    before5: [
+      'En la otra orilla, un molino giraba sin viento.',
+      'Molía los huesos de los muertos para blanquear el sebo del rey.',
+    ],
+    before6: [
+      'Los perros del rey murieron hace mucho. Él los moldeó de nuevo, más grandes.',
+      'Entre los pinos, Edran contó los ojos. Luego dejó de contar.',
+    ],
+    before7: [
+      'Más allá de los pinos, aún se disputaba un torneo.',
+      'Los caballeros murieron hace mucho. Nadie avisó a sus armaduras.',
+    ],
+    before8: [
+      'El puente había caído. Edran llamó a los cuervos que alimentaba entre las tumbas.',
+      'Ellos lo llevaron. Pero el farol atrajo otras alas.',
+    ],
     before9: [
       'Con cada vela perdida, el rey menguaba.',
       'Así que se hizo moldear de nuevo, con todos los que le quedaban.',
       'Aún había nombres en aquel fuego. Edran bajó hasta él.',
+    ],
+    before10: [
+      'Más allá de los hornos sonaba una campana. Quien la oía echaba a andar.',
+      'Uno de ellos miró a Edran. Aún quedaba alguien ahí dentro.',
+    ],
+    before11: [
+      'Bajo las cenizas, una escalera bajaba a las tumbas más antiguas.',
+      'Allí Oswin raspaba los nombres. Un alma sin nombre no puede partir.',
+      'Detrás de una de las losas, alguien llamó.',
     ],
     before12: [
       'Más allá de la cripta, el rastro de cera llegaba a su fin.',

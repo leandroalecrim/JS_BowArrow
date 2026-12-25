@@ -592,4 +592,4 @@ function drawBackground(name) {
   draw(picture);
   return { width: WIDTH, height: HEIGHT, pixels: picture.pixels };
 }
-module.exports = { BACKGROUNDS, TERRACES, drawBackground, createPicture, randomizer, ridge, disk, rect, polygon, join, line };
+module.exports = { BACKGROUNDS, TERRACES, drawBackground, createPicture, randomizer, ridge, disk, rect, polygon, join, cut, line };

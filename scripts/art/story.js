@@ -508,6 +508,8 @@ module.exports = ({
   }
 
   return {
+    // interludes.js draws with these too.
+    helpers: { ROYAL, SILVER, PALE, step, move, turn, within, drips, stub },
     drawings: {
       oswin_walking: (t, frame, frames) => oswinWalking(frame / (frames - 1)),
       oswin_poured: (t, frame, frames) => oswinPoured(frame / (frames - 1)),

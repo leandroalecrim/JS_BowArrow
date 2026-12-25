@@ -687,6 +687,13 @@ const STORY = require('./story.js')({
   n, lerp, wave, ease, path, ellipse, line, polygon, rect, oval, shaded, ball, sleeve, plume, flameTongue, lanternArt, arrowArt, boneLimb, edranHead, edranBody, edranCollar,
 });
 
+// Who appears only in the scenes before levels 2, 3, 5, 6, 7, 8, 10 and 11.
+const INTERLUDES = require('./interludes.js')({
+  INK, white, SKIN, LOCKS, BONE, GOLD, WAX, TABARD, SHROUD, COLD, SPIRIT, AMBER, HEMP, LEATHER, STRAP, SOOTY, ASH, CROW, WOOD, TIMBER, STEEL, IRON, GOWN, BRONZE, DUST,
+  n, lerp, wave, path, ellipse, line, polygon, rect, oval, shaded, ball, sleeve, plume, flameTongue, lanternArt, edranHead, edranBody, edranCollar,
+  ...STORY.helpers,
+});
+
 // The Game Over screen.
 const GAME_OVER = require('./gameover.js').gameOverSprites({
   INK, white, WAX, CROW, BONE, LEATHER, STRAP, IRON, AMBER, WOOD, GOLD, SPIRIT, STEEL,
@@ -698,6 +705,7 @@ const DRAWINGS = {
   edran_back: edranBackArt,
   crow: t => crowBird(15, 14, t, 0.95),
   ...STORY.drawings,
+  ...INTERLUDES.drawings,
   lift_timber: () => platformArt(TIMBER, IRON),
   lift_cloth: () => platformArt(TIMBER, GOLD, clothTrim()),
   lift_iron: () => platformArt(IRON, GRANITE, grateTrim()),
@@ -798,6 +806,7 @@ const PALETTES = {
   crows: [CROW, AMBER],
   crow: [CROW, AMBER],
   ...STORY.palettes,
+  ...INTERLUDES.palettes,
   ...GAME_OVER.palettes,
   edran_ledge: [...ARCHER_PALETTE, FIRE],
   lift_timber: [TIMBER, IRON],

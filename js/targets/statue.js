@@ -1,6 +1,8 @@
-// Level 3: statues of wax that wake one after another. A melting one splashes those beside it.
+// Level 3: statues of wax that wake one after another. Halfway to the archer each one turns to stone again for a while.
+// A melting one splashes those beside it.
 const SPLASH_REACH = 84;
 const STIR_TIME = 1;
+const STONE_TIME = 3;
 const SPLASH_TIME = 0.5;
 
 TARGET_TYPES.statue = {
@@ -11,17 +13,21 @@ TARGET_TYPES.statue = {
     const { w, h } = SPRITES.statue;
     const [x, ground] = level.statues[index];
     // A fixed shuffle: neighbors wake at different times.
-    return baseTarget('statue', { x, y: ground - h, w, h, speed: 0, awake: false, wakeAt: 1 + (index * 7 % level.targets) * level.wakeEvery, phase: index * 0.3 });
+    return baseTarget('statue', { x, y: ground - h, w, h, speed: 0, awake: false, from: x, rested: false, wakeAt: 1 + (index * 7 % level.targets) * level.wakeEvery, phase: index * 0.3 });
   },
   move(target, dt) {
     if (!target.awake && target.motionTime >= target.wakeAt) target.awake = true;
     target.speed = target.awake && target.motionTime >= target.wakeAt + STIR_TIME ? currLevel.speed : 0;
     target.x -= target.speed * dt;
+    if (target.rested || !target.speed || target.x > (target.from + bow.x + bow.w) / 2) return;
+    // Halfway: it stands as stone, then stirs and goes on.
+    Object.assign(target, { awake: false, rested: true, speed: 0, wakeAt: target.motionTime + STONE_TIME });
+    playSound('block');
   },
   sprite: target => (target.awake || target.hit ? 'statue_awake' : 'statue'),
   // One that walks out comes back from the other end of its path.
-  onPass(target) { target.x = WIDTH; },
-  // Asleep it is only cold wax.
+  onPass(target) { Object.assign(target, { x: WIDTH, from: WIDTH, rested: false }); },
+  // Asleep, or stone again on its way, it only stops arrows.
   blocks: (arrow, target) => !target.hit && !target.awake && tipTouches(arrow, SILHOUETTES.statue[0], target),
   collides: (arrow, target) => target.awake && tipTouches(arrow, SILHOUETTES.statue_awake[targetFrame(target)], target),
   onArrowHit(arrow, target) {

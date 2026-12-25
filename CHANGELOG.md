@@ -4,6 +4,8 @@
 
 - Level 5: the openings between the bones are 40 pixels taller in every column: 184, 144 and 120 pixels.
 - New page in the menu, Levels: play again any level already completed. A replay changes neither the saved progress nor the high score. Levels completed in earlier versions are recognized by the saved progress.
+- New cutscenes before levels 2, 3, 5, 6, 7, 8, 10 and 11, in the three languages: 17 shots with their own pictures, characters and animations. Every level now has a scene before it.
+- Level 3: halfway to the archer, each statue turns to stone again for 3 seconds and stops arrows, then wakes and goes on.
 
 ## 2.1.1
 
