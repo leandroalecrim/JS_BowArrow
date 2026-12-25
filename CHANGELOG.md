@@ -15,6 +15,7 @@
 - When the device asks for less motion, the game no longer blinks, trembles or slides the scenes, and the lantern of level 6 swells instead of flashing.
 - Enter works at once when the game is paused, and a second after a level ends, without pressing Tab first. Screen readers are told that the game was paused or a level completed.
 - Level 6: the eyes of the wolves are larger and brighter in the dark.
+- The story now says why only Edran can put out the candles: neither breath nor water can, a soul answers only to its name, and he cuts one into each arrow. Two new shots in the opening show it, and five lines before levels 11 and 12 and in the ending follow from it, in the three languages.
 
 ## 2.1.1
 

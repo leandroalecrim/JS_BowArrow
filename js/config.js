@@ -220,6 +220,8 @@ const SPRITES = {
   // Oswin has a drawing of his own in each scene. Those without fps play once, along the shot.
   oswin_dying: { w: 120, h: 172, frames: 32 },
   oswin_turning: { w: 176, h: 194, frames: 22 },
+  widow_tries: { w: 184, h: 150, frames: 36 },
+  edran_names: { w: 136, h: 116, frames: 30 },
   oswin_listening: { w: 162, h: 180, frames: 24 },
   oswin_hand: { w: 180, h: 184, frames: 20 },
   oswin_bent: { w: 178, h: 162, frames: 16, fps: 9 },

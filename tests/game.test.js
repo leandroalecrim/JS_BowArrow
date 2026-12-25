@@ -5,7 +5,7 @@ const vm = require('vm');
 const { paletteOf } = require('../scripts/art/drawings.js');
 const { readPng } = require('../scripts/png.js');
 const { BACKGROUNDS, TERRACES, drawBackground } = require('../scripts/art/backgrounds.js');
-const { CUTSCENE_PICTURES, drawCutscenePicture } = require('../scripts/art/cutscenes.js');
+const { CUTSCENE_PICTURES, FIRST_NAME, LETTERS, drawCutscenePicture } = require('../scripts/art/cutscenes.js');
 const { encodeIndexedPng } = require('../scripts/png.js');
 const { drawGameOverPicture } = require('../scripts/art/gameover.js');
 const { INTERFACE } = require('../scripts/art/interface.js');
@@ -1377,6 +1377,12 @@ test('the scene before level 4 plays on arrival and on Continue, not after a def
   reloaded.run('window.matchMedia=()=>({matches:true}); endCutscene()');
   assert.equal(reloaded.run('state'), 'ready');
   assert.equal(reloaded.run('arrowsLeft'), g.run('arrowsLeft'));
+});
+test('the name lights up on the first grave where it is carved', async () => {
+  const g = await game();
+  const [place, letters] = JSON.parse(g.run('JSON.stringify([FIRST_NAME, CUT_LETTERS])'));
+  assert.deepEqual(place, FIRST_NAME);
+  for (const letter of 'ALDITH') assert.deepEqual(letters[letter], [...LETTERS[letter]], letter);
 });
 test('every scene draws valid frames, has its picture and sounds, and time to read it', async () => {
   const g = await game();
