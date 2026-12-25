@@ -2,7 +2,7 @@
 // Same pixel art as the other sprites, but closer. drawings.js lends its brushes and collects what is drawn here.
 module.exports = ({
   TAU, INK, white, SKIN, LOCKS, BONE, OLD_BONE, GOLD, WAX, TABARD, SHROUD, COLD, SPIRIT, AMBER, STONE, HEMP, LEATHER, STRAP, SOOTY, ASH, CROW, WOOD, TIMBER, STEEL, FIRE,
-  n, lerp, wave, ease, path, ellipse, line, polygon, rect, oval, shaded, ball, sleeve, plume, flameTongue, lanternArt, arrowArt, boneLimb, hoodBack, edranHead, edranBody, edranCollar, BOOT,
+  n, lerp, wave, ease, path, ellipse, line, polygon, rect, oval, shaded, ball, sleeve, plume, flameTongue, lanternArt, arrowArt, boneLimb, hoodBack, edranHead, edranBody, edranCollar, edranArm, BOOT,
 }) => {
   const ROYAL = ['#5e1f33', '#93304a', '#c4566a'];
   const SILVER = ['#7d7f92', '#b4b8c8', '#eceef4'];
@@ -144,7 +144,7 @@ module.exports = ({
     const now = Math.min(5, Math.floor(cut));
     const wind = 2 * wave(t * 3, 0.3);
     const nod = Math.round(0.7 * wave(t * 3));
-    const hand = [lerp(84, 88, done), lerp(65, 54, done)];
+    const hand = [lerp(74, 86, done), lerp(65, 54, done)];
     const angle = lerp(-5, -32, done);
     const stroke = cut > 0 && cut < 6 ? 1.6 * wave((cut % 1) * 2) : 0;
     const rad = angle / 360 * TAU;
@@ -159,12 +159,12 @@ module.exports = ({
       shaded('M 42 40 Q 54 36 66 42 L 67 60 L 64 82 L 42 84 Z', SOOTY[1], [['M 40 38 L 50 40 L 52 84 L 40 86 Z', SOOTY[0]], ['M 60 44 L 65 45 L 63 70 L 60 70 Z', SOOTY[2]]]) + polygon([[42, 72], [65, 71], [65, 76], [42, 77]], STRAP) + rect(57, 72, 4, 3, BONE[0]) +
       sleeve([[50, 82], [82, 82], [80, 101]], SOOTY, 13) + shaded('M 73 98 L 87 98 L 87 104 L 97 107 Q 99 110.4 96 110.4 L 72 110.4 Z', BOOT[0], [['M 78 98 L 84 98 L 84 105 L 94 108 L 80 108 Z', BOOT[1]]]) + line([[73, 102], [87, 102]], BONE[0], 1.2) +
       // The hand under the arrow
-      sleeve([[60, 50], [70, 68], [hand[0] - 5, hand[1] + 3]], SOOTY, 7.4) + ellipse(hand[0] - 1, hand[1] + 2, 4.4, 4, SKIN[1], INK) +
+      edranArm([60, 50], [hand[0] - 1, hand[1] + 2], { elbow: [lerp(58, 68, done), 67] }) +
       move(hand[0], hand[1], turn(angle, 0, 0, arrowArt(-16, -2) + Array.from({ length: 6 }, (_, i) => i < cut - 0.4 ? rect(Math.round(3 + i * 3.4), -1, 2, 3, SPIRIT[done > 0.5 ? 2 : 1]) : '').join(''))) +
       [0, 1].map(i => rect(Math.round(hand[0] - 3 + i * 3), Math.round(hand[1] - 1), 2, 4, SKIN[2])).join('') +
       edranCollar(t * 2) + turn(lerp(10, -3, done), 52, 42, move(-1, nod, edranHead())) +
       // The knife hand
-      sleeve([[58, 48], [lerp(76, 68, done), lerp(47, 64, done)], [knife[0] + 7, knife[1] - 16]], SOOTY, 7.4) + polygon([[knife[0] - 1, knife[1] + 2], [knife[0] + 3, knife[1] - 13], [knife[0] + 8, knife[1] - 11]], STEEL[2]) + rect(Math.round(knife[0] + 2), Math.round(knife[1] - 13), 7, 3, WOOD[1]) + ellipse(knife[0] + 7, knife[1] - 16, 4.4, 4, SKIN[1], INK) +
+      edranArm([58, 48], [knife[0] + 5, knife[1] - 16]) + polygon([[knife[0] - 1, knife[1] + 2], [knife[0] + 3, knife[1] - 13], [knife[0] + 8, knife[1] - 11]], STEEL[2]) + rect(Math.round(knife[0] + 2), Math.round(knife[1] - 13), 7, 3, WOOD[1]) + ellipse(knife[0] + 5, knife[1] - 16, 3.8, 3.5, SKIN[1], INK) +
       (cut > 0 && cut < 6 ? [0, 1, 2].map(i => { const k = (cut * 1.5 + i / 3) % 1; return rect(Math.round(knife[0] + 2 + 5 * k * (i - 1)), Math.round(knife[1] + 3 + 34 * k * k), 2, 1, WOOD[2]); }).join('') : '')
     );
   }
@@ -344,9 +344,9 @@ module.exports = ({
     const at = k => [lerp(top[0], foot[0], k), lerp(top[1], foot[1], k)];
     const pole = line([top, foot], INK, 4.4) + line([top, foot], WOOD[1], 2.4) + line([[top[0] - 0.8, top[1]], [foot[0] - 0.8, foot[1]]], WOOD[2], 0.8);
     const lean = 1.5 * push;
-    return move(0, 6, edranBody(1.6 * wave(t, 0.4), 1.2 * wave(t, 0.7)) + lanternArt(66, 71 + Math.round(0.6 * wave(t, 0.2)))) + move(0, 6, sleeve([[64, 46], [78, 44], [at(0.27)[0], at(0.27)[1] - 6]], SOOTY, 7)) + pole +
+    return move(0, 6, edranBody(1.6 * wave(t, 0.4), 1.2 * wave(t, 0.7)) + lanternArt(66, 71 + Math.round(0.6 * wave(t, 0.2)))) + move(0, 6, edranArm([64, 46], [at(0.27)[0], at(0.27)[1] - 6])) + pole +
       move(0, 6, edranCollar(t)) + move(lean * 0.6, 6, edranHead()) +
-      [0.27].map(k => ellipse(...at(k), 3.6, 3.4, SKIN[1], INK)).join('') + move(0, 6, sleeve([[50, 48], [62, 62], [at(0.48)[0] - 3, at(0.48)[1] - 6]], SOOTY, 7.6)) + ellipse(...at(0.48), 3.8, 3.6, SKIN[1], INK);
+      [0.27].map(k => ellipse(...at(k), 3.6, 3.4, SKIN[1], INK)).join('') + move(0, 6, edranArm([50, 48], [at(0.48)[0], at(0.48)[1] - 6]));
   }
   // Standing at ease, without his bow, one hand held out.
   function edranReach(t) {
@@ -531,7 +531,7 @@ module.exports = ({
       leg([[56, 72], [44, 84], [34, 98]], SOOTY) + boot(28, 94) + leg([[64, 72], [78, 80], [76, 98]], SOOTY) + boot(71, 94) +
       shaded('M 50 42 Q 60 38 74 44 L 75 62 L 78 82 L 68 78 L 62 84 L 48 80 Z', SOOTY[1], [['M 48 42 L 57 44 L 58 86 L 46 86 Z', SOOTY[0]], ['M 68 44 L 73 46 L 73 62 L 76 78 L 72 78 Z', FIRE[0]]]) + polygon([[49, 60], [75, 60], [75, 64.6], [49, 64.6]], STRAP) + lanternArt(52, 69) +
       // The bow, held low behind
-      line([[40, 58], [30, 72], [27, 92], [36, 110]], INK, 6) + line([[40, 58], [30, 72], [27, 92], [36, 110]], BONE[1], 3.6) + line([[40, 58], [36, 110]], white, 1) + sleeve([[56, 48], [46, 62], [34, 74]], SOOTY, 7.4) + ellipse(32, 76, 3.8, 3.6, SKIN[1], INK) +
+      edranArm([56, 48], [32, 76]) + line([[40, 58], [30, 72], [27, 92], [36, 110]], INK, 6) + line([[40, 58], [30, 72], [27, 92], [36, 110]], BONE[1], 3.6) + line([[40, 58], [36, 110]], white, 1) + ellipse(32, 76, 3.8, 3.5, SKIN[1], INK) +
       move(8, 0, edranCollar(t)) + move(10, Math.round(0.8 * wave(t)), edranHead()) +
       sleeve([[70, 48], [88, 50], [82, 32]], SOOTY, 7.4) + sleeve([[87, 44], [82, 32]], LEATHER, 5.8) + ellipse(81, 27, 3.6, 4, SKIN[1], INK) + [-2, 0.4, 2.8].map(dx => line([[81 + dx, 25], [79.6 + dx * 1.4, 19]], INK, 2.8) + line([[81 + dx, 25], [79.8 + dx * 1.4, 20]], SKIN[2], 1.2)).join('')
     );

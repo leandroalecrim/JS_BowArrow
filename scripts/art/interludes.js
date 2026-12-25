@@ -2,7 +2,7 @@
 // Each belongs to one shot only. drawings.js lends its brushes, and story.js its helpers.
 module.exports = ({
   INK, white, SKIN, LOCKS, BONE, GOLD, WAX, TABARD, SHROUD, COLD, SPIRIT, AMBER, HEMP, LEATHER, STRAP, SOOTY, ASH, CROW, WOOD, TIMBER, STEEL, IRON, GOWN, BRONZE, DUST,
-  n, lerp, wave, path, ellipse, line, polygon, rect, oval, shaded, ball, sleeve, plume, flameTongue, lanternArt, hoodBack, edranHead, edranBody, edranCollar, BOOT,
+  n, lerp, wave, path, ellipse, line, polygon, rect, oval, shaded, ball, sleeve, plume, flameTongue, lanternArt, hoodBack, edranHead, edranBody, edranCollar, edranArm, BOOT,
   ROYAL, SILVER, PALE, step, move, turn, within, drips, stub,
 }) => {
   // Before level 2: Edran walks into the village, the lantern held out before him.
@@ -195,7 +195,9 @@ module.exports = ({
     const knife = [[92, 66 + shake], [108, 58 + shake]];
     return move(0, 26, edranBody(wind, wave(t, 0.7)) + sleeve([[62, 48], [76, 60], [90, 66 + shake]], SOOTY, 7.4) + sleeve([[78, 61], [90, 66 + shake]], LEATHER, 5.8) + line(knife, INK, 5) + line(knife, STEEL[1], 3) + line([[93, 65 + shake], [107, 57.4 + shake]], STEEL[2], 1) + ellipse(91, 67 + shake, 3.8, 3.6, SKIN[1], INK) +
       edranCollar(t) + move(0, Math.round(0.7 * wave(t)), edranHead()) +
-      sleeve([[50, 46], [38, 26], [44, 2]], SOOTY, 8) + sleeve([[39, 20], [44, 2]], LEATHER, 6.4) + ellipse(45, -4, 4, 4.4, SKIN[1], INK)) + move(45 + shake * 0.6, 9, `<g transform="scale(1.5)">${lanternArt(0, 2)}</g>`);
+      edranArm([50, 46], [43 + shake * 0.6, 7], { side: -1 })) + move(43 + shake * 0.6, 10, `<g transform="scale(1.5)">${lanternArt(0, 2)}</g>`) +
+      // His fingers, closed around its foot
+      move(43 + shake * 0.6, 0, shaded('M -7 30 Q -7 27 -3 27 L 5 27 Q 7 29 6 33 Q 4 37 -1 37 Q -6 36 -7 30 Z', SKIN[1], [['M -7 33 L 8 33 L 8 38 L -7 38 Z', SKIN[0]]]) + [-3, 0, 3].map(x => rect(x, 28, 1, 4, INK)).join(''));
   }
   // Before level 6: a wolf that goes round the light, low and slow. Only its back and its eyes catch it.
   function wolfStalks(t) {
@@ -269,7 +271,7 @@ module.exports = ({
     return move(0, 22, edranBody(wind, wave(t * 2, 0.7)) + lanternArt(66, 71) + edranCollar(t * 2) + turn(-9 * (1 - near) - 3, 55, 40, edranHead()) +
       sleeve([[62, 46], [78, 50 + dip], [hand[0] - 3, hand[1]]], SOOTY, 7.4) + sleeve([[80, 48 + dip], [hand[0] - 2, hand[1]]], LEATHER, 6) + ellipse(hand[0] + 3, hand[1] - 1, 4, 3.4, SKIN[1], INK) + crow +
       // Bread in the other hand
-      sleeve([[50, 48], [46, 60], [56, 66]], SOOTY, 7.4) + ellipse(59, 66, 3.6, 3.4, SKIN[1], INK) + shaded('M 57 59 Q 64 56 68 62 L 64 67 L 57 65 Z', WOOD[2], []));
+      edranArm([50, 48], [59, 66], { elbow: [43, 63] }) + shaded('M 57 59 Q 64 56 68 62 L 64 67 L 57 65 Z', WOOD[2], []));
   }
   // Before level 8: small and far, with four crows on the ropes and the valley below him.
   function edranFlies(t) {
@@ -343,8 +345,8 @@ module.exports = ({
         shaded('M 50 11 Q 62 13 62 27 Q 62 38 57 46 L 43 46 Q 38 38 38 27 Q 38 13 50 11 Z', LOCKS[0], []) + shaded('M 41 23 L 59 23 L 60 34 Q 57 43 50 44 Q 43 43 40 34 Z', SKIN[0], [['M 40 28 L 60 28 L 58 36 L 42 36 Z', SKIN[1]]], 0) +
         shaded('M 40 31 L 44 34 L 50 32 L 56 34 L 60 31 Q 61 44 50 49 Q 39 44 40 31 Z', LOCKS[1], [['M 51 30 L 64 28 L 62 50 L 51 52 Z', LOCKS[0]], ['M 47 41 L 50 40 L 49 47 L 46 45 Z', LOCKS[2]]]) +
         rect(42, 24, 5, 1, INK) + rect(53, 24, 5, 1, INK) + rect(43, 26, 4, 2, INK) + rect(53, 26, 4, 2, INK) + rect(44, 26, 1, 1, white) + rect(54, 26, 1, 1, white) + rect(49, 25, 2, 6, SKIN[2]) + rect(47, 36, 6, 1, INK) +
-        sleeve([[66, 48], [78, 60], [80, 70]], SOOTY, 8) + ellipse(80, 73, 3.8, 3.6, SKIN[1], INK) + move(81 + 1.4 * s, 78, `<g transform="scale(1.3)">${lanternArt(0, 0)}</g>`) +
-        sleeve([[34, 48], [22, 60], [18, 74]], SOOTY, 8) + ellipse(18, 77, 3.8, 3.6, SKIN[0], INK) + line([[14, 46], [10, 62], [14, 78], [10, 94], [16, 108]], INK, 5.4) + line([[14, 46], [10, 62], [14, 78], [10, 94], [16, 108]], BONE[1], 3));
+        sleeve([[66, 48], [78, 60], [80, 70]], SOOTY, 8) + sleeve([[78.6, 63], [80, 70]], LEATHER, 6.4) + ellipse(80, 73, 3.8, 3.6, SKIN[1], INK) + move(81 + 1.4 * s, 78, `<g transform="scale(1.3)">${lanternArt(0, 0)}</g>`) +
+        sleeve([[34, 48], [22, 60], [18, 74]], SOOTY, 8) + sleeve([[21, 63.6], [18.4, 73]], LEATHER, 6.4) + ellipse(18, 77, 3.8, 3.6, SKIN[0], INK) + line([[14, 46], [10, 62], [14, 78], [10, 94], [16, 108]], INK, 5.4) + line([[14, 46], [10, 62], [14, 78], [10, 94], [16, 108]], BONE[1], 3));
   }
   // Before level 11: Oswin from behind, so large that the wall is within his reach, scraping the names away.
   function oswinErases(t) {
@@ -366,9 +368,9 @@ module.exports = ({
     const breath = 0.5 * wave(t);
     return move(-20, 8 + breath, `<g transform="scale(1.5)">` +
       shaded('M 36 46 Q 50 36 66 44 L 72 100 L 18 100 Q 22 66 36 46 Z', ASH[1], [['M 50 40 L 76 42 L 76 102 L 44 102 Q 52 70 50 40 Z', ASH[0]], ['M 36 50 L 41 46 Q 30 70 27 100 L 21 100 Q 25 68 36 50 Z', ASH[2]]]) + shaded('M 44 44 Q 54 38 66 43 L 68 100 L 44 100 Z', SOOTY[1], [['M 42 42 L 52 44 L 54 102 L 42 102 Z', SOOTY[0]]]) + polygon([[43, 66], [68, 66], [68, 71], [43, 71]], STRAP) +
-      sleeve([[62, 48], [78, 60], [88, 48]], SOOTY, 8) + sleeve([[79, 58], [88, 48]], LEATHER, 6.4) +
+      sleeve([[62, 48], [78, 60], [88, 47]], SOOTY, 7.4) + sleeve([[80, 57], [87.6, 47]], LEATHER, 6) +
       // Palm flat on the stone
-      shaded('M 85 32 L 92 30 L 93 47 L 85 49 Z', SKIN[1], [['M 89 30 L 95 30 L 95 50 L 89 50 Z', SKIN[0]]]) + [0, 1, 2].map(i => line([[87 + i * 2.4, 33], [88 + i * 2.2, 25 + i]], INK, 3) + line([[87 + i * 2.4, 33], [88 + i * 2.2, 26 + i]], SKIN[1], 1.5)).join('') +
+      [0, 1, 2].map(i => line([[87.4 + i * 2.1, 39], [88.6 + i * 1.8, 31.4 + i]], INK, 3) + line([[87.4 + i * 2.1, 39], [88.6 + i * 1.8, 32 + i]], SKIN[1], 1.5)).join('') + shaded('M 85.6 38 L 92.6 37 Q 93.6 43 91.6 47 L 86 46 Q 84.6 42 85.6 38 Z', SKIN[1], [['M 89.6 36 L 95 36 L 95 48 L 89 48 Z', SKIN[0]]]) +
       move(4, 3, edranCollar(t)) + move(11, 5, turn(11, 54, 42, edranHead({ closed: true }))) + '</g>');
   }
 

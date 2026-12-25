@@ -117,11 +117,22 @@ module.exports = ({ INK, white, BONE, WOOD, AMBER, CROW, STRAP, IRON, ASH, SOOTY
         [[[47, 40], [33, 45]], [[49, 41], [38, 52]], [[53, 42], [46, 54]], [[58, 42], [55, 53]], [[62, 41], [66, 50]]].map(([from, to]) => feather(from, to, 2.8)).join('');
   const shoulderArt = breath => [[[44, 38], [28, 42]], [[45, 40], [31, 49]], [[48, 41], [38, 52]], [[52, 41], [46, 50]], [[55, 40], [54, 47]]].map(([from, to], i) => feather(from, [to[0] + 0.5 * wave(breath, i / 5), to[1]], 3)).join('');
   const edranCollar = breath => capeArt(breath) + shoulderArt(breath);
+  // An arm from the shoulder to the fist, always of the same length: the elbow goes where it has to. side chooses to which
+  // side it bends, 1 for down when the hand is ahead. Give elbow only for an arm that comes towards the viewer.
+  const [UPPER, FORE] = [20, 21];
+  function edranArm(from, hand, { side = 1, elbow = null } = {}) {
+    const [dx, dy] = [hand[0] - from[0], hand[1] - from[1]];
+    const far = Math.hypot(dx, dy);
+    const along = Math.min(UPPER, (UPPER ** 2 - FORE ** 2 + far ** 2) / (2 * far));
+    const out = side * Math.sqrt(UPPER ** 2 - along ** 2);
+    const bend = elbow ?? [from[0] + (dx * along - dy * out) / far, from[1] + (dy * along + dx * out) / far];
+    return sleeve([from, bend, mix(bend, hand, 0.9)], COAT, 7.4) + sleeve([mix(bend, hand, 0.4), mix(bend, hand, 0.86)], HIDE, 6) + path(`M ${n(hand[0] - 3.8)} ${n(hand[1])} a 3.8 3.5 0 1 0 7.6 0 a 3.8 3.5 0 1 0 -7.6 0 Z`, FLESH[1], INK);
+  }
 
   // The arm holding the string: where the hand and the elbow are in each key pose.
   const ANCHOR = { hand: [55, 44.5], elbow: [31, 41] };
   const QUIVER = { hand: [31, 58], elbow: [29, 45] };
-  const STRING = { hand: [77, 43.5], elbow: [50, 50] };
+  const STRING = { hand: [77, 43.5], elbow: [58, 55] };
   function poseBetween(a, b, t) {
     return { hand: mix(a.hand, b.hand, ease(t)), elbow: mix(a.elbow, b.elbow, ease(t)) };
   }
@@ -153,8 +164,9 @@ module.exports = ({ INK, white, BONE, WOOD, AMBER, CROW, STRAP, IRON, ASH, SOOTY
     },
   };
   // string is the x of the string's middle, 80.5 at rest. arrow is the x of its tail, or null.
+  // low is how far below the string the arrow still is, in the hand that brings it from the quiver.
   // The string, the arrow and the grip have fixed places: js/game.js shoots from them.
-  function archerArt({ garb = OLD_GARB, pose = ANCHOR, string = 80.5, arrow = null, breath = 0, loose = false }) {
+  function archerArt({ garb = OLD_GARB, pose = ANCHOR, string = 80.5, arrow = null, low = 0, breath = 0, loose = false }) {
     const bend = Math.max(0, 80.5 - string) / 26;
     const tip = [79.5 - 2.4 * bend, 2 + 3 * bend];
     const wind = 2.4 * wave(breath, 0.45);
@@ -176,7 +188,7 @@ module.exports = ({ INK, white, BONE, WOOD, AMBER, CROW, STRAP, IRON, ASH, SOOTY
       // Bow, string, arrow and the hand on the grip
       garb.limb(1, bend) + garb.limb(-1, bend) + polygon([[90.4, 39], [96, 39], [97, 43], [97, 49], [96, 53], [90.4, 53]], STRAP) + rect(91, 40, 5, 1, HIDE[2]) + rect(91, 51, 5, 1, HIDE[2]),
       line([tip, [string, 42.5], [tip[0], 92 - tip[1]]], white),
-      arrow === null ? '' : arrowArt(arrow, 40),
+      arrow === null ? '' : `<g transform="rotate(${n(2.2 * low)} ${n(arrow)} ${n(42.5 + low)})">` + arrowArt(arrow, 40 + low) + '</g>',
       shaded('M 89.5 43 L 95 42.5 L 97.4 44.5 L 97.4 48.5 L 95 50.4 L 89.5 50 Z', HIDE[1], [['M 89 47.5 L 98 47.5 L 98 51 L 89 51 Z', HIDE[0]], ['M 91 43.5 L 95 43.5 L 95 44.6 L 91 44.6 Z', HIDE[2]]]) + line([[93, 46.5], [96.5, 46.5]], INK, 0.9),
       // The rest of the drawing arm
       sleeve([elbow, mix(elbow, hand, 0.55)], COAT, 7) + sleeve([mix(elbow, hand, 0.42), wrist], HIDE, 6),
@@ -193,10 +205,10 @@ module.exports = ({ INK, white, BONE, WOOD, AMBER, CROW, STRAP, IRON, ASH, SOOTY
     if (t < 0.2) return archerArt({ garb, pose: poseBetween(ANCHOR, QUIVER, t / 0.2) });
     if (t < 0.5) {
       const pose = poseBetween(QUIVER, STRING, (t - 0.2) / 0.3);
-      return archerArt({ garb, pose, arrow: Math.min(80, pose.hand[0] + 3) });
+      return archerArt({ garb, pose, arrow: Math.min(80, pose.hand[0] + 3), low: pose.hand[1] - STRING.hand[1] });
     }
     const pose = poseBetween(STRING, { hand: [54, 43.5], elbow: [28, 41] }, (t - 0.5) / 0.5);
     return archerArt({ garb, pose, string: pose.hand[0] + 3, arrow: pose.hand[0] + 3 });
   }
-  return { PALETTE, NAMED_PALETTE: [...PALETTE, LINEN, THREAD, THORN, BLOSSOM].flat(), CLOAK, COAT, HIDE, HAIR, wear, hoodBack, edranHead, edranBody, edranCollar, archerArt, archerReleaseArt, archerDrawArt, NAMED_GARB };
+  return { PALETTE, NAMED_PALETTE: [...PALETTE, LINEN, THREAD, THORN, BLOSSOM].flat(), CLOAK, COAT, HIDE, HAIR, wear, hoodBack, edranHead, edranBody, edranCollar, edranArm, archerArt, archerReleaseArt, archerDrawArt, NAMED_GARB };
 };

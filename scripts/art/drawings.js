@@ -153,7 +153,7 @@ const EDRAN = require('./edran.js')({
   n, mix, ease, wave, TAU, path, line, polygon, rect, shaded, sleeve, lanternArt, arrowArt, boneLimb, spareArrow,
 });
 const BOOT = [EDRAN.COAT[0], EDRAN.COAT[2]];
-const { hoodBack, edranHead, edranBody, edranCollar, archerArt, archerDrawArt, archerReleaseArt, NAMED_GARB } = EDRAN;
+const { hoodBack, edranHead, edranBody, edranCollar, edranArm, archerArt, archerDrawArt, archerReleaseArt, NAMED_GARB } = EDRAN;
 
 // Level 1. A candle of tallow: a steady flame that gutters low for a moment, once per loop.
 // Only the flame, above row 24, can be shot out; the wax below it stops arrows.
@@ -614,20 +614,20 @@ function edranBackArt(t) {
 // Oswin and the others who are seen only in the cutscenes.
 const STORY = require('./story.js')({
   TAU, INK, white, SKIN, LOCKS, BONE, OLD_BONE, GOLD, WAX, TABARD, SHROUD, COLD, SPIRIT, AMBER, STONE, HEMP, LEATHER, STRAP, SOOTY, ASH, CROW, WOOD, TIMBER, STEEL, FIRE,
-  n, lerp, wave, ease, path, ellipse, line, polygon, rect, oval, shaded, ball, sleeve, plume, flameTongue, lanternArt, arrowArt, boneLimb, hoodBack, edranHead, edranBody, edranCollar, BOOT,
+  n, lerp, wave, ease, path, ellipse, line, polygon, rect, oval, shaded, ball, sleeve, plume, flameTongue, lanternArt, arrowArt, boneLimb, hoodBack, edranHead, edranBody, edranCollar, edranArm, BOOT,
 });
 
 // Who appears only in the scenes before levels 2, 3, 5, 6, 7, 8, 10 and 11.
 const INTERLUDES = require('./interludes.js')({
   INK, white, SKIN, LOCKS, BONE, GOLD, WAX, TABARD, SHROUD, COLD, SPIRIT, AMBER, HEMP, LEATHER, STRAP, SOOTY, ASH, CROW, WOOD, TIMBER, STEEL, IRON, GOWN, BRONZE, DUST,
-  n, lerp, wave, path, ellipse, line, polygon, rect, oval, shaded, ball, sleeve, plume, flameTongue, lanternArt, hoodBack, edranHead, edranBody, edranCollar, BOOT,
+  n, lerp, wave, path, ellipse, line, polygon, rect, oval, shaded, ball, sleeve, plume, flameTongue, lanternArt, hoodBack, edranHead, edranBody, edranCollar, edranArm, BOOT,
   ...STORY.helpers,
 });
 
 // The last scene, of who won every level in Normal.
 const EPILOGUE = require('./epilogue.js')({
   INK, white, SKIN, LOCKS, BONE, GOLD, WAX, SPIRIT, STONE, MOSS, HEMP, LEATHER, STRAP, SOOTY, ASH, CROW, AMBER, TIMBER, STEEL, WOOD,
-  n, wave, mix, path, ellipse, line, polygon, rect, oval, shaded, sleeve, plume, lanternArt, hoodBack, edranHead, edranBody, edranCollar, BOOT,
+  n, TAU, wave, mix, path, ellipse, line, polygon, rect, oval, shaded, sleeve, plume, lanternArt, hoodBack, edranHead, edranBody, edranCollar, edranArm, BOOT,
   ...STORY.helpers,
 });
 

@@ -2,7 +2,7 @@
 // Each belongs to one shot only. drawings.js lends its brushes, and story.js its helpers.
 module.exports = ({
   INK, white, SKIN, LOCKS, BONE, GOLD, WAX, SPIRIT, STONE, MOSS, HEMP, LEATHER, STRAP, SOOTY, ASH, CROW, AMBER, TIMBER, STEEL, WOOD,
-  n, wave, mix, path, ellipse, line, polygon, rect, oval, shaded, sleeve, plume, lanternArt, hoodBack, edranHead, edranBody, edranCollar, BOOT,
+  n, TAU, wave, mix, path, ellipse, line, polygon, rect, oval, shaded, sleeve, plume, lanternArt, hoodBack, edranHead, edranBody, edranCollar, edranArm, BOOT,
   step, move, turn,
 }) => {
   // He pulls a sledge with the blank stones up the hill, leaning into the rope.
@@ -31,8 +31,8 @@ module.exports = ({
         edranCollar(t) + edranHead())) +
       leg(0, SOOTY) +
       // The rope goes over the shoulder, and both hands hold its end.
-      line([[132, 66], [146, 52], [160, 66], [168, 78]], INK, 4.4) + line([[132, 66], [146, 52], [160, 66], [168, 78]], HEMP[2], 2.4) +
-      sleeve([[150, 62], [156, 80], [166, 76]], SOOTY, 7) + sleeve([[158, 80], [166, 76]], LEATHER, 5.6) + ellipse(168, 75, 3.6, 3.4, SKIN[1], INK);
+      move(pull * 0.4, pull,line([[132, 66], [146, 52], [160, 66], [168, 78]], INK, 4.4) + line([[132, 66], [146, 52], [160, 66], [168, 78]], HEMP[2], 2.4) +
+      sleeve([[150, 62], [156, 80], [166, 76]], SOOTY, 7) + sleeve([[158, 80], [166, 76]], LEATHER, 5.6) + ellipse(168, 75, 3.6, 3.4, SKIN[1], INK));
   }
   // His hands, close: the chisel stands on the stone and the mallet falls on it. The tip is at 40, 22.
   function edranChisels(t) {
@@ -107,13 +107,18 @@ module.exports = ({
     const leave = step(t, 0.62, 0.86);
     const wind = 1.8 * wave(t * 3);
     const bow = 9 * give * (1 - 0.35 * leave);
-    const held = mix([92, 66], [126, 47], give);
-    const hand = mix([held[0] - 13, held[1] - 1], [84, 74], leave);
-    const elbow = mix([72, 64], [70, 62], leave);
-    const arm = (dx, dy) => sleeve([[62 + dx, 47 + dy], [elbow[0] + dx, elbow[1] + dy], [hand[0] + dx - 3, hand[1] + dy]], SOOTY, 7.4) + sleeve([mix(elbow, hand, 0.45), [hand[0] - 3, hand[1]]].map(([x, y]) => [x + dx, y + dy]), LEATHER, 5.8) + ellipse(hand[0] + dx, hand[1] + dy, 3.8, 3.4, SKIN[1], INK);
-    return move(0, 10, edranBody(wind, wave(t * 3, 0.3)) + lanternArt(40, 70)) + move(0, 10, turn(0.4 * bow, 54, 64, arm(6, -4))) +
+    const held = mix([99, 66], [126, 47], give);
+    const hand = mix([held[0] - 13, held[1] - 1], [91, 74], leave);
+    const low = 10 * (1 - give) + 4 * give;
+    // The shoulders go down and ahead with the back that bows, and the arms start from there.
+    const lean = bow / 360 * TAU;
+    const shoulder = (x, y) => [54 + (x - 54) * Math.cos(lean) - (y - 60) * Math.sin(lean), 70 + (x - 54) * Math.sin(lean) + (y - 60) * Math.cos(lean)];
+    // He stands 7 to the right, by the stone.
+    const stand = art => move(7, 10, art);
+    const arm = (x, y, dx, dy) => { const [sx, sy] = shoulder(x, y); return edranArm([sx + 7, sy], [hand[0] + dx, hand[1] + low + dy]); };
+    return stand(edranBody(wind, wave(t * 3, 0.3)) + lanternArt(40, 70)) + arm(65, 45, 5, -4) +
       crown(held[0], held[1], -8 + 14 * give) +
-      move(0, 10, turn(bow, 54, 60, edranCollar(t * 3) + edranHead())) + arm(0, 10 * (1 - give) + 4 * give);
+      stand(turn(bow, 54, 60, edranCollar(t * 3) + edranHead())) + arm(60, 47, 0, 0);
   }
   const once = draw => (t, frame, frames) => draw(frame / (frames - 1));
   return {
