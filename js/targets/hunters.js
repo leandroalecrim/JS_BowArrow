@@ -75,7 +75,9 @@ function shieldPlace(target) {
 }
 
 // Giant moths drawn to the lantern. Each one splits in two when shot; the small ones do not.
-const FLUTTER = { reach: 34, pace: 1.5 };
+const FLUTTER = { reach: 34, pace: 1.2 };
+// The small ones: how much faster than their mother they fly, and how fast they part from each other.
+const MOTHLING = { haste: 1.25, part: 60 };
 const SPLIT_GRACE = 0.45;
 function flutter(target, dt) {
   target.x -= target.speed * dt;
@@ -86,20 +88,21 @@ function flutter(target, dt) {
 function comeBack(target) {
   target.x = WIDTH + 10 + Math.random() * 60;
 }
-function defineMoth(type, sprite) {
+function defineMoth(type, small) {
   TARGET_TYPES[type] = {
     popDuration: 0.6,
     sound: 'snuff',
     hostile: true,
+    small,
     move: flutter,
     onPass: comeBack,
     // Just born, it is still under the arrow that split its mother.
-    collides: (arrow, target) => !(target.born && target.motionTime < SPLIT_GRACE) && tipTouches(arrow, SILHOUETTES[sprite][targetFrame(target)], target),
+    collides: (arrow, target) => !(target.born && target.motionTime < SPLIT_GRACE) && tipTouches(arrow, SILHOUETTES[type][targetFrame(target)], target),
     draw(target) { drawTarget(target, this.popDuration); },
   };
 }
-defineMoth('moth', 'moth');
-defineMoth('mothling', 'mothling');
+defineMoth('moth', false);
+defineMoth('mothling', true);
 TARGET_TYPES.moth.create = (index, level) => {
   const { w, h } = SPRITES.moth;
   const y = 50 + (index * 3 % level.targets) * (HEIGHT - h - 100) / (level.targets - 1);
@@ -108,7 +111,7 @@ TARGET_TYPES.moth.create = (index, level) => {
 TARGET_TYPES.mothling.create = (parent, side) => {
   const { w, h } = SPRITES.mothling;
   const y = parent.y + (parent.h - h) / 2;
-  return baseTarget('mothling', { x: parent.x + 10, y, baseY: y, w, h, speed: currLevel.speed * 1.5, drift: 0, push: side * 70, phase: 0, born: true });
+  return baseTarget('mothling', { x: parent.x + 10, y, baseY: y, w, h, speed: currLevel.speed * MOTHLING.haste, drift: 0, push: side * MOTHLING.part, phase: 0, born: true });
 };
 TARGET_TYPES.moth.onArrowHit = (arrow, target) => {
   targets.push(TARGET_TYPES.mothling.create(target, -1), TARGET_TYPES.mothling.create(target, 1));

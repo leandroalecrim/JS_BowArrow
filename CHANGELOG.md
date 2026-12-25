@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Level 8: the moths are easier to hit. The big ones are about 14% larger and the small ones about 33%, with new drawings at that size, and an arrow hits what is drawn. They go up and down 20% slower, and the small ones fly 17% slower. On touch screens the small ones also forgive a near miss.
+
 ## 2.3.0
 
 A dashed line helps with the aim. Saved progress, high score and preferences from 2.2.2 still work.
