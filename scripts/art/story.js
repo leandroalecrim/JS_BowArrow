@@ -1,7 +1,7 @@
 // Drawings used only by the cutscenes: Oswin in a pose of his own for each scene, and who stands around him.
 // Same pixel art as the other sprites, but closer. drawings.js lends its brushes and collects what is drawn here.
 module.exports = ({
-  TAU, INK, white, SKIN, LOCKS, BONE, GOLD, WAX, TABARD, SHROUD, COLD, SPIRIT, AMBER, STONE, HEMP, LEATHER, STRAP, SOOTY, ASH, CROW, WOOD, TIMBER, STEEL, FIRE,
+  TAU, INK, white, SKIN, LOCKS, BONE, OLD_BONE, GOLD, WAX, TABARD, SHROUD, COLD, SPIRIT, AMBER, STONE, HEMP, LEATHER, STRAP, SOOTY, ASH, CROW, WOOD, TIMBER, STEEL, FIRE,
   n, lerp, wave, ease, path, ellipse, line, polygon, rect, oval, shaded, ball, sleeve, plume, flameTongue, lanternArt, arrowArt, boneLimb, hoodBack, edranHead, edranBody, edranCollar, BOOT,
 }) => {
   const ROYAL = ['#5e1f33', '#93304a', '#c4566a'];
@@ -15,6 +15,9 @@ module.exports = ({
   // Tallow that hangs from a line: each drop is [x, top, length, half its width].
   const drips = (list, tones = WAX) => list.map(([x, y, size, half = 2]) => shaded(`M ${n(x)} ${n(y - 5)} Q ${n(x + half * 0.8)} ${n(y + size * 0.2)} ${n(x + half)} ${n(y + size * 0.7)} Q ${n(x + half + 0.6)} ${n(y + size)} ${n(x)} ${n(y + size + 1)} Q ${n(x - half - 0.6)} ${n(y + size)} ${n(x - half)} ${n(y + size * 0.7)} Q ${n(x - half * 0.8)} ${n(y + size * 0.2)} ${n(x)} ${n(y - 5)} Z`, tones[1], [[`M ${n(x + half * 0.3)} ${n(y - 1)} L ${n(x + half + 3)} ${n(y - 1)} L ${n(x + half + 3)} ${n(y + size + 3)} L ${n(x + half * 0.3)} ${n(y + size + 3)} Z`, tones[0]], [`M ${n(x - half)} ${n(y)} L ${n(x - half * 0.4)} ${n(y)} L ${n(x - half * 0.4)} ${n(y + size * 0.8)} L ${n(x - half)} ${n(y + size * 0.8)} Z`, tones[2]]], 1, tones[0])).join('');
   const stub = (x, y, bottom, half) => shaded(`M ${x - half} ${y} L ${x + half} ${y} L ${x + half + 0.6} ${bottom} L ${x - half - 0.6} ${bottom} Z`, WAX[1], [[`M ${x + half * 0.3} ${y - 1} L ${x + half + 2} ${y - 1} L ${x + half + 2} ${bottom} L ${x + half * 0.3} ${bottom} Z`, WAX[0]], [`M ${x - half} ${y} L ${x - half * 0.4} ${y} L ${x - half * 0.4} ${bottom} L ${x - half} ${bottom} Z`, WAX[2]]]) + rect(Math.round(x), y - 3, 1, 3, INK);
+
+  // A row of teeth, each wide pixels, with dark gaps.
+  const teeth = (x, y, count, wide, tall, shade) => Array.from({ length: count }, (_, i) => rect(Math.round(x + i * wide) - 1, Math.round(y), wide + 1, tall + 1, INK) + rect(Math.round(x + i * wide), Math.round(y), wide - 1, tall, OLD_BONE[i < shade ? 2 : 1])).join('');
 
   // Opening: Oswin while he was still a man, old and dying on his throne. He lifts his head when his candle is lit,
   // and the first tallow runs from under the crown.
@@ -223,10 +226,10 @@ module.exports = ({
       (ooze > 0.02 ? drips([[52, 66, 30 * ooze, 3], [66, 86, 44 * ooze, 3.4], [84, 104, 52 * ooze, 3], [98, 122, 40 * ooze, 3.6], [116, 122, 28 * ooze, 2.6]]) : ''));
   }
 
-  // Ending: on the steps of his throne, bent over the last candle. fall goes from 0 to 1 as he turns into a pool.
+  // Ending: on the steps of his throne, bent over the last candle. fall goes from 0 to 1 as the tallow runs off and leaves his bones in a pool.
   const CROWN_RESTS = 143;
   // Candles of the crown of oswinCrowned, each at x, top. js/cutscenes.js has the same places.
-  const CROWNED = [[54, 8], [67, 2], [81, -2], [96, -4], [111, -2], [125, 2], [138, 8]];
+  const CROWNED = [[54, 8], [67, 2], [81, -2], [96, -4], [111, -2], [125, -2], [138, -3]];
   function oswinCrown(tilt) {
     return [[-24, -8], [-12, -13], [0, -15], [12, -13], [24, -8]].map(([x, y]) => stub(x, y - 2, 2, 4)).join('') + shaded('M -33 2 Q 0 -13 33 2 L 31 12 Q 0 -1 -31 12 Z', GOLD[1], [['M 6 -12 L 36 -4 L 36 16 L 8 6 Z', GOLD[0]], ['M -31 3 Q -14 -5 0 -6 L 0 -3 Q -14 -2 -30 7 Z', GOLD[2]]]) + [[-18, 0], [0, -2], [18, 0]].map(([x, y]) => ellipse(x, y + 1, 3, 3, SPIRIT[1], INK)).join('') + (tilt ? drips([[-26, 8, 7, 1.6], [14, 5, 9, 1.8]]) : '');
   }
@@ -241,11 +244,21 @@ module.exports = ({
     ]) + [[74, 88, 66, 154], [96, 80, 98, 154], [122, 84, 134, 154], [142, 110, 152, 154]].map(([x, y, tx, ty]) => line([[x, y], [(x + tx) / 2 - 2, (y + ty) / 2], [tx, ty]], INK, 1)).join('') +
       shaded(`M 54 ${n(80 - breath)} Q 78 ${n(46 - breath)} 112 ${n(50 - breath)} Q 142 58 150 96 L 146 116 L 140 104 L 135 136 L 128 106 L 120 112 L 114 148 L 107 110 L 98 104 L 92 138 L 85 106 L 76 104 L 70 128 L 64 100 Z`, WAX[1], [['M 114 46 L 154 70 L 152 150 L 118 150 Q 132 92 114 46 Z', WAX[0]], [`M 60 ${n(80 - breath)} Q 78 56 104 54 L 86 68 L 72 90 L 62 94 Z`, WAX[2]]]) +
       drips([[70, 118, 18 + run(0), 2.4], [92, 126, 20 + run(1), 3], [114, 136, 12 + run(2), 3], [135, 124, 22 + run(3), 2.6]]);
-    // Head bowed over the flame, one side of the face already gone
-    const face = shaded('M 34 52 Q 40 36 62 36 Q 84 40 84 62 L 80 82 Q 70 92 56 90 L 44 88 Q 38 86 38 80 L 33 77 L 36 72 L 28 70 Q 27 64 34 58 Z', WAX[1], [['M 66 34 L 88 40 L 88 94 L 62 94 Q 76 66 66 34 Z', WAX[0]], ['M 38 50 Q 44 40 56 39 L 48 50 L 40 62 L 34 64 Z', WAX[2]]]) +
-      path('M 36 57 L 50 60 Q 51 68 44 69 L 37 66 Z', INK, INK) + path('M 58 60 L 72 63 L 71 75 Q 64 78 60 71 Z', INK, INK) + (fall ? '' : rect(39, 62, 5, 4, AMBER[1]) + rect(39, 63, 3, 2, AMBER[2]) + rect(62, 66, 4, 4, AMBER[0])) + line([[33, 57], [44, 54], [52, 59]], WAX[2], 2.6) + line([[56, 59], [66, 57], [75, 64]], WAX[1], 2.6) +
-      path(`M 39 ${n(78 + 3 * fall)} Q 46 75 56 80 L 54 ${n(84 + 5 * fall)} L 41 83 Z`, INK, INK) + drips([[66, 74, 20 + run(1) * 0.8, 2.6], [76, 72, 26 + run(2) * 0.8, 2.8], [48, 86, 10 + run(3) * 0.8, 2], [58, 88, 7 + run(0) * 0.8, 1.8]]);
-    const arms = sleeve([[72, 90], [56, 116], [30, 118]], WAX, 13) + sleeve([[96, 98], [70, 130], [34, 128]], WAX, 13) + drips([[58, 120, 10 + run(0) * 0.6, 2], [48, 132, 9 + run(2) * 0.6, 2]]) + [0, 1, 2].map(i => sleeve([[36, 114 + i * 6], [24, 113 + i * 6], [19, 109 + i * 6]], WAX, 4.6)).join('');
+    // Head bowed over the flame: a skull that the tallow still covers from above
+    const gape = 1 + 5 * step(fall, 0.05, 0.4) * (1 - step(fall, 0.5, 0.7));
+    const skull = 'M 32 58 Q 34 38 60 36 Q 85 40 85 62 Q 84 73 75 76 L 69 78 L 65 84 L 40 84 L 37 79 L 32 75 L 34 68 Z';
+    const head = path(`M 38 78 L 78 72 L 70 ${n(92 + gape)} L 42 ${n(93 + gape)} Z`, INK, INK) +
+      shaded(`M 74 73 L 81 74 L 77 ${n(90 + gape)} L 65 ${n(97 + gape)} L 45 ${n(97 + gape)} L 39 ${n(93 + gape)} L 39 ${n(89 + gape)} L 62 ${n(90 + gape)} L 71 ${n(85 + gape)} Z`, OLD_BONE[1], [[`M 66 70 L 86 70 L 86 106 L 60 106 Z`, OLD_BONE[0]]]) + teeth(40, 86 + gape, 5, 5, 4, 3) +
+      shaded(skull, OLD_BONE[1], [['M 68 34 L 90 40 L 90 90 L 62 90 Q 78 64 68 34 Z', OLD_BONE[0]], ['M 35 56 Q 40 42 56 40 L 46 52 L 38 58 L 36 66 Z', OLD_BONE[2]], ['M 54 77 L 70 74 L 66 79 L 56 80 Z', OLD_BONE[2]]]) + teeth(40, 81, 5, 5, 5, 3) +
+      path('M 35 57 L 48 61 Q 49 71 42 71 Q 35 69 35 57 Z', INK, INK) + path('M 55 63 L 72 60 Q 74 74 64 75 Q 55 74 55 63 Z', INK, INK) + path('M 50 69 L 54 78 L 47 78 Z', INK, INK) + (fall ? '' : rect(39, 63, 5, 4, AMBER[1]) + rect(39, 64, 3, 2, AMBER[2]) + rect(61, 66, 5, 4, AMBER[0]) + rect(61, 67, 3, 2, AMBER[1]));
+    const cap = shaded(`M 30 60 Q 32 36 60 34 Q 87 38 87 62 L 87 ${n(94 + run(2) * 0.6)} Q 83 ${n(99 + run(2) * 0.6)} 80 ${n(93 + run(2) * 0.6)} L 79 66 L 75 57 L 71 ${n(72 + run(1) * 0.6)} Q 68 ${n(76 + run(1) * 0.6)} 66 71 L 63 56 L 53 55 L 51 65 Q 49 68 47 64 L 46 54 L 37 56 L 35 72 Q 32 75 30 71 Z`, WAX[1], [['M 70 32 L 92 40 L 92 130 L 78 130 L 78 62 L 66 52 Z', WAX[0]], ['M 33 56 Q 38 42 54 39 L 46 48 L 36 54 L 33 68 Z', WAX[2]]]);
+    // What covers the skull slides off it as he falls
+    const melt = step(fall, 0.05, 0.55);
+    const face = head + (fall ? (melt < 0.95 ? within(skull, move(0, 54 * melt, cap)) : '') : cap);
+    const arms = [[[72, 90], [56, 116], [30, 118]], [[96, 98], [70, 130], [34, 128]]].map(([shoulder, elbow, hand]) => sleeve([elbow, hand], OLD_BONE, 7) + sleeve([shoulder, elbow, [elbow[0] - 9, elbow[1] + 0.6]], WAX, 11)).join('') + drips([[58, 120, 10 + run(0) * 0.6, 2], [70, 132, 9 + run(2) * 0.6, 2]]) + [0, 1, 2].map(i => sleeve([[36, 114 + i * 6], [24, 113 + i * 6], [19, 109 + i * 6]], OLD_BONE, 3.8)).join('');
+    // Behind the mantle until it sinks: the ribs of his side and the spine
+    const bone = (list, width = 4) => sleeve(list, OLD_BONE, width);
+    const bones = bone([[96, 150], [118, 128], [138, 128], [160, 146]], 5) + [0, 1, 2, 3].map(i => bone([[121 + i * 11, 129 + i * i * 1.2], [130 + i * 11, 131 + i * 3], [133 + i * 10, 142 + i * 2], [128 + i * 10, 158]], 3.6)).join('');
     // The pool grows as he goes, and keeps a few folds of him
     const wide = 1 + 0.02 * wave(t);
     const half = lerp(78, 88, sink) * wide;
@@ -256,7 +269,7 @@ module.exports = ({
     const crownFall = Math.max(0, Math.min(1, (fall - 0.12) / 0.38));
     const bounce = fall > 0.5 ? 9 * Math.abs(Math.sin((fall - 0.5) / 0.22 * Math.PI)) * Math.max(0, 1 - (fall - 0.5) / 0.44) : 0;
     const crown = move(lerp(58, 44, step(fall, 0.12, 0.8)), lerp(34, CROWN_RESTS, crownFall ** 2) - bounce, turn(lerp(-14, -24, crownFall) + 14 * step(fall, 0.55, 0.9), 0, 0, oswinCrown(false)));
-    return within('M -10 -40 L 190 -40 L 190 158 L -10 158 Z', (sink < 0.97 ? squash(body) : '') + (drop < 1 ? move(-4 * drop, 84 * drop ** 1.5, arms) + move(-2 * drop, 92 * drop ** 1.4, face) : '')) + pool + crown;
+    return within('M -10 -40 L 190 -40 L 190 158 L -10 158 Z', bones + (sink < 0.97 ? squash(body) : '') + (drop < 1 ? move(-4 * drop, 84 * drop ** 1.5, arms) : '') + move(44 * drop, 53 * drop ** 1.6, turn(-16 * drop + 4 * Math.sin(step(fall, 0.55, 0.95) * TAU) * (1 - step(fall, 0.55, 0.95)), 58, 70, face))) + pool + crown;
   }
 
   // Ending, very close: he sees the dead come for the flame. When it goes, so do his eyes.
@@ -266,21 +279,28 @@ module.exports = ({
     const gape = step(t, 0.3, 0.7);
     const blink = t > 0.18 && t < 0.24;
     const eye = (x, y, wide, high) => path(`M ${n(x - wide)} ${n(y - 2)} Q ${n(x)} ${n(y - high)} ${n(x + wide)} ${n(y + 2)} Q ${n(x + wide * 0.7)} ${n(y + high)} ${n(x)} ${n(y + high + 2)} Q ${n(x - wide * 0.8)} ${n(y + high)} ${n(x - wide)} ${n(y - 2)} Z`, INK, INK) + (blink ? '' : out ? (t < 0.8 ? ellipse(x - 3, y + 3, 2.4 * (0.8 - t) / 0.18, 2.4 * (0.8 - t) / 0.18, AMBER[0]) : '') : ellipse(x - 4, y + 3, 6, 6.4, AMBER[0]) + ellipse(x - 4, y + 3, 4.6, 5, AMBER[1]) + ellipse(x - 5, y + 3, 2.4, 3, AMBER[2]));
-    const right = 82 + 13 * sag;
+    const right = 88 + 6 * sag;
+    const drop = 2 + 15 * gape;
     return (
       shaded('M 60 172 Q 40 180 30 192 L 192 192 L 192 160 Q 170 148 150 150 Z', TABARD[0], [['M 130 150 L 194 150 L 194 194 L 140 194 Z', SHROUD[0]]]) +
-      shaded(`M 44 60 Q 60 36 108 36 Q 162 40 170 84 Q 174 128 164 166 L 150 178 L 143 166 L 134 184 L 124 168 Q 100 174 78 168 L 64 162 Q 56 156 58 146 L 52 140 L 56 132 L 49 126 L 38 120 Q 34 112 46 96 Z`, WAX[1], [
-        ['M 126 34 L 178 50 L 178 190 L 118 190 Q 150 112 126 34 Z', WAX[0]], ['M 50 64 Q 66 44 98 42 L 78 62 L 62 74 L 52 98 L 44 108 Z', WAX[2]], [`M 100 118 Q 122 126 138 112 L 132 150 Q 112 150 100 118 Z`, WAX[0]],
+      path('M 86 150 L 142 140 L 146 194 L 84 194 Z', INK, INK) + [160, 171, 182].map(y => rect(104, y, 24, 8, OLD_BONE[0]) + rect(104, y, 13, 8, OLD_BONE[1])).join('') +
+      // The jaw hangs lower and lower
+      path(`M 62 126 L 152 114 L 142 ${n(158 + drop)} L 68 ${n(158 + drop)} Z`, INK, INK) +
+      shaded(`M 148 110 L 160 112 L 157 ${n(144 + drop)} L 134 ${n(164 + drop)} L 80 ${n(166 + drop)} L 65 ${n(159 + drop)} L 62 ${n(148 + drop)} L 122 ${n(150 + drop)} L 139 ${n(138 + drop)} Z`, OLD_BONE[1], [[`M 128 106 L 164 106 L 164 194 L 112 194 Q 138 150 128 106 Z`, OLD_BONE[0]], [`M 65 ${n(154 + drop)} L 106 ${n(155 + drop)} L 100 ${n(160 + drop)} L 70 ${n(159 + drop)} Z`, OLD_BONE[2]]]) + teeth(65, 143 + drop, 7, 9, 8, 5) +
+      // The skull of an old man, with wide sockets
+      shaded('M 45 84 Q 44 42 104 37 Q 162 40 167 88 Q 167 106 156 113 L 146 118 L 139 134 L 66 135 L 60 126 L 50 118 L 46 108 L 51 99 Z', OLD_BONE[1], [
+        ['M 128 34 L 172 50 L 172 140 L 116 140 Q 148 104 128 34 Z', OLD_BONE[0]], ['M 48 84 Q 50 56 90 46 L 74 66 L 58 76 L 53 94 Z', OLD_BONE[2]], ['M 52 112 L 76 114 L 74 121 L 60 121 Z', OLD_BONE[2]], ['M 98 118 L 142 110 L 145 116 L 132 123 L 102 124 Z', OLD_BONE[2]],
+      ]) + teeth(65, 128, 8, 9, 11, 5) +
+      eye(66, 91, 14, 13) + eye(121, right, 20, 16) + path('M 88 102 L 97 121 L 91 119 L 82 122 L 82 114 Z', INK, INK) + line([[150, 74], [146, 82], [150, 88], [147, 94]], INK, 1.2) +
+      // The tallow lets go of him
+      shaded(`M 42 82 Q 40 40 106 34 Q 170 38 173 88 Q 177 130 168 ${n(150 + 18 * sag)} Q 163 ${n(156 + 18 * sag)} 160 ${n(148 + 16 * sag)} L 157 104 L 152 84 L 147 ${n(102 + 24 * sag)} Q 142 ${n(108 + 24 * sag)} 139 ${n(100 + 22 * sag)} L 134 72 L 118 63 L 97 64 L 94 ${n(76 + 14 * sag)} Q 90 ${n(82 + 14 * sag)} 87 ${n(75 + 14 * sag)} L 84 63 L 66 66 L 54 76 L 52 ${n(98 + 22 * sag)} Q 47 ${n(104 + 22 * sag)} 44 ${n(98 + 20 * sag)} Z`, WAX[1], [
+        ['M 122 30 L 182 40 L 182 190 L 150 190 L 154 84 L 134 66 Z', WAX[0]], ['M 46 78 Q 50 48 98 41 L 80 56 L 58 66 L 49 82 L 48 100 L 44 98 Z', WAX[2]],
       ]) +
-      eye(62, 90, 11, 11) + eye(122, right, 17, 14) +
-      line([[48, 80], [62, 74], [78, 64]], WAX[2], 5) + line([[102, right - 25], [122, right - 19], [146, right - 5]], WAX[1], 5.4) + line([[102, right - 22], [122, right - 16], [146, right - 2]], WAX[0], 1.4) + line([[80, 60], [92, 57], [104, 60]], WAX[0], 1.4) +
-      shaded('M 82 88 Q 74 104 66 115 Q 64 123 76 125 Q 87 124 92 116 Q 96 102 95 88 Z', WAX[1], [['M 88 86 L 99 86 L 96 126 L 80 127 Z', WAX[0]], ['M 81 93 L 85 93 L 74 114 L 69 115 Z', WAX[2]]]) +
-      path(`M 62 ${n(150 + 8 * gape)} Q 68 136 86 135 Q 106 136 114 ${n(152 + 9 * gape)} Q 100 ${n(146 + 20 * gape)} 87 ${n(146 + 22 * gape)} Q 74 ${n(146 + 20 * gape)} 62 ${n(150 + 8 * gape)} Z`, INK, INK) + [76, 85, 94].map((x, i) => rect(x, 137, 5, 4, WAX[i > 1 ? 1 : 2])).join('') + line([[83, 137], [82, 146 + 18 * gape]], WAX[1], 2) +
-      drips([[152, 96, 40 + 34 * sag, 4], [138, 124, 26 + 34 * sag, 3.4], [110, 116, 14 + 20 * sag, 2.6], [98, 156, 12 + 16 * gape, 3], [66, 100, 10 + 6 * sag, 2], [164, 120, 40 + 14 * sag, 3], [52, 128, 8 + 20 * sag, 2]]) +
+      drips([[164, 130, 34 + 20 * sag, 3], [112, 62, 8 + 14 * sag, 2.4], [74, 63, 6 + 10 * sag, 2]]) +
       [[52, 18], [76, 8], [101, 4], [127, 8], [152, 18]].map(([x, y]) => stub(x, y + 3, 46, 8)).join('') + shaded('M 34 48 Q 100 14 176 50 L 174 70 Q 102 36 38 66 Z', GOLD[1], [['M 116 20 L 182 40 L 182 76 L 120 58 Z', GOLD[0]], ['M 38 50 Q 68 34 102 32 L 102 37 Q 70 38 40 58 Z', GOLD[2]]]) + [[58, 48], [82, 41], [106, 39], [130, 43], [154, 52]].map(([x, y], i) => ellipse(x, y, 5, 5, i === 2 ? ROYAL[2] : SPIRIT[1], INK) + rect(x - 2, y - 3, 2, 2, white)).join('') + drips([[44, 62, 14 + 14 * sag, 2.6], [96, 47, 10 + 12 * sag, 2.4], [140, 55, 16 + 20 * sag, 3]]) +
       // The candle, held up before his face
       shaded('M 14 146 Q 24 141 35 146 L 37 192 L 12 192 Z', WAX[1], [['M 27 140 L 40 140 L 40 194 L 27 194 Z', WAX[0]], ['M 15 147 L 19 146 L 18 190 L 14 190 Z', WAX[2]]]) + ellipse(24.5, 146, 9, 2.6, WAX[2], INK) + rect(24, 138, 2, 9, INK) + drips([[18, 148, 14, 2], [32, 148, 22, 2.2]]) +
-      [170, 179, 188].map((y, i) => sleeve([[62, y + 6], [40, y], [12 + i, y + 2]], WAX, 8.4)).join('') +
+      [170, 179, 188].map((y, i) => sleeve([[62, y + 6], [40, y], [12 + i, y + 2]], OLD_BONE, 7.4) + line([[33, y - 2], [34, y + 3]], INK, 1)).join('') +
       (out ? line(Array.from({ length: 16 }, (_, i) => [25 + wave(t * 3, i / 9) * (0.6 + i * 0.5), 136 - i * 4 * Math.min(1, (t - 0.62) * 8)]), SPIRIT[t < 0.85 ? 1 : 0], t < 0.85 ? 3 : 1.8) : '')
     );
   }
@@ -462,28 +482,38 @@ module.exports = ({
     );
   }
 
-  // Before level 12, from below: he sets the crown on what is left of his head. js/cutscenes.js lights it.
+  // Before level 12, from below: he sets the crown on what is left of him, bones under tallow. js/cutscenes.js lights it.
   function oswinCrowned(t) {
     const down = step(t, 0.08, 0.5);
     const y = lerp(-2, 34, down);
     const let1 = step(t, 0.56, 0.86);
     const swell = 1.5 * wave(t * 2);
+    const gape = 1 + 7 * let1;
     const arm = side => {
       const at = (x, yy) => [96 + side * x, yy];
       const hand = at(lerp(44, 62, let1), lerp(y + 16, 92, let1));
-      return sleeve([at(46, 150), at(lerp(78, 84, let1), lerp(94 + y * 0.6, 142, let1)), hand], WAX, 17) + drips([[at(66, 0)[0], lerp(118, 150, let1), 22 + swell, 3.6], [at(74, 0)[0], lerp(100, 146, let1), 28 - swell, 3]]) + [0, 1, 2, 3].map(i => sleeve([hand, [hand[0] - side * (6 - 5 * let1) + side * i * 1.4, hand[1] - 9 + i * 5.4 - 6 * let1], [hand[0] - side * (13 - 16 * let1), hand[1] - 9 + i * 5 - 10 * let1 * (1 - i / 4)]], WAX, 4.6)).join('');
+      const elbow = at(lerp(78, 84, let1), lerp(94 + y * 0.6, 142, let1));
+      const shoulder = at(46, 150);
+      const part = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k)];
+      // Bare bone at the forearm, tallow from the shoulder to the elbow
+      return sleeve([elbow, hand], OLD_BONE, 9) + line([part(elbow, hand, 0.1), part(elbow, hand, 0.86)], INK, 1) + sleeve([shoulder, elbow, part(elbow, hand, 0.24)], WAX, 15) + drips([[at(66, 0)[0], lerp(118, 150, let1), 22 + swell, 3.6], [at(74, 0)[0], lerp(100, 146, let1), 28 - swell, 3]]) + [0, 1, 2, 3].map(i => sleeve([hand, [hand[0] - side * (6 - 5 * let1) + side * i * 1.4, hand[1] - 9 + i * 5.4 - 6 * let1], [hand[0] - side * (13 - 16 * let1), hand[1] - 9 + i * 5 - 10 * let1 * (1 - i / 4)]], OLD_BONE, 4.2)).join('');
     };
     return (
       // Shoulders like a hill, with the mantle torn over them
       shaded(`M 0 202 Q 4 164 34 ${n(148 - swell)} Q 66 ${n(130 - swell)} 96 134 Q 128 ${n(130 - swell)} 158 ${n(148 - swell)} Q 188 164 192 202 Z`, TABARD[0], [['M 118 128 L 196 150 L 196 204 L 130 204 Z', SHROUD[0]], ['M 4 198 Q 10 168 38 152 L 60 143 L 40 170 L 30 202 L 4 202 Z', TABARD[1]]]) +
       shaded(`M 40 ${n(150 - swell)} Q 70 ${n(128 - swell)} 96 130 Q 124 ${n(128 - swell)} 152 ${n(150 - swell)} L 146 172 L 138 158 L 130 188 L 120 162 L 108 170 L 100 198 L 90 168 L 78 162 L 68 184 L 60 160 L 48 170 Z`, WAX[1], [['M 112 126 L 160 146 L 150 200 L 108 200 Q 122 160 112 126 Z', WAX[0]], ['M 46 151 Q 66 137 84 135 L 66 150 L 54 164 Z', WAX[2]]]) +
-      // Neck and the underside of the jaw
-      shaded('M 74 100 L 118 100 L 124 146 Q 96 160 68 146 Z', WAX[0], [['M 76 100 L 86 100 L 80 148 L 71 146 Z', WAX[1]]]) + line([[88, 118], [85, 148]], INK, 1) + line([[104, 118], [107, 148]], INK, 1) +
-      shaded('M 60 66 Q 62 42 96 40 Q 130 42 132 66 Q 134 92 122 108 Q 110 122 96 122 Q 82 122 70 108 Q 58 92 60 66 Z', WAX[1], [['M 106 38 L 138 46 L 138 104 L 104 126 Q 126 90 106 38 Z', WAX[0]], ['M 63 66 Q 66 48 84 44 L 74 62 L 70 90 L 66 86 Z', WAX[2]], ['M 70 104 Q 96 122 122 104 Q 112 120 96 121 Q 80 120 70 104 Z', WAX[0]]]) +
-      path('M 66 66 Q 76 60 88 68 Q 86 80 76 80 Q 68 78 66 66 Z', INK, INK) + path('M 126 66 Q 116 60 104 68 Q 106 80 116 80 Q 124 78 126 66 Z', INK, INK) + [[78, 72], [115, 72]].map(([x, yy]) => ellipse(x, yy, 3.4, 3.2, t > 0.62 ? AMBER[1] : AMBER[0]) + (t > 0.62 ? ellipse(x, yy, 1.8, 1.8, AMBER[2]) : '')).join('') +
-      shaded('M 90 72 L 102 72 L 106 88 Q 96 94 86 88 Z', WAX[1], [['M 97 70 L 110 72 L 110 92 L 97 94 Z', WAX[0]]], 1, WAX[0]) + ellipse(92, 88, 2, 1.6, INK) + ellipse(100, 88, 2, 1.6, INK) +
-      path(`M 76 100 Q 96 ${n(93 - 2 * let1)} 116 100 Q 112 ${n(105 + 5 * let1)} 96 ${n(106 + 6 * let1)} Q 80 ${n(105 + 5 * let1)} 76 100 Z`, INK, INK) + [84, 92, 100, 107].map((x, i) => rect(x, 97, 4, 4, WAX[i > 1 ? 1 : 2])).join('') +
-      drips([[68, 88, 34 + swell * 2, 3], [82, 114, 26 - swell * 2, 3], [98, 118, 38 + swell * 2, 3.6], [114, 112, 22 - swell, 3], [126, 84, 40 + swell, 3.4]]) +
+      // The bones of the neck
+      path('M 74 104 L 118 104 L 124 146 Q 96 160 68 146 Z', INK, INK) + [114, 122, 130, 138, 146].map(at => rect(87, at, 18, 6, OLD_BONE[0]) + rect(87, at, 11, 6, OLD_BONE[1]) + rect(87, at, 11, 1, OLD_BONE[2])).join('') +
+      // The jaw falls when the crown is on
+      path(`M 70 90 L 122 90 L 116 ${n(114 + gape)} L 76 ${n(114 + gape)} Z`, INK, INK) +
+      shaded(`M 62 84 L 70 88 L 76 ${n(104 + gape)} L 82 ${n(111 + gape)} L 110 ${n(111 + gape)} L 116 ${n(104 + gape)} L 122 88 L 130 84 L 125 ${n(108 + gape)} L 112 ${n(121 + gape)} L 80 ${n(121 + gape)} L 67 ${n(108 + gape)} Z`, OLD_BONE[1], [[`M 104 80 L 134 80 L 134 130 L 102 130 Z`, OLD_BONE[0]], [`M 80 ${n(113 + gape)} L 98 ${n(113 + gape)} L 96 ${n(117 + gape)} L 83 ${n(117 + gape)} Z`, OLD_BONE[2]]]) + teeth(81, 107 + gape, 6, 5, 5, 4) +
+      // The skull
+      shaded('M 60 68 Q 60 40 96 38 Q 132 40 132 68 L 131 82 L 123 90 L 117 94 L 114 103 L 78 103 L 75 94 L 69 90 L 61 82 Z', OLD_BONE[1], [['M 108 34 L 138 40 L 138 108 L 104 108 Q 122 84 108 34 Z', OLD_BONE[0]], ['M 62 66 Q 66 46 88 42 L 78 56 L 68 62 L 65 76 Z', OLD_BONE[2]], ['M 64 82 L 86 88 L 84 93 L 74 92 Z', OLD_BONE[2]], ['M 107 88 L 126 83 L 122 89 L 112 93 Z', OLD_BONE[1]]]) + teeth(80, 98, 6, 5, 7, 4) +
+      path('M 64 66 Q 74 59 90 70 Q 90 84 78 85 Q 65 83 64 66 Z', INK, INK) + path('M 128 66 Q 118 59 102 70 Q 102 84 114 85 Q 127 83 128 66 Z', INK, INK) + [[79, 75], [113, 75]].map(([x, yy]) => ellipse(x, yy, 3.6, 3.4, t > 0.62 ? AMBER[1] : AMBER[0]) + (t > 0.62 ? ellipse(x, yy, 1.9, 1.9, AMBER[2]) : '')).join('') +
+      path('M 96 82 L 102 95 L 97 93 L 95 93 L 90 95 Z', INK, INK) +
+      // Tallow over the brow and down the sides
+      shaded('M 58 70 Q 58 40 96 37 Q 134 40 134 70 L 133 94 Q 130 99 127 94 L 127 68 L 120 60 L 112 61 L 110 73 Q 107 77 105 72 L 103 59 L 90 57 L 87 64 L 83 58 L 72 61 L 67 68 L 66 98 Q 63 103 60 98 Z', WAX[1], [['M 106 30 L 140 40 L 140 104 L 126 104 L 126 70 L 116 62 L 102 62 Z', WAX[0]], ['M 61 68 Q 64 48 84 42 L 76 56 L 66 62 L 63 90 L 60 90 Z', WAX[2]]]) +
+      drips([[63, 92, 34 + swell * 2, 3], [84, 118 + gape, 14 - swell * 2, 2.6], [130, 88, 42 + swell, 3.4]]) +
       // The crown: seven candles, as in his hall
       move(0, y, CROWNED.map(([x, top]) => stub(x, top, 26, 5)).join('') + shaded('M 46 18 Q 96 32 146 18 L 142 38 Q 96 50 50 38 Z', GOLD[1], [['M 108 14 L 150 12 L 150 48 L 110 52 Z', GOLD[0]], ['M 49 20 Q 70 28 96 28 L 96 32 Q 70 32 51 26 Z', GOLD[2]]]) + [[60, 30], [78, 34], [96, 36], [114, 34], [132, 30]].map(([x, yy], i) => ellipse(x, yy, 4.4, 4.4, i === 2 ? ROYAL[2] : SPIRIT[1], INK) + rect(x - 2, yy - 2, 2, 2, white)).join('')) +
       arm(-1) + arm(1)
@@ -613,7 +643,7 @@ module.exports = ({
       oswin_walking: [WAX, TABARD, SHROUD, GOLD, SPIRIT, AMBER, STEEL, white],
       oswin_poured: [WAX, SOOTY, AMBER, FIRE],
       oswin_wall: [WAX, SPIRIT, AMBER],
-      oswin_crowned: [WAX, TABARD, SHROUD, GOLD, ROYAL, SPIRIT, AMBER, white],
+      oswin_crowned: [WAX, OLD_BONE, TABARD, SHROUD, GOLD, ROYAL, SPIRIT, AMBER, white],
       edran_carves: [SHAFT_SHADE, SOOTY, LEATHER, STRAP, SKIN, CROW, WOOD, BONE, STEEL],
       wax_doors: [TIMBER, SOOTY, GOLD, WAX],
       oswin_dying: [ROYAL, SILVER, PALE, GOLD, BONE, SPIRIT, AMBER, WAX, white],
@@ -622,9 +652,9 @@ module.exports = ({
       edran_names: [ASH, CROW, SOOTY, BONE, SKIN, LOCKS, LEATHER, STRAP, STEEL, WOOD, STONE, SPIRIT, white],
       oswin_listening: [WAX, TABARD, SHROUD, GOLD, SPIRIT, AMBER, STONE, SOOTY],
       oswin_hand: [WAX, TABARD, GOLD, ROYAL],
-      oswin_bent: [WAX, TABARD, SHROUD, GOLD, SPIRIT, AMBER],
-      oswin_dread: [WAX, TABARD, SHROUD, GOLD, ROYAL, SPIRIT, AMBER, white],
-      oswin_fall: [WAX, TABARD, SHROUD, GOLD, SPIRIT, AMBER],
+      oswin_bent: [WAX, OLD_BONE, TABARD, SHROUD, GOLD, SPIRIT, AMBER],
+      oswin_dread: [WAX, OLD_BONE, TABARD, SHROUD, GOLD, ROYAL, SPIRIT, AMBER, white],
+      oswin_fall: [WAX, OLD_BONE, TABARD, SHROUD, GOLD, SPIRIT, AMBER],
       chandler: [HEMP, LEATHER, STRAP, SKIN, LOCKS, WAX],
       chandler_dips: [HEMP, LEATHER, STRAP, SKIN, LOCKS, WAX, WOOD],
       taker: [SHROUD, WAX, AMBER, SOOTY, TIMBER, white],

@@ -586,6 +586,15 @@ test('level 12 every candle of the crown can be shot from the lift, and the king
   g.run('startLevel(11); stage.attack=1e9; update(1/120); fly(500, kingPlace().y+200, 1.5)');
   assert.equal(g.run('arrows.length'), 0);
 });
+test('level 12 every candle of the crown can be reached from the bow while the king rises and while he sinks', async () => {
+  const g = await level(12);
+  // The way of each arrow, over the last 280 pixels, against the king alone: the other candles are out.
+  g.run(`var reach=(c, time, y)=>{ for(let i=0;i<190;i++){ const arrow={x:520+i*1.5,y,w:50,h:5}; stage.time=time+i/120; followCrown(targets[c]); if(STAGES.throne.blocks(arrow)) return false; if(targetCollision(arrow,targets[c])) return true; } return false; };
+    var share=(c, from)=>{ let open=0; for(let i=0;i<8;i++){ const time=(from+Math.PI*(i+0.5)/8-1.2+Math.PI*2)/KING.pace; stage.time=time; const top=Math.round(kingPlace().y); for(let y=top-60;y<=top+60;y+=2) if(reach(c,time,y)){ open++; break; } } return open/8; }`);
+  for (let i = 0; i < 7; i++) for (const [way, from] of [['sinks', 0], ['rises', Math.PI]]) {
+    assert.ok(g.run('share(' + i + ',' + from + ')') >= 0.75, 'candle ' + (i + 1) + ' while he ' + way);
+  }
+});
 test('on touch screens small targets forgive a near miss, and only there', async () => {
   for (const [id, rows] of [[1, 15], [9, 26], [12, 5]]) for (const touch of [false, true]) {
     const g = await level(id, 'targets=targets.slice(0,1); var t=targets[0]; if(currLevel.id===9){t.phase=0;t.spits=0} KING.pace=0; update(1/120)');

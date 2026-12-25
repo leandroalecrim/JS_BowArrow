@@ -630,7 +630,7 @@ function drawWall(t, passed) {
   drawLight(200, 110, t, 0.05);
   drawPart('oswin_wall', 100, 18, passed);
 }
-const CROWN_CANDLES = [[54, 8], [67, 2], [81, -2], [96, -4], [111, -2], [125, 2], [138, 8]];
+const CROWN_CANDLES = [[54, 8], [67, 2], [81, -2], [96, -4], [111, -2], [125, -2], [138, -3]];
 function drawCrowned(t, passed) {
   const king = { x: 104, y: 14 };
   drawPart('oswin_crowned', king.x, king.y, passed);
