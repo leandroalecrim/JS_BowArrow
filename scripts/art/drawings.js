@@ -21,6 +21,8 @@ const SKIN = ['#94614f', '#c99478', '#ecc3a2'];
 const LOCKS = ['#33262a', '#5d4540', '#b0a59c'];
 const AMBER = ['#c4601c', '#f7a834', '#ffe795'];
 const WAX = ['#a88a62', '#dcc394', '#f8ebc8'];
+// Tallow far from any flame. Darker than the king, so the eye stays on his crown.
+const POOL = ['#54464c', '#75635c', '#9c8670'];
 const STONE = ['#4a5168', '#6e7790', '#9aa3b8'];
 // Dark cloth, night clothes, wax that never burned, still water, moth dust, faded cloth of the court and bell metal.
 const SHROUD = ['#3c3a4e', '#5b586e', '#8b879c'];
@@ -272,8 +274,8 @@ function weightArt(kind) {
   if (kind === 'sack') {
     return hook + shaded('M 8 7 L 16 7 L 15 11 Q 23 15 22 27 Q 21 33 12 33 Q 3 33 2 27 Q 1 15 9 11 Z', HEMP[1], [['M 14 12 Q 21 20 16 34 L 26 34 L 26 10 Z', HEMP[0]], ['M 8 13 Q 3 18 4.5 26 L 7 26 Q 6 19 10 13 Z', HEMP[2]]]) + rect(8, 10, 8, 2, STRAP);
   }
-  const tones = kind === 'iron' ? IRON : GRANITE;
-  return hook + shaded('M 5 8 L 19 8 L 22.5 13 L 22.5 32.5 L 1.5 32.5 L 1.5 13 Z', tones[1], [['M 17 6 L 24 6 L 24 34 L 0 34 L 0 28 L 17 28 Z', tones[0]], ['M 5 8 L 17 8 L 15 11 L 5 13 L 5 26 L 2 26 L 2 13 Z', tones[2]]]) + rect(1, 19, 22, 3, INK) + rect(2, 20, 20, 1, kind === 'iron' ? GRANITE[2] : IRON[1]);
+  const tones = IRON;
+  return hook + shaded('M 5 8 L 19 8 L 22.5 13 L 22.5 32.5 L 1.5 32.5 L 1.5 13 Z', tones[1], [['M 17 6 L 24 6 L 24 34 L 0 34 L 0 28 L 17 28 Z', tones[0]], ['M 5 8 L 17 8 L 15 11 L 5 13 L 5 26 L 2 26 L 2 13 Z', tones[2]]]) + rect(1, 19, 22, 3, INK) + rect(2, 20, 20, 1, GRANITE[2]);
 }
 // Flames shared by everything made of wax: a tongue of fire from its root, bottom center.
 function flameTongue(x, y, tall, t, [low, base, light] = AMBER) {
@@ -561,6 +563,23 @@ function kingArt(t) {
     rib([[35, 150], [17, 165]], OLD_BONE[0], 5) + rib([[35, 148], [18, 162]], OLD_BONE[1], 3) + rib([[19, 163], [n(12 + breath), 147]], OLD_BONE[0], 4) + rib([[15, 162], [n(8 + breath), 147]], OLD_BONE[2], 2.6) + shaded('M 26 148 L 39 142 L 42 154 L 34 160 L 33 172 L 30 160 L 25 158 Z', WAX[1], [['M 34 140 L 44 140 L 44 176 L 33 176 Z', WAX[0]]]) +
     [[[3, 139], [4, 130]], [[8, 137], [9, 125]], [[13, 138], [15, 127]], [[17, 142], [20, 134]]].map(([a, b]) => rib([[10 + breath, 146], [a[0] + breath, a[1]], [b[0] + breath, b[1]]], OLD_BONE[2], 2)).join('');
 }
+// The pool of tallow that he rises from and sinks into. The surface meets his robe at y 32; rings go out from it.
+function kingPoolArt(t, front) {
+  const [cx, cy] = [135, 34];
+  const pool = 'M 3 44 Q 0 34 20 28 Q 26 18 56 15 Q 84 6 130 8 Q 186 4 214 14 Q 246 17 250 27 Q 272 34 266 46 Q 268 58 240 68 L 226 80 L 40 80 L 26 68 Q 2 58 3 44 Z';
+  // In front of the robe, which is 138 wide.
+  const near = `M 0 ${cy} L ${cx - 69} ${cy} Q ${cx - 66} ${cy + 15} ${cx} ${cy + 16} Q ${cx + 66} ${cy + 15} ${cx + 69} ${cy} L 270 ${cy} L 270 70 L 0 70 Z`;
+  const ring = k => {
+    const at = (t + k) % 1;
+    return ellipse(cx, cy, 72 + 52 * at, 17 + 14 * at, 'none', at < 0.6 ? POOL[2] : POOL[1], 1.6);
+  };
+  const id = 'clip' + clips++;
+  const art = shaded(pool, POOL[1], [['M 0 28 L 60 12 Q 130 4 214 12 L 270 28 L 246 30 Q 212 18 134 14 Q 60 18 26 31 Z', POOL[0]]], 1.4, POOL[0]) +
+    `<clipPath id="${id}p"><path d="${pool}"/></clipPath><g clip-path="url(#${id}p)">` + ring(0) + ring(0.5) + '</g>' +
+    [[34, 36, 0], [228, 34, 0.4], [204, 52, 0.7], [60, 54, 0.2]].map(([x, y, k]) => { const r = 3.4 * Math.max(0, wave(t, k)); return r > 1 ? ellipse(x, y, r + 1, r * 0.8, POOL[2], POOL[0]) : ''; }).join('');
+  if (!front) return art;
+  return `<clipPath id="${id}"><path d="${near}"/></clipPath><g clip-path="url(#${id})">` + art + '</g>' + line([[cx - 69, cy], [cx - 60, cy + 10], [cx - 34, cy + 15], [cx, cy + 16], [cx + 34, cy + 15], [cx + 60, cy + 10], [cx + 69, cy]], POOL[2], 2);
+}
 function kingSkirtArt() {
   return rect(6, 0, 138, 24, TABARD[0]) + rect(108, 0, 36, 24, SHROUD[0]) + rect(12, 0, 16, 24, TABARD[1]) + rect(5, 0, 1, 24, INK) + rect(144, 0, 1, 24, INK) + [44, 66, 92].map(x => rect(x, 0, 1, 24, INK)).join('') + [36, 58, 80, 100, 124].map((x, i) => rect(x, 0, 3 + i % 2, 24, WAX[0]) + rect(x, 0, 1, 24, WAX[1])).join('');
 }
@@ -649,7 +668,6 @@ const DRAWINGS = {
   lift_iron: () => platformArt(IRON, GRANITE, grateTrim()),
   pulley_wood: t => pulleyArt(TIMBER, t),
   pulley_iron: t => pulleyArt(IRON, t),
-  weight_stone: () => weightArt('stone'),
   weight_sack: () => weightArt('sack'),
   weight_iron: () => weightArt('iron'),
   rope: ropeArt,
@@ -714,6 +732,8 @@ const DRAWINGS = {
   mote: () => rect(0, 0, 3, 3, AMBER[2]),
   king: kingArt,
   king_skirt: kingSkirtArt,
+  king_pool: t => kingPoolArt(t, false),
+  king_pool_front: t => kingPoolArt(t, true),
   crown_flame: crownFlameArt,
   crown_flame_pop: crownFlamePopArt,
 };
@@ -749,6 +769,8 @@ const PALETTES = {
   mote: [AMBER],
   king: [WAX, OLD_BONE, TABARD, SHROUD, GOLD, AMBER, SPIRIT],
   king_skirt: [WAX, TABARD, SHROUD],
+  king_pool: [POOL],
+  king_pool_front: [POOL],
   crown_flame: [WAX, AMBER, SPIRIT, white],
   crows: [CROW, AMBER],
   crow: [CROW, AMBER],
@@ -768,7 +790,6 @@ const PALETTES = {
   lift_iron: [IRON, GRANITE],
   pulley_wood: [TIMBER],
   pulley_iron: [IRON],
-  weight_stone: [GRANITE, IRON],
   weight_sack: [HEMP, IRON, STRAP],
   weight_iron: [IRON, GRANITE],
   rope: [HEMP],

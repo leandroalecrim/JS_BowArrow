@@ -73,6 +73,7 @@ function startLevel(index) {
   arrows = [];
   globs = [];
   stage = currentStage().create?.(currLevel) ?? null;
+  steps = standing();
   Object.assign(bow, { y: (HEIGHT - bow.h) / 2, empty: false, animationTime: null });
   targets = createTargets(currLevel);
   feedbackTime = 0;
@@ -369,6 +370,7 @@ function update(dt) {
   if (state !== 'playing') return;
   updateTimers(dt);
   updateBow(dt);
+  if (currentRide().walks) updateSteps(dt);
   updateTargets(dt);
   updateArrows(dt);
   currentStage().update?.(dt);
