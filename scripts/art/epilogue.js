@@ -101,22 +101,29 @@ module.exports = ({
   const crown = (x, y, tilt) => move(x, y, turn(tilt, 0, 0,
     shaded('M -13 0 L -15 -12 L -9 -6 L -6 -15 L -1 -7 L 4 -16 L 7 -6 L 13 -11 L 12 0 Z', GOLD[1], [['M 3 -18 L 16 -18 L 16 2 L 4 2 Z', GOLD[0]], ['M -13 -3 L 12 -3 L 12 -1.4 L -13 -1.4 Z', GOLD[2]]]) +
     shaded('M -11 -4 Q -8 -7 -4 -4 L -4 1 Q -5 4 -6.4 1 L -8 0 L -9 4 Q -10.6 5 -11 2 Z', WAX[1], [['M -11 -4 L -9 -5 L -9.4 2 L -11 2 Z', WAX[2]]])));
-  // He lays it on the last stone, whose top is at 126, 47, stays a moment and takes his hands away.
+  // He lays it on the last stone, whose top is at 116, 47, stays a moment and takes his hands away.
   function edranCrowns(t) {
     const give = step(t, 0.14, 0.46);
     const leave = step(t, 0.62, 0.86);
     const wind = 1.8 * wave(t * 3);
     const bow = 9 * give * (1 - 0.35 * leave);
-    const held = mix([99, 66], [126, 47], give);
-    const hand = mix([held[0] - 13, held[1] - 1], [91, 74], leave);
+    const held = mix([101, 66], [116, 47], give);
+    const hand = mix([held[0] - 13, held[1] - 1], [84, 75], leave);
     const low = 10 * (1 - give) + 4 * give;
     // The shoulders go down and ahead with the back that bows, and the arms start from there.
     const lean = bow / 360 * TAU;
     const shoulder = (x, y) => [54 + (x - 54) * Math.cos(lean) - (y - 60) * Math.sin(lean), 70 + (x - 54) * Math.sin(lean) + (y - 60) * Math.cos(lean)];
-    // He stands 7 to the right, by the stone.
-    const stand = art => move(7, 10, art);
-    const arm = (x, y, dx, dy) => { const [sx, sy] = shoulder(x, y); return edranArm([sx + 7, sy], [hand[0] + dx, hand[1] + low + dy]); };
-    return stand(edranBody(wind, wave(t * 3, 0.3)) + lanternArt(40, 70)) + arm(65, 45, 5, -4) +
+    // He stands 11 to the right, by the stone, so that he reaches it with his elbows bent.
+    const stand = art => move(11, 10, art);
+    const arm = (x, y, dx, dy, sag) => {
+      const [sx, sy] = shoulder(x, y);
+      const from = [sx + 11, sy];
+      const to = [hand[0] + dx, hand[1] + low + dy];
+      return edranArm(from, to, sag === undefined ? {} : { elbow: [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2 + sag] });
+    };
+    return stand(edranBody(wind, wave(t * 3, 0.3)) + lanternArt(40, 70)) + 
+      // The far arm bends less, so that it shows above the near one
+      arm(68, 42, 8, -5, 2 + 9 * (1 - give) + 9 * leave) +
       crown(held[0], held[1], -8 + 14 * give) +
       stand(turn(bow, 54, 60, edranCollar(t * 3) + edranHead())) + arm(60, 47, 0, 0);
   }

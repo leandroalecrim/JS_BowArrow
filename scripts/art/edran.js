@@ -119,7 +119,7 @@ module.exports = ({ INK, white, BONE, WOOD, AMBER, CROW, STRAP, IRON, ASH, SOOTY
   const edranCollar = breath => capeArt(breath) + shoulderArt(breath);
   // An arm from the shoulder to the fist, always of the same length: the elbow goes where it has to. side chooses to which
   // side it bends, 1 for down when the hand is ahead. Give elbow only for an arm that comes towards the viewer.
-  const [UPPER, FORE] = [20, 21];
+  const [UPPER, FORE] = [18, 18];
   function edranArm(from, hand, { side = 1, elbow = null } = {}) {
     const [dx, dy] = [hand[0] - from[0], hand[1] - from[1]];
     const far = Math.hypot(dx, dy);

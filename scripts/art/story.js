@@ -144,7 +144,8 @@ module.exports = ({
     const now = Math.min(5, Math.floor(cut));
     const wind = 2 * wave(t * 3, 0.3);
     const nod = Math.round(0.7 * wave(t * 3));
-    const hand = [lerp(74, 86, done), lerp(65, 54, done)];
+    // The arrow slides back as he cuts, so that the knife stays within his reach.
+    const hand = [lerp(72 - 1.3 * cut, 84, done), lerp(65, 54, done)];
     const angle = lerp(-5, -32, done);
     const stroke = cut > 0 && cut < 6 ? 1.6 * wave((cut % 1) * 2) : 0;
     const rad = angle / 360 * TAU;
@@ -339,8 +340,8 @@ module.exports = ({
   // On the raft, leaning on a long pole.
   function edranPole(t) {
     const push = wave(t);
-    const top = [104 + 6 * push, 2];
-    const foot = [74 - 7 * push, 123];
+    const top = [99 + 6 * push, 2];
+    const foot = [69 - 7 * push, 123];
     const at = k => [lerp(top[0], foot[0], k), lerp(top[1], foot[1], k)];
     const pole = line([top, foot], INK, 4.4) + line([top, foot], WOOD[1], 2.4) + line([[top[0] - 0.8, top[1]], [foot[0] - 0.8, foot[1]]], WOOD[2], 0.8);
     const lean = 1.5 * push;
@@ -531,7 +532,7 @@ module.exports = ({
       leg([[56, 72], [44, 84], [34, 98]], SOOTY) + boot(28, 94) + leg([[64, 72], [78, 80], [76, 98]], SOOTY) + boot(71, 94) +
       shaded('M 50 42 Q 60 38 74 44 L 75 62 L 78 82 L 68 78 L 62 84 L 48 80 Z', SOOTY[1], [['M 48 42 L 57 44 L 58 86 L 46 86 Z', SOOTY[0]], ['M 68 44 L 73 46 L 73 62 L 76 78 L 72 78 Z', FIRE[0]]]) + polygon([[49, 60], [75, 60], [75, 64.6], [49, 64.6]], STRAP) + lanternArt(52, 69) +
       // The bow, held low behind
-      edranArm([56, 48], [32, 76]) + line([[40, 58], [30, 72], [27, 92], [36, 110]], INK, 6) + line([[40, 58], [30, 72], [27, 92], [36, 110]], BONE[1], 3.6) + line([[40, 58], [36, 110]], white, 1) + ellipse(32, 76, 3.8, 3.5, SKIN[1], INK) +
+      edranArm([56, 48], [32, 73]) + line([[40, 58], [30, 72], [27, 92], [36, 110]], INK, 6) + line([[40, 58], [30, 72], [27, 92], [36, 110]], BONE[1], 3.6) + line([[40, 58], [36, 110]], white, 1) + ellipse(32, 73, 3.8, 3.5, SKIN[1], INK) +
       move(8, 0, edranCollar(t)) + move(10, Math.round(0.8 * wave(t)), edranHead()) +
       sleeve([[70, 48], [88, 50], [82, 32]], SOOTY, 7.4) + sleeve([[87, 44], [82, 32]], LEATHER, 5.8) + ellipse(81, 27, 3.6, 4, SKIN[1], INK) + [-2, 0.4, 2.8].map(dx => line([[81 + dx, 25], [79.6 + dx * 1.4, 19]], INK, 2.8) + line([[81 + dx, 25], [79.8 + dx * 1.4, 20]], SKIN[2], 1.2)).join('')
     );

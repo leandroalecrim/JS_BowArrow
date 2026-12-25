@@ -831,8 +831,8 @@ function drawPinewood(t) {
     ctx.fillRect(x + 1, y + 1, 2, 1);
     ctx.fillRect(x + 9, y + 1, 2, 1);
   });
-  drawLight(207, 85, t, 0.15);
-  drawLight(207, 85, t + 2, 0.07);
+  drawLight(201, 91, t, 0.15);
+  drawLight(201, 91, t + 2, 0.07);
   drawLoop('edran_lantern', 164, 62, t);
   drawLoop('wolf_stalks', 372 - 17 * t, 138, t);
 }

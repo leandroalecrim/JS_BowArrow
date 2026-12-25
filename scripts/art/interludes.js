@@ -195,9 +195,9 @@ module.exports = ({
     const knife = [[92, 66 + shake], [108, 58 + shake]];
     return move(0, 26, edranBody(wind, wave(t, 0.7)) + sleeve([[62, 48], [76, 60], [90, 66 + shake]], SOOTY, 7.4) + sleeve([[78, 61], [90, 66 + shake]], LEATHER, 5.8) + line(knife, INK, 5) + line(knife, STEEL[1], 3) + line([[93, 65 + shake], [107, 57.4 + shake]], STEEL[2], 1) + ellipse(91, 67 + shake, 3.8, 3.6, SKIN[1], INK) +
       edranCollar(t) + move(0, Math.round(0.7 * wave(t)), edranHead()) +
-      edranArm([50, 46], [43 + shake * 0.6, 7], { side: -1 })) + move(43 + shake * 0.6, 10, `<g transform="scale(1.5)">${lanternArt(0, 2)}</g>`) +
+      edranArm([50, 46], [37 + shake * 0.6, 13], { side: -1 })) + move(37 + shake * 0.6, 16, `<g transform="scale(1.5)">${lanternArt(0, 2)}</g>`) +
       // His fingers, closed around its foot
-      move(43 + shake * 0.6, 0, shaded('M -7 30 Q -7 27 -3 27 L 5 27 Q 7 29 6 33 Q 4 37 -1 37 Q -6 36 -7 30 Z', SKIN[1], [['M -7 33 L 8 33 L 8 38 L -7 38 Z', SKIN[0]]]) + [-3, 0, 3].map(x => rect(x, 28, 1, 4, INK)).join(''));
+      move(37 + shake * 0.6, 6, shaded('M -7 30 Q -7 27 -3 27 L 5 27 Q 7 29 6 33 Q 4 37 -1 37 Q -6 36 -7 30 Z', SKIN[1], [['M -7 33 L 8 33 L 8 38 L -7 38 Z', SKIN[0]]]) + [-3, 0, 3].map(x => rect(x, 28, 1, 4, INK)).join(''));
   }
   // Before level 6: a wolf that goes round the light, low and slow. Only its back and its eyes catch it.
   function wolfStalks(t) {
