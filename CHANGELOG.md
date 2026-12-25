@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 2.3.0
+
+A dashed line helps with the aim. Saved progress, high score and preferences from 2.2.2 still work.
 
 - Faint dashes show the height at which the next arrow will fly, on phones and computers, in every difficulty. They appear while there is an arrow on the string, and pass behind bones, stone and wax. In Options, Aim line turns them off. Level 11 keeps its own dots, which follow the ricochets.
 
