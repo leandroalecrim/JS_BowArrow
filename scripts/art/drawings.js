@@ -487,8 +487,11 @@ function wolfArt(t, lit = true) {
 function wolfEyes() {
   return rect(9, 14, 4, 2, AMBER[1]) + rect(10, 14, 2, 1, AMBER[2]) + rect(15, 13, 2, 2, AMBER[1]);
 }
+// Alone in the dark they are all there is to aim at, so they burn larger than on the wolf.
 function wolfEyesArt(t) {
-  return '<g transform="translate(0 ' + Math.round(0.9 * wave(t * 2, 0.2)) + ')">' + wolfEyes() + '</g>';
+  return '<g transform="translate(0 ' + Math.round(0.9 * wave(t * 2, 0.2)) + ')">' +
+    rect(8, 11, 5, 7, AMBER[0]) + rect(7, 12, 7, 5, AMBER[0]) + rect(8, 12, 5, 5, AMBER[1]) + rect(9, 13, 3, 3, AMBER[2]) +
+    rect(15, 11, 4, 6, AMBER[0]) + rect(15, 12, 3, 4, AMBER[1]) + rect(16, 13, 2, 2, AMBER[2]) + '</g>';
 }
 
 // Level 7. Empty armor on a barded horse, charging left. The fire inside shows through the visor.
