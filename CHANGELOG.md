@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 2.2.2
+
+Scenes with one perspective, a clearer way through the bones and gentler furnaces. Saved progress, high score and preferences from 2.2.1 still work.
 
 - Level 5: the columns of bones now move for 2.2 seconds and rest for 5 with their openings lined up, which leaves a clear way through the three. The place where they line up changes each time. The goal of the level says so.
 - Level 6: Edran no longer hangs from a rope that looked like a vine. He walks along a trail, away and back, on the same ground where the wolves run. The scene has no slopes now, the ground reaches as far as he and the wolves go, and both cast a shadow on it. Aim, arrows and where he is hit are the same.
