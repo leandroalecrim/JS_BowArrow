@@ -6,6 +6,16 @@
 - New page in the menu, Levels: play again any level already completed. A replay changes neither the saved progress nor the high score. Levels completed in earlier versions are recognized by the saved progress.
 - New cutscenes before levels 2, 3, 5, 6, 7, 8, 10 and 11, in the three languages: 17 shots with their own pictures, characters and animations. Every level now has a scene before it.
 - Level 3: halfway to the archer, each statue turns to stone again for 3 seconds and stops arrows, then wakes and goes on.
+- New in Options, Difficulty: Easy has no time limit and reloads the bow by itself; Normal is the game as it was. A level played in Easy, even in part, gives no points for the time left.
+- Each level won in Normal gives back the name of a soul, with a lit flame in the Levels page. Levels completed in earlier versions count as Normal. The twelve names together bring:
+  - a new last scene, four shots with their own pictures and characters, which the Levels page can show again;
+  - the Cloak of the Names, in Options: a pale cloak stitched with the names, and a hawthorn bow in bloom. It changes only how Edran looks;
+  - the Hard difficulty: like Normal, without crow feathers and with fewer arrows.
+- New in Options, Game speed: 100%, 85% or 70%. The archer still answers at full speed.
+- When the device asks for less motion, the game no longer blinks, trembles or slides the scenes, and the lantern of level 6 swells instead of flashing.
+- Enter works at once when the game is paused, and a second after a level ends, without pressing Tab first. Screen readers are told that the game was paused or a level completed.
+- Level 6: the eyes of the wolves are larger and brighter in the dark.
+- The story now says why only Edran can put out the candles: neither breath nor water can, a soul answers only to its name, and he cuts one into each arrow. Two new shots in the opening show it, and five lines before levels 11 and 12 and in the ending follow from it, in the three languages.
 
 ## 2.1.1
 

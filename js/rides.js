@@ -22,7 +22,7 @@ function currentRide() {
 }
 // Freezes with the level's clock, like the archer.
 function rideFrame(name) {
-  return loopFrame(name, currLevel ? currLevel.time - remainingTime : 0);
+  return loopFrame(name, levelTime);
 }
 // Hangs from the top of the screen and ends at bottom. Its pieces move with that end, so it is seen being pulled.
 function drawRope(name, x, bottom) {

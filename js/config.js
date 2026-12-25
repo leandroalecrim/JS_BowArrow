@@ -13,6 +13,20 @@ const FRIENDLY_PENALTY = { points: 10, seconds: 5 };
 // More unused arrows than this stay behind when a level starts, so a miss keeps its cost.
 const MAX_CARRIED_ARROWS = 10;
 
+// timed: the clock runs and can end the level. autoReload: the bow takes the next arrow by itself.
+// feathers: whether they protect and can be won. supply: the part of each level's arrows that it gives.
+// reward: only for who has all the names.
+const DIFFICULTIES = [
+  { name: 'easy', timed: false, autoReload: true, feathers: true, supply: 1 },
+  { name: 'normal', timed: true, autoReload: false, feathers: true, supply: 1 },
+  { name: 'hard', timed: true, autoReload: false, feathers: false, supply: 0.6, reward: true },
+];
+// How fast the levels run, as a part of the full speed.
+const GAME_SPEEDS = [1, 0.85, 0.7];
+
+// Whose name comes back with each level won against the clock. The same in every language.
+const SOUL_NAMES = ['Aldith', 'Perrin', 'Ysolt', 'Corwen', 'Hob', 'Maerwyn', 'Garrick', 'Wren', 'Bettany', 'Osric', 'Tobin', 'Oswin'];
+
 // The name and goal of each level are in js/texts/, by its id.
 // targetType names an entry of TARGET_TYPES (js/targets/). stage names what the level has besides targets (js/stages/).
 // ride names what carries the archer up and down (js/rides.js); it is only seen, never hit.
@@ -122,6 +136,10 @@ const SPRITES = {
   archer_draw: { w: 132, h: 112, frames: 24 },
   archer_release: { w: 132, h: 112, frames: 16 },
   archer_empty: { w: 132, h: 112, frames: 16, fps: 12 },
+  // The same, with the cloak of the names.
+  archer_draw_named: { w: 132, h: 112, frames: 24 },
+  archer_release_named: { w: 132, h: 112, frames: 16 },
+  archer_empty_named: { w: 132, h: 112, frames: 16, fps: 12 },
   // The flame gutters once per loop. The last frame of candle_pop is the cold candle left on the grave.
   candle: { w: 20, h: 40, frames: 32, fps: 12 },
   candle_pop: { w: 20, h: 40, frames: 16 },
@@ -202,6 +220,8 @@ const SPRITES = {
   // Oswin has a drawing of his own in each scene. Those without fps play once, along the shot.
   oswin_dying: { w: 120, h: 172, frames: 32 },
   oswin_turning: { w: 176, h: 194, frames: 22 },
+  widow_tries: { w: 184, h: 150, frames: 36 },
+  edran_names: { w: 136, h: 116, frames: 30 },
   oswin_listening: { w: 162, h: 180, frames: 24 },
   oswin_hand: { w: 180, h: 184, frames: 20 },
   oswin_bent: { w: 178, h: 162, frames: 16, fps: 9 },
@@ -248,6 +268,16 @@ const SPRITES = {
   edran_descends: { w: 98, h: 132, frames: 16, fps: 9 },
   oswin_erases: { w: 202, h: 210, frames: 20, fps: 8 },
   edran_listens: { w: 124, h: 156, frames: 12, fps: 6 },
+  // The last scene, of who won every level in Normal (scripts/art/epilogue.js).
+  edran_hauls: { w: 184, h: 118, frames: 16, fps: 12 },
+  edran_chisels: { w: 190, h: 150, frames: 12, fps: 11 },
+  soul_woman: { w: 40, h: 64, frames: 16, fps: 8 },
+  soul_child: { w: 40, h: 64, frames: 16, fps: 8 },
+  soul_elder: { w: 40, h: 64, frames: 16, fps: 8 },
+  soul_smith: { w: 40, h: 64, frames: 16, fps: 8 },
+  name_stone: { w: 34, h: 40, frames: 3 },
+  edran_sits: { w: 110, h: 88, frames: 16, fps: 7 },
+  edran_crowns: { w: 144, h: 116, frames: 26 },
   // Game Over (js/gameover.js): Edran as a candle, along the scene; the crow; what is left behind, by reason.
   edran_candle: { w: 156, h: 214, frames: 20 },
   crow_waits: { w: 48, h: 44, frames: 32, fps: 7 },

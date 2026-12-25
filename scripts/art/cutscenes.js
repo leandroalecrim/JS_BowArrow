@@ -166,6 +166,84 @@ function workshop(p) {
   for (let x = 8; x < WIDTH; x += 46) p.shade(rect(x, TABLE + 13, 44, 50), ['#1a1722', '#241f2b', '#2d2631'], 1);
   for (const x of [20, 150, 330, 402]) p.shade(disk(x, TABLE + 9, 12, 3), TALLOW, 1);
 }
+// A poor kitchen at night. The candle on the table is the only light; js/cutscenes.js sets its flame (WIDOW_FLAME).
+const BOARD = 158;
+function kitchen(p) {
+  p.below(() => 0, '#211d2b');
+  for (const [r, tone] of [[128, '#2a2330'], [94, '#382a33'], [62, '#4b3434'], [36, '#644434']]) p.fill(disk(258, 100, r, r * 0.9), tone);
+  // Uneven stones, some of them caught by the light
+  for (let row = 0; row < 11; row++) for (let x = row % 2 ? -14 : 0; x < WIDTH; x += 34) {
+    if (p.random() < 0.5) continue;
+    const near = Math.hypot(x + 16 - 258, row * 15 + 7 - 100);
+    p.shade(rect(x + 1, row * 15 + 1, 31, 13), near < 70 ? ['#4b3434', '#5a3e38', '#745040'] : near < 125 ? ['#2a2330', '#3a2d36', '#4b3a3e'] : ['#1d1a27', '#262130', '#302a39'], 1);
+  }
+  // Window: the moon, and bars
+  p.shade(rect(40, 26, 50, 62), TIMBER, 2);
+  p.fill(rect(45, 31, 40, 52), '#2b3350');
+  p.fill(disk(72, 47, 8), '#93a1b4');
+  p.fill(join(rect(64, 31, 3, 52), rect(45, 56, 40, 3)), TIMBER[0]);
+  // Shelf with bowls, and herbs hung to dry
+  p.shade(rect(322, 66, 104, 5), TIMBER, 1);
+  for (const [x, wide, tall] of [[330, 20, 11], [358, 14, 19], [380, 22, 9], [408, 12, 15]]) { p.shade(rect(x, 66 - tall, wide, tall), ['#3a2c34', '#5d4540', '#856350'], 2); p.shade(rect(x - 1, 64 - tall, wide + 2, 3), ['#3a2c34', '#6b4d40', '#97725a'], 1); }
+  p.shade(rect(0, 8, WIDTH, 9), TIMBER, 2);
+  for (const [x, size] of [[132, 26], [152, 34], [340, 22], [372, 28]]) { p.fill(rect(x, 17, 1, 9), TIMBER[2]); for (let i = -3; i <= 3; i++) p.fill(line(x, 25, x + i * 2.4, 25 + size - Math.abs(i) * 3, 2, 1), ['#3d4a42', '#55604c'][Math.abs(i) % 2]); }
+  // An empty chair across the table, and the bowl nobody uses
+  p.shade(join(rect(330, 92, 6, 90), rect(384, 92, 6, 90)), ['#2b2028', '#4a3632', '#6b4d40'], 2);
+  for (const y of [97, 113]) p.shade(rect(335, y, 50, 7), ['#2b2028', '#4a3632', '#6b4d40'], 1);
+  for (const x of [346, 358, 370]) p.shade(rect(x, 120, 4, 60), ['#2b2028', '#4a3632', '#6b4d40'], 1);
+  // Table
+  p.shade(rect(0, BOARD, WIDTH, 13), ['#3a2c34', '#6b4a3c', '#97725a'], 2);
+  p.fill(disk(258, BOARD + 5, 64, 4), '#b08560');
+  p.below(() => BOARD + 13, '#1b1722');
+  for (let x = 8; x < WIDTH; x += 52) p.shade(rect(x, BOARD + 14, 50, 40), ['#181420', '#211c29', '#2a2431'], 1);
+  p.shade(polygon([340, 147], [374, 147], [367, 160], [347, 160]), ['#3a2c34', '#5d4540', '#856350'], 2);
+  p.shade(rect(338, 145, 38, 4), ['#5d4540', '#856350', '#b08a68'], 1);
+  // The candle, in a clay dish
+  p.shade(disk(258, BOARD + 4, 21, 5), ['#5d4540', '#856350', '#b08a68'], 2);
+  p.shade(rect(249, 118, 18, 42), TALLOW, 3);
+  for (const [x, tall] of [[247, 22], [254, 12], [264, 28]]) p.shade(join(rect(x, 119, 5, tall), disk(x + 2.5, 119 + tall, 2.5, 3)), TALLOW, 1);
+  p.fill(disk(258, 118, 9, 2.4), '#e2cfa4');
+  p.fill(rect(257, 112, 2, 6), '#231f2c');
+}
+// The oldest grave of the hill, close, with its candle. js/cutscenes.js lights its letters, which have the same places.
+const FIRST_NAME = { x: 262, y: 88, size: 3, step: 18 };
+const LETTERS = {
+  A: ['.###.', '#...#', '#...#', '#####', '#...#', '#...#', '#...#'], L: ['#....', '#....', '#....', '#....', '#....', '#....', '#####'], D: ['####.', '#...#', '#...#', '#...#', '#...#', '#...#', '####.'],
+  I: ['#####', '..#..', '..#..', '..#..', '..#..', '..#..', '#####'], T: ['#####', '..#..', '..#..', '..#..', '..#..', '..#..', '..#..'], H: ['#...#', '#...#', '#...#', '#####', '#...#', '#...#', '#...#'],
+};
+function firstGrave(p) {
+  p.sky(NIGHT, 150);
+  p.moon(78, 46, 21, ['#2c3553', '#36415f', '#46526f']);
+  p.cloud(170, 40, 92, ['#29304b', '#364060', '#465273']);
+  p.cloud(396, 26, 60, ['#232942', '#2f3856', '#3d4868']);
+  p.below(ridge(p.random, 136, 12, 110), '#262d47');
+  for (let x = -4; x < WIDTH; x += p.random(16, 34)) p.pine(x, 160 + p.random(-3, 4), p.random(26, 48), ['#171b2d', '#1c2137', '#242a43']);
+  p.below(ridge(p.random, 162, 5, 140), '#1c2236', '#2b334d', 1);
+  const far = ['#1f2439', '#2f3652', '#465070'];
+  for (const [x, tall, wide] of [[12, 26, 17], [44, 34, 19], [86, 22, 16], [206, 30, 18], [412, 28, 19]]) p.shade(join(rect(x, 172 - tall, wide, tall), disk(x + wide / 2, 172 - tall, wide / 2, 7)), far, 2);
+  p.bareTree(420, 176, 128, '#151928', -0.14);
+  p.below(ridge(p.random, 180, 1.6, 120), '#252b42', '#3b4563', 1);
+  // The stone: a round head, a worn edge, moss and a crack
+  const tones = ['#343a55', '#50587a', '#7a86a6'];
+  const shape = grow => join(rect(243 - grow, 74, 140 + 2 * grow, 118), disk(313, 74, 70 + grow, 40 + grow));
+  p.shade(shape(0), tones, 4);
+  p.fill({ box: [248, 40, 378, 190], has: (x, y) => shape(-7).has(x, y) && !shape(-9).has(x, y) }, tones[0]);
+  for (let i = 0; i < 70; i++) { const [x, y] = [p.random(258, 368), p.random(46, 186)]; if (shape(-10).has(x, y)) p.fill(rect(Math.round(x), Math.round(y), 1 + i % 3, 1), i % 2 ? '#454d6d' : '#5f6888'); }
+  p.fill(join(rect(311, 50, 4, 26), rect(303, 57, 20, 4)), tones[0]);
+  p.fill(join(rect(312, 51, 1, 25), rect(304, 58, 19, 1)), '#2a2f47');
+  [...'ALDITH'].forEach((letter, i) => LETTERS[letter].forEach((row, dy) => [...row].forEach((dot, dx) => {
+    if (dot !== '#') return;
+    const [x, y] = [FIRST_NAME.x + i * FIRST_NAME.step + dx * 3, FIRST_NAME.y + dy * 3];
+    p.fill(rect(x + 1, y + 1, 3, 3), '#8d98b6');
+    p.fill(rect(x, y, 3, 3), '#23283e');
+  })));
+  for (const [y, wide] of [[122, 72], [131, 54]]) for (let x = 313 - wide / 2; x < 313 + wide / 2; x += p.random(4, 9)) p.fill(rect(Math.round(x), y + Math.round(p.random(0, 2)), 3, 2), tones[0]);
+  p.fill(join(line(383, 112, 362, 122, 2, 1), line(362, 122, 365, 136, 1), line(365, 136, 350, 152, 1)), '#2a2f47');
+  for (let i = 0; i < 40; i++) p.fill(disk(p.random(244, 296), p.random(168, 188), p.random(1, 4), 2), ['#3f4a48', '#4d5b4e'][i % 2]);
+  p.shade(rect(234, 184, 158, 10), ['#2a2f47', '#434b6a', '#69749a'], 2);
+  p.below(ridge(p.random, 192, 1.2, 90), '#222840', '#36405c', 1);
+  p.grass(() => 188, ['#28304a', '#303a55', '#1c2236'], 170, 6);
+}
 // The road to the house, at night. The window is still lit.
 const ROAD = 186;
 function road(p) {
@@ -805,7 +883,85 @@ function slabs(p) {
   for (const x of [16, 38, 410]) taper(p, x, 192, Math.round(p.random(8, 20)), false);
 }
 
+// The last scene. The road up to the cemetery, at dusk.
+const DUSK = ['#262a49', '#373659', '#554663', '#7f5a68', '#aa7868'];
+function hill(p) {
+  p.sky(DUSK, 140);
+  p.cloud(40, 40, 120, ['#373659', '#554663', '#7f5a68']);
+  p.cloud(250, 62, 90, ['#41395c', '#665067', '#93686a']);
+  for (const [x, y] of [[180, 14], [222, 28], [300, 12], [372, 30], [140, 24], [26, 12]]) p.fill(rect(x, y, 1, 1), '#d8cbae');
+  p.below(ridge(p.random, 126, 10, 80), '#453c59');
+  p.below(ridge(p.random, 142, 6, 120), '#332f4a');
+  for (let x = 0; x < 250; x += p.random(12, 26)) p.pine(x, 154 + p.random(-4, 4), p.random(18, 36), ['#201f35', '#282740', '#38344f']);
+  const ground = x => 186 - 26 * Math.max(0, (x - 250) / 190) ** 1.4;
+  // The gate of the cemetery, open
+  for (const x of [342, 410]) {
+    p.shade(rect(x, ground(x) - 62, 15, 70), ['#252440', '#3b385a', '#6a5a72'], 2);
+    p.shade(rect(x - 3, ground(x) - 67, 21, 6), ['#252440', '#3b385a', '#6a5a72'], 1);
+    p.shade(disk(x + 7.5, ground(x) - 73, 6, 6), ['#252440', '#3b385a', '#6a5a72'], 1);
+  }
+  p.bareTree(300, 184, 104, '#201f35', -0.12);
+  p.below(ground, '#2a2840', '#5a4c66', 1);
+  p.grass(x => ground(x) - 6, ['#38344f', '#46405c', '#201f35'], 170, 5);
+  // The track of the sledge
+  for (let i = 0; i < 40; i++) p.fill(rect(i * 11 + p.random(-3, 3), ground(i * 11) + 12 + p.random(0, 3), p.random(4, 9), 1), '#46405c');
+}
+// One stone, close. js/cutscenes.js cuts the name on it.
+function headstone(p) {
+  p.sky(['#1f2340', '#2a2c4c', '#3a3658', '#524560'], 210);
+  for (let i = 0; i < 26; i++) p.fill(rect(p.random(0, 440), p.random(0, 90), 1, 1), ['#8f93b0', '#d8cbae'][i % 2]);
+  p.below(ridge(p.random, 150, 8, 90), '#26253e');
+  const stone = ['#3a3f58', '#5c637e', '#8b93ac'];
+  p.shade(join(rect(84, 60, 236, 160), disk(202, 60, 118, 46)), stone, 4);
+  p.shade(cut(join(rect(94, 64, 216, 160), disk(202, 64, 108, 40)), join(rect(97, 66, 210, 160), disk(202, 66, 105, 38))), ['#454b66', '#4d536e', '#727a95'], 1);
+  for (let i = 0; i < 70; i++) p.fill(rect(p.random(100, 304), p.random(44, 205), p.random(1, 4), 1), ['#525972', '#69708b'][i % 2]);
+  // A crow's feather, cut above the name
+  p.fill(line(186, 58, 224, 40, 1), '#3a3f58');
+  for (let i = 0; i < 6; i++) p.fill(join(line(194 + i * 5, 54 - i * 2.4, 199 + i * 5, 46 - i * 2.4, 1), line(194 + i * 5, 54 - i * 2.4, 202 + i * 5, 56 - i * 2.4, 1)), '#3a3f58');
+  for (const [x, y, r] of [[90, 200, 14], [108, 208, 16], [312, 204, 12], [300, 210, 10]]) p.shade(disk(x, y, r, r * 0.6), ['#2f3a38', '#4b5a4b', '#6b7a5c'], 2);
+  p.below(ridge(p.random, 202, 2, 60), '#1f2036');
+  p.grass(() => 192, ['#2f2f49', '#3c3a55', '#1a1b2e'], 120, 9);
+}
+// The twelve graves at night. js/cutscenes.js sets the stones and who stands by them.
+function twelve(p) {
+  p.sky(['#161a30', '#1b203a', '#222847', '#2b3354'], 120);
+  for (let i = 0; i < 90; i++) p.fill(rect(p.random(0, 440), p.random(0, 84), 1, 1), ['#6f7898', '#a5adc4', '#f1e0b2'][i % 3]);
+  p.moon(338, 34, 14, ['#232a48', '#2a3252', '#333d60']);
+  p.below(ridge(p.random, 92, 8, 100), '#1b2038');
+  for (let x = 0; x < WIDTH; x += p.random(16, 30)) p.pine(x, 104 + p.random(-3, 3), p.random(20, 40), ['#12162a', '#171c33', '#222944']);
+  p.below(ridge(p.random, 106, 2, 140), '#20263f', '#37415f', 1);
+  p.below(ridge(p.random, 154, 2, 120), '#1b2037', '#303955', 1);
+  p.grass(() => 104, ['#2b334f', '#37415f', '#151a2e'], 220, 4);
+}
+// The twelfth stone, under the great tree, as the sun comes up.
+function lastStone(p) {
+  p.sky(['#3f4468', '#6a5c7c', '#a07e88', '#d3a58f', '#ecc9a0'], 150);
+  p.fill(disk(330, 142, 54), '#efcfa2');
+  p.fill(disk(330, 142, 36), '#f6dfb4');
+  p.fill(disk(330, 142, 20), '#fdf0cf');
+  p.cloud(210, 36, 110, ['#6a5c7c', '#a07e88', '#d8ab95']);
+  p.below(ridge(p.random, 142, 8, 90), '#7a6680');
+  p.below(ridge(p.random, 158, 4, 110), '#584f6e');
+  // Only its trunk and lower branches are in sight, with the first leaves in a hundred years.
+  p.fill(polygon([22, 190], [36, 120], [30, 0], [66, 0], [64, 110], [82, 190]), '#352f49');
+  p.fill(polygon([28, 186], [40, 120], [34, 0], [42, 0], [47, 120], [40, 186]), '#574a63');
+  p.fill(join(line(60, 60, 128, 22, 9, 3), line(100, 38, 150, 40, 4, 1), line(34, 40, -6, 14, 8, 4), line(120, 26, 168, 6, 3, 1)), '#352f49');
+  for (let i = 0; i < 80; i++) { const at = p.random(); p.fill(disk(70 + at * 100 + p.random(-8, 8), 50 - at * 40 + p.random(-9, 9), p.random(1.5, 3.2)), ['#4d6156', '#6f8767', '#a3ab78'][i % 3]); }
+  p.below(ridge(p.random, 184, 2, 120), '#433d58', '#a3838a', 1);
+  p.grass(() => 180, ['#5d5670', '#7b6b7c', '#353049'], 190, 6);
+  // The stone: plain, and smaller than a king would want
+  const stone = ['#565a76', '#858aa2', '#c9b8b2'];
+  p.shade(rect(238, 122, 76, 66), stone, 3);
+  p.shade(rect(231, 184, 90, 9), stone, 2);
+  p.shade(rect(234, 118, 84, 7), stone, 1);
+  p.fill(rect(246, 162, 60, 1), stone[0]);
+}
+
 const CUTSCENE_PICTURES = {
+  hill: [hill, 248],
+  headstone: [headstone, 249],
+  twelve: [twelve, 250],
+  last_stone: [lastStone, 251],
   lane: [lane, 231],
   vigil: [vigil, 232],
   feast: [feast, 233],
@@ -836,6 +992,8 @@ const CUTSCENE_PICTURES = {
   embers: [lights('#1c1822', ['#221b26', '#2e212a', '#3d2a2c', '#553528', '#7c4326']), 210],
   gloom: [lights('#171a2a', ['#1b1f32', '#212740', '#29314e', '#34405f', '#445274']), 211],
   workshop: [workshop, 202],
+  kitchen: [kitchen, 248],
+  first_grave: [firstGrave, 249],
   road: [road, 203],
   cottage: [cottage, 204],
   valley: [valley(false), 205],
@@ -849,4 +1007,4 @@ function drawCutscenePicture(name) {
   draw(picture);
   return { width: WIDTH, height: HEIGHT, pixels: picture.pixels };
 }
-module.exports = { CUTSCENE_PICTURES, NICHES, drawCutscenePicture };
+module.exports = { CUTSCENE_PICTURES, NICHES, FIRST_NAME, LETTERS, drawCutscenePicture };
