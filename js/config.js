@@ -90,7 +90,7 @@ const LEVELS = [
   {
     id: 6,
     targetType: 'wolf', targets: 24, arrow: 20, time: 90, speed: 94, stage: 'pines',
-    scene: 'dark_forest', ride: 'rope', background: '#445266', moon: { x: 300, y: 50, r: 56, cold: true }, shade: '#a09cb8',
+    scene: 'dark_forest', ride: 'trail', background: '#445266', moon: { x: 300, y: 28, r: 56, cold: true }, shade: '#a09cb8',
   },
   {
     id: 7,
@@ -145,6 +145,13 @@ const SPRITES = {
   archer_draw_named: { w: 132, h: 112, frames: 24 },
   archer_release_named: { w: 132, h: 112, frames: 16 },
   archer_empty_named: { w: 132, h: 112, frames: 16, fps: 12 },
+  // Without the legs, for the level where he walks (edran_steps).
+  archer_draw_walk: { w: 132, h: 112, frames: 24 },
+  archer_release_walk: { w: 132, h: 112, frames: 16 },
+  archer_empty_walk: { w: 132, h: 112, frames: 16, fps: 12 },
+  archer_draw_named_walk: { w: 132, h: 112, frames: 24 },
+  archer_release_named_walk: { w: 132, h: 112, frames: 16 },
+  archer_empty_named_walk: { w: 132, h: 112, frames: 16, fps: 12 },
   // The flame gutters once per loop. The last frame of candle_pop is the cold candle left on the grave.
   candle: { w: 20, h: 40, frames: 32, fps: 12 },
   candle_pop: { w: 20, h: 40, frames: 16 },
@@ -217,7 +224,8 @@ const SPRITES = {
   vine: { w: 20, h: 24, frames: 1 },
   perch_vine: { w: 70, h: 66, frames: 16, fps: 8 },
   raft: { w: 124, h: 40, frames: 16, fps: 7 },
-  perch_rope: { w: 70, h: 66, frames: 16, fps: 7 },
+  // Edran on foot: standing, then short, middle and long steps, 20 frames each.
+  edran_steps: { w: 88, h: 64, frames: 61 },
   crows: { w: 122, h: 64, frames: 16, fps: 14 },
   // Cutscenes.
   edran_back: { w: 74, h: 112, frames: 32, fps: 16 },

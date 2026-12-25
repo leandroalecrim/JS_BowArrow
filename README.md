@@ -137,7 +137,8 @@ In each level something carries the archer up and down, chosen to fit the scene 
 | 1, 2, 7 | Wooden lift with a rope, a wheel and a counterweight | Graveyard, village and tournament have builders; the graveyard's counterweight is a coffin, and the tournament's lift has cloth in its colors |
 | 5 | The mill's sack hoist | It takes the grain up in real mills |
 | 9, 11, 12 | Iron lift on chains | The furnaces, the crypt and the king's hall have iron of their own |
-| 3, 6 | A log tied to a vine or a rope | The trees of the garden and the pines hold it |
+| 3 | A log tied to a vine | The trees of the garden hold it |
+| 6 | Nothing: he walks along a trail | The wood is open ground seen from a little above, so up is away for him and for the wolves. His steps follow how far he moves (`js/stages/pines.js`), and his legs are a sprite of their own |
 | 4 | A raft | The lake is seen from above, so up is away and down is closer |
 | 8, 10 | A flock of crows with a net | Open sky and open ground, with nothing to hang from |
 

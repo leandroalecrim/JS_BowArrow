@@ -472,22 +472,37 @@ function windmills(p) {
   p.night([86, 98, 128], 0.76);
   p.liftPosts(['#3b4258', '#4f586f', '#68728a'], 'rungs');
 }
+// Open ground among the pines, seen from a little above: up is away. Both the archer and the wolves run on it, so it
+// starts above the highest place where either has its feet.
 function darkForest(p) {
-  p.sky(NIGHT_SKY, 130);
-  p.moon(300, 50, 24);
-  for (let x = -10; x < WIDTH; x += p.random(26, 44)) p.pine(x, 122, p.random(70, 130), ['#424d67', '#4a5670', '#556279']);
-  // One slope after another, down to the archer
-  for (let i = 0; i < 6; i++) {
-    const slope = ridge(p.random, 116 + i * 88, 9, 190);
-    p.below(slope, ['#445266', '#404e62'][i % 2], '#53626f', 4);
-    p.grass(slope, ['#4d5c6e', '#394659', '#586875'], 90, 7, 86);
-    for (let x = p.random(110, 190); x < WIDTH; x += p.random(130, 250)) {
-      const y = slope(Math.min(799, x)) + 6;
-      if (p.random() < 0.6) p.pine(x, y, p.random(70, 112), ['#3b465c', '#434f66', '#4e5b72']);
-      else p.bush(x, y + 2, p.random(40, 70), ['#3b4659', '#445063', '#4f5d70'], 26);
-    }
+  p.sky(NIGHT_SKY, 70);
+  p.moon(300, 28, 20);
+  for (let x = -10; x < WIDTH; x += p.random(20, 36)) p.pine(x, 64, p.random(38, 62), ['#424d67', '#4a5670', '#556279']);
+  p.below(ridge(p.random, 58, 3, 190), '#445266', '#53626f', 3);
+  // Soft patches of needles instead of slopes, wider and farther apart as they come closer
+  for (let y = 72; y < HEIGHT; y += p.random(9, 15)) {
+    const near = y / HEIGHT;
+    p.fill(disk(p.random(0, WIDTH), y, p.random(50, 90) * (0.6 + near), p.random(3, 5) * (0.6 + near)), ['#404e62', '#48566a'][Math.floor(p.random(0, 2))]);
   }
-  p.bough(['#38425a', '#434e67', '#56617b']);
+  p.grass(() => 62, ['#4d5c6e', '#394659', '#586875'], 430, 7, HEIGHT);
+  // The trail that the archer walks, worn and pale, with its ruts
+  const middle = y => 46 + 4 * Math.sin(y / 70) + 2 * Math.sin(y / 23);
+  const half = y => 30 + 12 * y / HEIGHT;
+  const trail = grow => ({ box: [0, 60, 110, HEIGHT], has: (x, y) => Math.abs(x - middle(y)) < half(y) + grow + 1.6 * Math.sin(y / 11) + 0.9 * Math.sin(y / 4.3) });
+  p.fill(trail(4), '#404e62');
+  p.fill(trail(0), '#535c6b');
+  for (const side of [-0.45, 0.4]) p.fill({ box: [0, 62, 110, HEIGHT], has: (x, y) => Math.abs(x - middle(y) - side * half(y)) < 3 + Math.sin(y / 9) }, '#4a5363');
+  for (let i = 0; i < 70; i++) {
+    const y = p.random(68, HEIGHT);
+    p.fill(disk(middle(y) + p.random(-0.9, 0.9) * half(y), y, p.random(1.5, 4), 1.4), ['#626b79', '#454e5f'][i % 2]);
+  }
+  // Pines and bushes, the farthest first, none on the trail
+  const plants = [];
+  for (let y = 84; y < HEIGHT + 20; y += 17) plants.push([p.random(140, WIDTH), y]);
+  for (const [x, y] of plants) {
+    if (p.random() < 0.5) p.pine(x, y, 52 + 62 * y / HEIGHT, ['#3b465c', '#434f66', '#4e5b72']);
+    else p.bush(x, y, 26 + 34 * y / HEIGHT, ['#3b4659', '#445063', '#4f5d70'], 14 + 10 * y / HEIGHT);
+  }
 }
 function ashValley(p) {
   p.sky(NIGHT_SKY, 90, 4);

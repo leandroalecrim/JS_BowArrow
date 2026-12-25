@@ -14,7 +14,7 @@ const RIDES = {
   crypt_lift: { draw: drawLift, floor: 'lift_iron', rope: 'chain', pulley: 'pulley_iron', weight: 'weight_iron' },
   vine: { draw: drawPerch, rope: 'vine', perch: 'perch_vine' },
   raft: { draw: drawRaft },
-  rope: { draw: drawPerch, rope: 'rope', perch: 'perch_rope' },
+  trail: { draw: drawSteps, walks: true },
   crows: { draw: drawCrows },
 };
 function currentRide() {
@@ -43,6 +43,22 @@ function drawLift({ floor, rope, pulley, weight }) {
 function drawPerch({ rope, perch }) {
   drawRope(rope, 47, bow.y + FLOOR + 6);
   drawSprite(perch, { x: 12, y: bow.y + FLOOR }, rideFrame(perch));
+}
+// On the ground of the pines up is away too, and he goes there on his own feet. The level keeps the step (js/stages/pines.js).
+function drawSteps() {
+  drawShadow(46, bow.y + FLOOR + 3, 66, 0.4);
+  drawSprite('edran_steps', { x: 0, y: bow.y + 52 }, stage.step);
+}
+// What stands on the ground darkens it: a flat oval, in whole pixels, by its middle.
+function drawShadow(x, y, width, alpha) {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = '#0c0f1c';
+  for (let row = -4; row <= 4; row++) {
+    const half = Math.round(width / 2 * Math.sqrt(1 - (row / 5) ** 2));
+    ctx.fillRect(Math.round(x) - half, Math.round(y) + row, half * 2, 1);
+  }
+  ctx.restore();
 }
 // On the lake up is away and down is closer: he drifts over the water, and nothing hangs.
 function drawRaft() {
