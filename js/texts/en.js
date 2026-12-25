@@ -107,7 +107,7 @@ TEXTS.en = {
     2: { name: 'Nobody Sleeps', goal: 'Shoot the wax servants at the windows. Hitting a villager costs points and time.' },
     3: { name: 'The Wax Garden', goal: 'Shoot the statues while they are awake. Halfway, they turn to stone again for a moment. Melting wax also takes the ones beside them.' },
     4: { name: 'Drowned Candles', goal: 'Put out the amber flames, two at a time. A pale flame shot too soon lights the last one again.' },
-    5: { name: 'The Bone Mill', goal: 'Shoot between the moving bones to break the chains of the souls.' },
+    5: { name: 'The Bone Mill', goal: 'Break the chains of the souls. The columns of bones move and then rest lined up: shoot through the openings.' },
     6: { name: 'Eyes in the Pines', goal: 'Shoot or dodge the wax wolves. Your lantern only shows them for a moment.' },
     7: { name: 'The Hollow Joust', goal: 'Break the shield of each knight, then put out its flame. Get out of their way: they come back.' },
     8: { name: 'Crow Road', goal: 'Shoot the giant moths. Each one splits in two. Do not let them touch you.' },
