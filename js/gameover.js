@@ -43,7 +43,7 @@ function drawGameOver() {
   drawSprite('left_behind', { x: leftBehind[0], y: leftBehind[1] }, Math.max(0, LEFT_BEHIND.indexOf(defeatReason)));
   ctx.restore();
   // The night of the unlit niche, and the flame that trembles once it burns.
-  drawNight(0.7 * (1 - light) + 0.03 * light * (1 + Math.sin(t * 7) * Math.sin(t * 3.1)), '#070a18');
+  drawNight(0.7 * (1 - light) + (reducedMotion() ? 0 : 0.03) * light * (1 + Math.sin(t * 7) * Math.sin(t * 3.1)), '#070a18');
   if (light > 0) {
     ctx.save();
     ctx.scale(2, 2);

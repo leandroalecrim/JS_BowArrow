@@ -9,6 +9,8 @@ const SOUND_KEY = 'bowArrow.sound';
 const LEFT_HANDED_KEY = 'bowArrow.leftHanded';
 const DRAG_PRESET_KEY = 'bowArrow.dragPreset';
 const LANGUAGE_KEY = 'tallowKing.language';
+const DIFFICULTY_KEY = 'tallowKing.difficulty';
+const GAME_SPEED_KEY = 'tallowKing.gameSpeed';
 
 function readStored(key) {
   try { return localStorage.getItem(key); } catch { return null; }
@@ -33,6 +35,15 @@ function readDragPreset() {
   const saved = readStored(DRAG_PRESET_KEY);
   const parsed = Number(saved);
   return saved !== null && Number.isInteger(parsed) && parsed >= 0 && parsed < DRAG_PRESETS.length ? parsed : 1;
+}
+// Normal, unless the player chose another: it is how every earlier version was played.
+function readDifficulty() {
+  const saved = readStored(DIFFICULTY_KEY);
+  return DIFFICULTIES.find(({ name }) => name === saved) ?? DIFFICULTIES.find(({ name }) => name === 'normal');
+}
+function readGameSpeed() {
+  const saved = Number(readStored(GAME_SPEED_KEY));
+  return GAME_SPEEDS.includes(saved) ? saved : 1;
 }
 function readCheckpoint() {
   try {

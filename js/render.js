@@ -51,7 +51,7 @@ function drawSprite(name, { x, y }, frame = 0, alpha = 1) {
   ctx.restore();
 }
 function drawArcher() {
-  const alpha = protectionTime > 0 ? 0.45 + 0.55 * (Math.floor(protectionTime * 12) % 2) : 1;
+  const alpha = protectionTime <= 0 ? 1 : reducedMotion() ? 0.6 : 0.45 + 0.55 * (Math.floor(protectionTime * 12) % 2);
   const { name, frame } = archerFrame();
   drawSprite(name, { x: bow.x + ARCHER_OFFSET.x, y: bow.y + ARCHER_OFFSET.y }, frame, alpha);
 }
@@ -60,7 +60,7 @@ function archerFrame() {
   const time = bow.animationTime ?? BOW_DRAW_TIME;
   if (!bow.empty) return { name: 'archer_draw', frame: onceFrame('archer_draw', time, BOW_DRAW_TIME) };
   if (time < BOW_RELEASE_TIME) return { name: 'archer_release', frame: onceFrame('archer_release', time, BOW_RELEASE_TIME) };
-  return { name: 'archer_empty', frame: loopFrame('archer_empty', currLevel.time - remainingTime) };
+  return { name: 'archer_empty', frame: loopFrame('archer_empty', levelTime) };
 }
 function drawArrow(arrow) {
   const { flight } = arrow;

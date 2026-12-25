@@ -1,6 +1,7 @@
 // Game rules: state changes, level flow, scoring and the simulation step.
 let previousTimestamp = null;
 let accumulator = 0;
+const MENU_DELAY = 1;
 
 function resetClock() {
   previousTimestamp = null;
@@ -13,7 +14,10 @@ function setState(next) {
   movementPointer = null;
   keys.clear();
   resetClock();
+  // Not at once: a key pressed for the last shot must not choose something in the menu.
+  menuDelay = ['transition', 'lost', 'won'].includes(next) ? MENU_DELAY : 0;
   updateInfo();
+  announceMenu();
   syncScreenWakeLock();
 }
 
@@ -60,6 +64,8 @@ function startLevel(index) {
   levelIndex = index;
   currLevel = LEVELS[index];
   remainingTime = currLevel.time;
+  levelTime = 0;
+  untimed = !difficulty.timed;
   arrowsLeft = Math.min(MAX_CARRIED_ARROWS, arrowsLeft) + currLevel.arrow;
   levelHits = 0;
   protectionTime = 0;
@@ -114,7 +120,7 @@ function leaveReplay() {
   replaying = false;
   currLevel = null;
   stage = null;
-  levelIndex = score = arrowsLeft = magicFeathers = remainingTime = protectionTime = feedbackTime = 0;
+  levelIndex = score = arrowsLeft = magicFeathers = remainingTime = levelTime = protectionTime = feedbackTime = 0;
   arrows = [];
   targets = [];
   globs = [];
@@ -142,7 +148,7 @@ function pauseOrResume() {
   focusGame();
 }
 function finishLevel() {
-  score += Math.ceil(remainingTime) * 10 + arrowsLeft * 10;
+  score += (untimed ? 0 : Math.ceil(remainingTime) * 10) + arrowsLeft * 10;
   updateHighScore();
   if (replaying) {
     setState('transition');
@@ -187,9 +193,7 @@ function shootOrReload() {
   feedbackTime = 0.25;
   feedbackAction = bow.empty ? 'reload' : 'shoot';
   if (bow.empty) {
-    playSound('reload');
-    bow.empty = false;
-    bow.animationTime = 0;
+    reloadBow();
   } else {
     playSound('shoot');
     // The arrow leaves from the resting string.
@@ -200,12 +204,30 @@ function shootOrReload() {
   }
   updateInfo();
 }
+function reloadBow() {
+  playSound('reload');
+  bow.empty = false;
+  bow.animationTime = 0;
+}
+// In the middle of a level too: the clock stops where it is, or goes on from there.
+function changeDifficulty() {
+  difficulty = DIFFICULTIES[(DIFFICULTIES.indexOf(difficulty) + 1) % DIFFICULTIES.length];
+  if (!difficulty.timed) untimed = true;
+  writeStored(DIFFICULTY_KEY, difficulty.name);
+  updateDifficulty();
+  updateInfo();
+}
+function changeGameSpeed() {
+  gameSpeed = GAME_SPEEDS[(GAME_SPEEDS.indexOf(gameSpeed) + 1) % GAME_SPEEDS.length];
+  writeStored(GAME_SPEED_KEY, String(gameSpeed));
+  updateDifficulty();
+}
 function registerTargetHit(t) {
   t.hit = true;
   t.popTime = 0;
   if (t.friendly) {
     score = Math.max(0, score - FRIENDLY_PENALTY.points);
-    remainingTime = Math.max(0, remainingTime - FRIENDLY_PENALTY.seconds);
+    if (difficulty.timed) remainingTime = Math.max(0, remainingTime - FRIENDLY_PENALTY.seconds);
   } else if (t.paid) {
     // Lit again after a first hit: only the arrow comes back.
     arrowsLeft++;
@@ -237,13 +259,16 @@ function receivePlayerHit() {
 function updateTimers(dt) {
   feedbackTime = Math.max(0, feedbackTime - dt);
   protectionTime = Math.max(0, protectionTime - dt);
-  remainingTime = Math.max(0, remainingTime - dt);
+  levelTime += dt;
+  if (difficulty.timed) remainingTime = Math.max(0, remainingTime - dt);
   if (remainingTime < 1e-9) remainingTime = 0;
 }
 function updateBow(dt) {
   const direction = (keys.has('ArrowDown') ? 1 : 0) - (keys.has('ArrowUp') ? 1 : 0);
-  moveBowTo(bow.y + direction * BOW_SPEED * dt);
+  // At the player's pace, like the mouse and the finger, however slow the level runs.
+  moveBowTo(bow.y + direction * BOW_SPEED * dt / gameSpeed);
   if (bow.animationTime !== null) bow.animationTime = Math.min(BOW_DRAW_TIME, bow.animationTime + dt);
+  if (difficulty.autoReload && bow.empty && arrowsLeft > 0 && bow.animationTime >= BOW_RELEASE_TIME) reloadBow();
 }
 function updateTargets(dt) {
   for (const t of targets) {
@@ -301,6 +326,10 @@ function resolveEnemyContact() {
   }
 }
 function update(dt) {
+  if (menuDelay > 0) {
+    menuDelay = Math.max(0, menuDelay - dt);
+    if (menuDelay < 1e-9) focusMenu();
+  }
   if (state === 'cutscene') return updateCutscene(dt);
   if (state === 'lost') return updateGameOver(dt);
   if (state === 'countdown') {

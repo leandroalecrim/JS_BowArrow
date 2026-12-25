@@ -13,6 +13,10 @@ let cutscene = null;
 let levelIndex = 0;
 let currLevel = null;
 let remainingTime = 0;
+// Seconds played in it. Animations follow this clock, which runs even without a time limit.
+let levelTime = 0;
+// Whether any part of it was played without the time limit. Then the time left gives no points.
+let untimed = false;
 let levelHits = 0;
 let arrows = [];
 let targets = [];
@@ -40,3 +44,7 @@ let feedbackAction = '';
 let soundEnabled = readStored(SOUND_KEY) !== 'off';
 let leftHanded = readStored(LEFT_HANDED_KEY) === 'yes';
 let dragPreset = readDragPreset();
+let difficulty = readDifficulty();
+let gameSpeed = readGameSpeed();
+// Seconds until the menu that ends a level takes the focus (js/game.js).
+let menuDelay = 0;

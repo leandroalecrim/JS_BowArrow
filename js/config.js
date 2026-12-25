@@ -13,6 +13,14 @@ const FRIENDLY_PENALTY = { points: 10, seconds: 5 };
 // More unused arrows than this stay behind when a level starts, so a miss keeps its cost.
 const MAX_CARRIED_ARROWS = 10;
 
+// timed: the clock runs and can end the level. autoReload: the bow takes the next arrow by itself.
+const DIFFICULTIES = [
+  { name: 'easy', timed: false, autoReload: true },
+  { name: 'normal', timed: true, autoReload: false },
+];
+// How fast the levels run, as a part of the full speed.
+const GAME_SPEEDS = [1, 0.85, 0.7];
+
 // The name and goal of each level are in js/texts/, by its id.
 // targetType names an entry of TARGET_TYPES (js/targets/). stage names what the level has besides targets (js/stages/).
 // ride names what carries the archer up and down (js/rides.js); it is only seen, never hit.

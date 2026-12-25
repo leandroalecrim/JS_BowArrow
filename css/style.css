@@ -344,7 +344,8 @@ canvas:focus-visible { outline: 2px solid var(--accent); }
     .stat { height: 32px; }
     .settings-panel { display: grid; grid-template-columns: 1fr 1fr; width: min(560px, 100vw - 16px); padding: 4px 12px 8px; }
     .settings-panel :is(h2, p) { grid-column: 1 / -1; }
-    .settings-panel .back { grid-column: 1 / -1; justify-self: center; margin: 0; }
+    .settings-panel #wakeStatus { grid-column: 1; align-self: center; }
+    .settings-panel .back { justify-self: center; margin: 0; }
 }
 /* Narrow windows have height to spare: the numbers get a row of their own. */
 @media (max-width: 600px) and (orientation: portrait) {

@@ -94,7 +94,10 @@ cnv.addEventListener('blur', () => keys.clear());
 
 // Leaving the page pauses the game.
 window.addEventListener('blur', () => {
-  if (state === 'playing' || state === 'countdown') setState('paused');
+  if (state === 'playing' || state === 'countdown') {
+    setState('paused');
+    focusMenu();
+  }
   keys.clear();
 });
 document.addEventListener('visibilitychange', () => {
@@ -179,6 +182,8 @@ ui.replayButton.addEventListener('click', () => replayLevel(levelIndex));
 ui.titleButton.addEventListener('click', leaveReplay);
 ui.languageButton.addEventListener('click', nextLanguage);
 ui.soundButton.addEventListener('click', toggleSound);
+ui.difficultyButton.addEventListener('click', changeDifficulty);
+ui.speedButton.addEventListener('click', changeGameSpeed);
 ui.handButton.addEventListener('click', () => {
   leftHanded = !leftHanded;
   writeStored(LEFT_HANDED_KEY, leftHanded ? 'yes' : 'no');

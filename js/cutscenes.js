@@ -296,7 +296,7 @@ function drawLastShot() {
 }
 function drawShot({ seconds, picture, color, pan, draw }, time, light) {
   const passed = Math.min(1, time / seconds);
-  const camera = Math.round(pan[0] + (pan[1] - pan[0]) * smooth(passed));
+  const camera = Math.round(pan[0] + (pan[1] - pan[0]) * (reducedMotion() ? 0.5 : smooth(passed)));
   ctx.fillStyle = '#000000';
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
   ctx.save();
@@ -330,7 +330,7 @@ function drawLoop(name, x, y, t, alpha = 1) {
 }
 function drawLight(x, y, t, strength = 0.09) {
   const { w, h, frames } = SPRITES.glow;
-  for (let ring = 0; ring < frames; ring++) drawSprite('glow', { x: x - w / 2, y: y - h / 2 }, ring, Math.max(0, strength * (1 + 0.2 * Math.sin(t * 9 + x))));
+  for (let ring = 0; ring < frames; ring++) drawSprite('glow', { x: x - w / 2, y: y - h / 2 }, ring, Math.max(0, strength * (1 + (reducedMotion() ? 0 : 0.2) * Math.sin(t * 9 + x))));
 }
 function drawPop(name, x, y, t, duration) {
   drawSprite(name, { x, y }, onceFrame(name, Math.min(t, duration), duration));

@@ -1003,6 +1003,81 @@ test('drag presets scale relative movement and persist across reloads', async ()
   const reloaded=await game({savedDragPreset:g.store.get('bowArrow.dragPreset')});
   assert.equal(reloaded.elements.sensitivityButton.textContent,'Drag: Fast');
 });
+test('Easy has no time limit, reloads by itself and gives no points for the time left', async () => {
+  const g = await game({ saved: { 'tallowKing.difficulty': 'easy' } });
+  g.run('start(); update(1/120); shootOrReload(); update(0.2)');
+  assert.deepEqual([g.elements.timeLeft.textContent, g.elements.difficultyButton.textContent], ['∞', 'Difficulty: Easy']);
+  assert.equal(g.run('bow.empty'), true);
+  g.run('update(0.11)');
+  assert.equal(g.run('bow.empty'), false);
+  // Long after the clock would have run out, with animations still going.
+  g.run('arrows=[]; for (let i = 0; i < 200; i++) update(1)');
+  assert.deepEqual([g.run('state'), g.run('remainingTime'), g.run('levelTime') > 200], ['playing', 60, true]);
+  // The last arrow does not come back to the bow by itself.
+  g.run('arrowsLeft=1; shootOrReload(); update(0.4)');
+  assert.equal(g.run('bow.empty'), true);
+  g.run('arrowsLeft=3; score=0; targets=[]; checkGameOver()');
+  assert.equal(g.run('score'), 30);
+});
+test('difficulty changes in the middle of a level, is remembered, and a level begun in Easy gives no time points', async () => {
+  const g = await game();
+  assert.equal(g.elements.difficultyButton.textContent, 'Difficulty: Normal');
+  const change = () => g.elements.difficultyButton.handlers.click();
+  g.run('start(); update(10); pauseOrResume()');
+  change();
+  assert.equal(g.store.get('tallowKing.difficulty'), 'easy');
+  g.run('pauseOrResume(); update(5)');
+  assert.equal(g.run('remainingTime'), 50);
+  change();
+  g.run('update(5)');
+  assert.equal(g.run('remainingTime'), 45);
+  g.run('arrowsLeft=0; score=0; targets=[]; checkGameOver()');
+  assert.equal(g.run('score'), 0);
+  g.run('nextLevel(); endCutscene(); arrowsLeft=0; targets=[]; checkGameOver()');
+  assert.equal(g.run('score'), 900);
+  assert.equal((await game({ saved: { 'tallowKing.difficulty': 'x' } })).run('difficulty.name'), 'normal');
+});
+test('game speed slows the level but not the scenes or the archer, and is remembered', async () => {
+  const g = await game();
+  const change = () => g.elements.speedButton.handlers.click();
+  change(); change();
+  assert.deepEqual([g.elements.speedButton.textContent, g.store.get('tallowKing.gameSpeed')], ['Game speed: 70%', '0.7']);
+  g.run('start(); previousTimestamp=0; for (let t=100; t<=1000; t+=100) loop(t)');
+  assert.ok(Math.abs(g.run('60 - remainingTime') - 0.7) < 0.01);
+  g.run("bow.y=0; keys.add('ArrowDown'); previousTimestamp=0; accumulator=0; for (let t=100; t<=1000; t+=100) loop(t)");
+  assert.ok(Math.abs(g.run('bow.y') - 300) < 4);
+  g.run("playCutscene('before4', start); previousTimestamp=0; for (let t=100; t<=1000; t+=100) loop(t)");
+  assert.ok(Math.abs(g.run('cutscene.time') - 1) < 0.01);
+  assert.equal((await game({ saved: { 'tallowKing.gameSpeed': '0.7' } })).run('gameSpeed'), 0.7);
+  assert.equal((await game({ saved: { 'tallowKing.gameSpeed': '9' } })).run('gameSpeed'), 1);
+});
+test('less motion: nothing blinks, trembles or slides when the device asks for it', async () => {
+  const g = await game();
+  g.run("window.matchMedia=query=>({matches:query.includes('reduced-motion')}); start(); var seen=new Set(); drawSprite=(name,box,frame,alpha)=>seen.add(alpha)");
+  const alphas = () => g.run('seen.clear(); for (protectionTime=1; protectionTime>0.02; protectionTime-=0.02) drawArcher(); seen.size');
+  assert.equal(alphas(), 1);
+  assert.equal(g.run('seen.clear(); for (levelTime=0; levelTime<1; levelTime+=0.05) drawGlow(10, 10); seen.size'), 1);
+  g.run('window.matchMedia=undefined');
+  assert.equal(alphas(), 2);
+});
+test('menus that open by themselves take the focus after a moment, and are announced', async () => {
+  const g = await game();
+  g.run("var focused=[]; for (const [name, element] of Object.entries(ui)) element.focus=()=>focused.push(name); cnv.focus=()=>focused.push('canvas'); start(); focused=[]; pauseOrResume()");
+  assert.equal(g.run('focused.join()'), 'resumeButton');
+  assert.ok(g.elements.announcer.textContent.startsWith('Paused. Shoot'));
+  g.run('pauseOrResume()');
+  assert.deepEqual([g.run('focused.join()'), g.elements.announcer.textContent], ['resumeButton,canvas', '']);
+  g.run('focused=[]; targets=[]; checkGameOver(); update(0.9)');
+  assert.equal(g.run('focused.length'), 0);
+  assert.ok(g.elements.announcer.textContent.startsWith('Level 1 complete! '));
+  g.run('update(0.2); update(1)');
+  assert.equal(g.run('focused.join()'), 'nextLevelButton');
+  g.run("nextLevel(); endCutscene(); focused=[]; loseGame('time'); update(1.1)");
+  assert.equal(g.run('focused.join()'), 'continueButton');
+  // Who already went to another control stays there.
+  g.run("start(); focused=[]; loseGame('time'); document.activeElement=ui.optionsButton; update(1.1)");
+  assert.equal(g.run('focused.length'), 0);
+});
 test('invalid sensitivity falls back to normal and changing it ends the active drag', async () => {
   for(const value of ['bad','-1','3','1.5']) {
     const g=await game({savedDragPreset:value});
@@ -1278,6 +1353,7 @@ test('every language has every text, with the same values to fill in', async () 
   assert.ok(asked.length > 30);
   for (const key of asked) assert.ok(key in all.en.ui, key);
   for (const { name } of JSON.parse(g.run('JSON.stringify(DRAG_PRESETS)'))) assert.ok(name in all.en.ui, name);
+  for (const { name } of JSON.parse(g.run('JSON.stringify(DIFFICULTIES)'))) assert.ok(name in all.en.ui && 'hint_' + name in all.en.ui, name);
   // The page itself is written in English, for before the scripts run.
   const { fixed } = await game({ languages: ['en'] });
   const source = [...page.matchAll(/data-text="(\w+)"[^>]*>([^<]*)/g)];

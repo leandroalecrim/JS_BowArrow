@@ -1,6 +1,6 @@
 // Page elements: the menu shown over the canvas and buttons. Reads the game state, never changes it.
 const cnv = document.querySelector('#game-area');
-const ui = Object.fromEntries(['score', 'highScore', 'level', 'levelName', 'arrowLeft', 'magicFeathers', 'timeLeft', 'targetsLeft', 'bowStatus', 'pauseButton', 'startButton', 'shootButton', 'soundButton', 'nextLevelButton', 'continueButton', 'fullscreenButton', 'handButton', 'stageIntro', 'stageBrief', 'beginButton', 'sensitivityButton', 'settingsMenu', 'settingsSummary', 'wakeStatus', 'overlay', 'overlayTitle', 'overlayText', 'overlayStory', 'resumeButton', 'optionsButton', 'closeOptionsButton', 'helpMenu', 'helpSummary', 'closeHelpButton', 'hud', 'stats', 'targetIcon', 'arrowStat', 'featherStat', 'timeStat', 'timeBar', 'cutscene', 'cutsceneText', 'skipButton', 'languageButton', 'levelsMenu', 'levelsSummary', 'levelList', 'closeLevelsButton', 'replayButton', 'titleButton'].map(id => [id, document.getElementById(id)]));
+const ui = Object.fromEntries(['score', 'highScore', 'level', 'levelName', 'arrowLeft', 'magicFeathers', 'timeLeft', 'targetsLeft', 'bowStatus', 'pauseButton', 'startButton', 'shootButton', 'soundButton', 'nextLevelButton', 'continueButton', 'fullscreenButton', 'handButton', 'stageIntro', 'stageBrief', 'beginButton', 'sensitivityButton', 'settingsMenu', 'settingsSummary', 'wakeStatus', 'overlay', 'overlayTitle', 'overlayText', 'overlayStory', 'resumeButton', 'optionsButton', 'closeOptionsButton', 'helpMenu', 'helpSummary', 'closeHelpButton', 'hud', 'stats', 'targetIcon', 'arrowStat', 'featherStat', 'timeStat', 'timeBar', 'cutscene', 'cutsceneText', 'skipButton', 'languageButton', 'levelsMenu', 'levelsSummary', 'levelList', 'closeLevelsButton', 'replayButton', 'titleButton', 'difficultyButton', 'difficultyHint', 'speedButton', 'announcer'].map(id => [id, document.getElementById(id)]));
 
 // Title and text of the menu over the canvas. Null while playing: nothing covers the game.
 function overlayContent() {
@@ -104,6 +104,11 @@ function updateSensitivity() {
   setOption(ui.sensitivityButton, tr('drag', { speed }));
   ui.sensitivityButton.setAttribute('aria-label', tr('dragLabel', { speed }));
 }
+function updateDifficulty() {
+  setOption(ui.difficultyButton, tr('difficulty', { name: tr(difficulty.name) }));
+  ui.difficultyHint.textContent = tr('hint_' + difficulty.name);
+  setOption(ui.speedButton, tr('gameSpeed', { percent: Math.round(gameSpeed * 100) }));
+}
 // Every word on the page, at startup and when the language changes.
 function updateLanguage() {
   translatePage();
@@ -111,12 +116,30 @@ function updateLanguage() {
   updateFullscreen();
   updateHandPreference();
   updateSensitivity();
+  updateDifficulty();
   updateWakeStatus();
   updateLevelList();
   updateInfo();
 }
+// The main choice of the menu on screen, if it has one.
+function mainButton() {
+  if (state === 'ready') return ui.beginButton;
+  if (!['idle', 'paused', 'transition', 'lost', 'won'].includes(state)) return null;
+  return [ui.resumeButton, ui.nextLevelButton, ui.continueButton, ui.replayButton, ui.startButton].find(button => !button.hidden);
+}
 function focusGame() {
-  (state === 'ready' ? ui.beginButton : cnv).focus({ preventScroll: true });
+  (mainButton() ?? cnv).focus({ preventScroll: true });
+}
+// For a menu that opens by itself: Enter works at once, but a control the player already went to keeps the focus.
+function focusMenu() {
+  const at = document.activeElement;
+  if (ui.settingsMenu.open || (at && at !== cnv && at !== document.body && !at.disabled)) return;
+  mainButton()?.focus({ preventScroll: true });
+}
+// Tells screen readers which menu opened. The HUD already announces a defeat.
+function announceMenu() {
+  const { title, text = '' } = ['paused', 'transition', 'won'].includes(state) ? overlayContent() : {};
+  setText(ui.announcer, title ? title.replace(/[^.!?]$/, '$&.') + ' ' + text : '');
 }
 function isCoarsePointer() {
   return Boolean(window.matchMedia?.('(pointer: coarse)')?.matches);

@@ -64,7 +64,7 @@ TARGET_TYPES.ringer = {
   },
   draw(target) {
     if (target.hit) return drawTarget(target, this.popDuration);
-    drawSprite('ringer', target, ringerFrame(), target.hurt < 0.6 && Math.floor(target.hurt * 12) % 2 ? 0.4 : 1);
+    drawSprite('ringer', target, ringerFrame(), target.hurt < 0.6 && (reducedMotion() || Math.floor(target.hurt * 12) % 2) ? 0.4 : 1);
     // One flame per life.
     for (let i = 0; i < target.lives; i++) drawSprite('crown_flame', { x: target.x + 1 + i * 13, y: target.y - 20 }, loopFrame('crown_flame', target.motionTime + i * 0.3));
   },
