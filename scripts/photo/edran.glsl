@@ -13,16 +13,22 @@ float feather(vec3 p,vec3 a,vec3 b,vec3 up,float w){vec3 d=b-a;float l=length(d)
 vec2 headOf(vec3 p){
  vec3 q=p-V(58.5,24.5-uBow.w,0);q.xz=rot(-.5)*q.xz;q.xy=rot(-.06)*q.xy;vec3 s=vec3(q.xy,abs(q.z));
  float d=ell(q-vec3(-1,5,0),vec3(10.2,9.8,8.4));d=smin(d,ell(q-vec3(3.6,-4,0),vec3(7.2,9.6,6.4)),4.);
- d=smin(d,ell(s-vec3(6.4,-4.2,4.2),vec3(3,2.4,2.4)),2.5);d=smin(d,cap(s,vec3(9.4,2.,0),vec3(8.4,2.,4.4),1.25),1.8);
- d=smax(d,-(length(s-vec3(11.6,-.7,3.4))-2.3),1.6);
- d=smin(d,cone(q,vec3(9.6,1.,0),vec3(12.6,-4.4,0),.8,1.35),1.6);d=smin(d,length(s-vec3(11.,-4.8,1.2))-.85,1.);
+ // Heavy brow, deep sockets, high cheekbones over hollow cheeks
+ d=smin(d,cap(s,vec3(9.9,1.9,.4),vec3(8.,2.5,4.9),1.3),.9);
+ d=smax(d,-ell(s-vec3(11.2,-.9,3.5),vec3(2.9,2.1,2.3)),.7);
+ d=smin(d,cap(s,vec3(8.9,-3.4,3.6),vec3(5.2,-2.9,6.7),1.),.9);
+ d=smax(d,-ell(s-vec3(7.4,-6.9,7.6),vec3(3.6,2.5,2.6)),1.);
+ d=smin(d,cone(q,vec3(10.2,1.4,0),vec3(12.,-1.4,0),.75,.95),.8);d=smin(d,cone(q,vec3(12.,-1.4,0),vec3(13.3,-4.7,0),.95,.95),.5);d=smin(d,length(s-vec3(11.4,-4.9,1.15))-.8,.6);
  d=smin(d,cap(q,vec3(-1,-6,0),vec3(-2.5,-18,0),5.4),3.);d=smin(d,ell(s-vec3(-1.4,-1.6,7.6),vec3(2.,3.1,1.)),.8);
  vec2 m=vec2(d,1);
- float eye=length(s-vec3(9.05,-.75,3.3))-1.75;m=pick(m,vec2(eye,13));m=pick(m,vec2(smax(length(s-vec3(9.05,-.6,3.3))-2.05,-(q.y+.35),.3),1));
+ float eye=length(s-vec3(8.75,-.85,3.45))-1.8;m=pick(m,vec2(eye,13));m=pick(m,vec2(smax(length(s-vec3(8.75,-.7,3.45))-2.1,-(q.y-.05+.15*(s.z-3.3)),.15),19));m=pick(m,vec2(smax(length(s-vec3(8.75,-.9,3.45))-2.05,q.y+1.95,.15),1));
+ m=pick(m,vec2((cone(s,vec3(11.,1.5,1.),vec3(8.4,2.9,5.4),.95,.45)+.5*(noise(q*vec3(1.,1.,3.))-.5))*.8,14));
  float ang=atan(q.y-2.,q.x+3.),rad=length(q.xy-vec2(-3,2));float st=fbm(vec3(ang*2.2+.12*rad,rad*1.5+ang*1.6,q.z*1.5));
  float hair=ell(q-vec3(-2.6,5.6,0),vec3(11.2,10.4,9.4))+1.5*(st-.5);
- hair=smax(hair,-ell(q-vec3(11.5,-3.6,0),vec3(10.5,10.2,11.)),2.);hair=smax(hair,-(length(q-vec3(1.6,-4.5,9.))-3.6),1.5);hair=smax(hair,-(q.y+7.+q.x*.4),3.);
+ hair=smax(hair,-ell(q-vec3(11.8,-4.4,0),vec3(10.4,8.8,11.)),1.2);hair=smax(hair,-(length(q-vec3(1.6,-4.5,9.))-3.6),1.5);hair=smax(hair,-(q.y+7.+q.x*.4),3.);
  for(float i=0.;i<5.;i++)hair=smin(hair,cone(q,vec3(6.-i*3.,13.2-i*.4,-4.+i*1.9),vec3(-1.5-i*3.4,15.6-i*1.8,-3.+i*2.1),1.7,.3),2.);
+ // Lank locks over the forehead and beside the face
+ hair=smin(hair,min(cone(q,vec3(5.5,10.,3.),vec3(9.6,4.6,5.6),1.7,.3),cone(q,vec3(-.2,6.,8.),vec3(.6,-10.5,8.8),2.1,.4))+.7*(noise(vec3(q.x*2.2,q.y*.4,q.z*2.2))-.5),1.);
  vec3 tie=V(47,28,1),end=V(29.+uWind.x,31.-uWind.y,2);vec3 mid=mix(tie,end,.5)+vec3(0,2.4,0);
  float tail=min(cone(p,tie,mid,3.6,2.9),cone(p,mid,end,2.9,.4))+.9*(fbm(vec3(p.x*.2,(p.y+p.x*.15)*1.6,p.z*1.6))-.5);
  hair=smin(hair,tail,3.);m=pick(m,vec2(hair*.7,7));
@@ -48,7 +54,7 @@ vec2 bodyOf(vec3 p){
  // Cloak of worn wool, torn at the hem
  float cx=mix(49.5,29.-3.*uNamed+uWind.x*1.2,pow(h,.85)),hw=mix(8.5,16.+4.*uNamed,h),hz=mix(9.,13.,h);vec2 e=vec2((p.x-cx)/hw,(p.z+1.)/hz);float a=atan(e.y,e.x);
  float d=(length(e)-1.)*min(hw,hz)+h*(1.5*sin(a*8.+h*3.)+.8*sin(a*17.+1.+uWind.x*.5))+.6*(fbm(p*.4)-.5);
- float hem=91.+5.*uNamed-uWind.y+4.*sin(a*7.+1.)+5.*(noise(vec3(a*5.,1,2))-.5)-6.*smoothstep(.6,-.4,e.x*-1.);
+ float hem=91.+4.*uNamed-uWind.y+5.*sin(a*7.+1.)+8.*(noise(vec3(a*5.,1,2))-.5)-6.*smoothstep(.6,-.4,e.x*-1.);
  d=smax(d,y-hem,.8);d=smax(d,38.-y,3.);m=vec2(d*.7,uNamed>.5?15.:2.);
  if(uNamed>.5){vec3 l=p-V(56.5+uWind.x*.4*(y-66.)/20.,76.,10.5+.12*(y-66.));m=pick(m,vec2(max(box(l,vec3(4.,10.5,.45),.3)+.3*sin(p.x*1.6),l.y*-1.-9.-1.5*sin(p.x*1.1))*.8,15));}
  // Legs and boots
@@ -90,7 +96,7 @@ vec2 armsOf(vec3 p){
  return pick(m,vec2(ha,1));}
 vec2 collarOf(vec3 p){float d=1e3;
  for(float j=0.;j<3.;j++)for(float i=0.;i<9.;i++){float a=(i+.5*mod(j,2.))/8.*3.5-.2,h=hash(i*3.+j*11.);vec3 o=vec3(cos(a),0,sin(a));
-  float len=(15.-j*3.4)*(.85+.3*h);vec3 b=V(55.5-j*.2,39.5-j*1.3,0)+o*vec3(6.8-j,0,6.4-j);vec3 t=V(54.,42.5+len*.55-j*1.5+.5*sin(uWind.x+i),0)+o*vec3(6.+len*.95,0,6.+len*.45);
+  float len=(18.-j*3.6)*(.85+.3*h);vec3 b=V(55.5-j*.2,39.5-j*1.3,0)+o*vec3(6.8-j,0,6.4-j);vec3 t=V(54.,42.5+len*.55-j*1.5+.5*sin(uWind.x+i),0)+o*vec3(6.+len*.95,0,6.+len*.45);
   d=min(d,feather(p,b,t,normalize(o+vec3(0,1.1,.3)),2.7-j*.25));}
  return vec2(d,6);}
 vec2 map(vec3 p){vec2 m=bodyOf(p);

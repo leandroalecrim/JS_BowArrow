@@ -39,7 +39,7 @@ const ARCHER = {
   archer_release: Array.from({ length: 16 }, (_, i) => releases(i / 16)),
   archer_empty: Array.from({ length: 16 }, (_, i) => pose({ breath: i / 16 })),
 };
-const edran = (frames, uNamed) => ({ parts: ['shapes.glsl', 'edran.glsl', 'common.glsl', 'edran-shade.glsl'], width: 132, height: 112, frames: frames.map(frame => ({ ...frame, uNamed })) });
+const edran = (frames, uNamed) => ({ parts: ['shapes.glsl', 'edran.glsl', 'common.glsl', 'edran-shade.glsl'], width: 132, height: 112, sharpen: 0.6, quality: 0.88, frames: frames.map(frame => ({ ...frame, uNamed })) });
 const king = (options) => ({ parts: ['shapes.glsl', 'king.glsl', 'common.glsl', 'king-shade.glsl'], width: 150, ...options });
 const prop = (PART, width, height, options = {}) => ({ parts: ['shapes.glsl', 'props.glsl', 'common.glsl', 'props-shade.glsl'], defines: { PART }, width, height, over: 3, frames: [{ uPower: 0.62 }], ...options });
 const light = (PART, width, height, frames, options = {}) => ({ parts: ['shapes.glsl', 'lights.glsl'], defines: { PART }, width, height, frames, ...options });

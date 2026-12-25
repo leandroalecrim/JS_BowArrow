@@ -6,7 +6,7 @@ const BROWSERS = [process.env.BROWSER, 'C:/Program Files/Google/Chrome/Applicati
 const read = name => fs.readFileSync(path.join(__dirname, name), 'utf8');
 
 // Runs in the page. Draws each frame larger than needed, in tiles so that no draw call takes too long, and shrinks it.
-function paint({ source, width, height, scale, over, frames, strips }) {
+function paint({ source, width, height, scale, over, frames, strips, sharpen = 0 }) {
   const errors = [];
   const [W, H] = [width * scale * over, height * scale * over];
   const view = Object.assign(document.createElement('canvas'), { width: W, height: H });
@@ -40,6 +40,21 @@ function paint({ source, width, height, scale, over, frames, strips }) {
       context.drawImage(view, i * width * at, 0, width * at, height * at);
     });
   });
+  // Small features, such as a face, lose their edges when shrunk. Colors are weighed by alpha, so the outline gets no halo.
+  if (sharpen) for (const output of outputs) {
+    const context = output.getContext('2d'), { width: w, height: h } = output;
+    const picture = context.getImageData(0, 0, w, h), from = picture.data.slice();
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+      const at = (y * w + x) * 4;
+      if (!from[at + 3]) continue;
+      for (let c = 0; c < 3; c++) {
+        let sum = 0, weight = 0;
+        for (const near of [at - 4, at + 4, at - w * 4, at + w * 4]) { sum += from[near + c] * from[near + 3]; weight += from[near + 3]; }
+        if (weight) picture.data[at + c] = from[at + c] + sharpen * (from[at + c] - sum / weight);
+      }
+    }
+    context.putImageData(picture, 0, 0);
+  }
   return { images: outputs.map((output, k) => output.toDataURL(strips[k].type ?? 'image/png', strips[k].quality)) };
 }
 // strips: the files wanted, each with its scale, type and quality. Resolves to one buffer for each.
