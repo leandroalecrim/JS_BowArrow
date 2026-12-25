@@ -594,7 +594,9 @@ test('level 11 dots follow the flight of the arrow', async () => {
 test('level 12 king lights his candles again without paying twice, and only a dark crown wins', async () => {
   const g = await level(12, 'receivePlayerHit=()=>{}; update(1/120); registerTargetHit(targets[2])');
   assert.equal(g.run('score'), 30);
-  g.run('for(let i=0;i<120*7;i++) update(1/120)');
+  g.run('for(let i=0;i<120*(KING.relight-0.5);i++) update(1/120)');
+  assert.equal(g.run('targets[2].hit'), true);
+  g.run('for(let i=0;i<120;i++) update(1/120)');
   assert.deepEqual([g.run('targets[2].hit'), g.run('targets[2].paid')], [false, true]);
   g.run('registerTargetHit(targets[2])');
   assert.equal(g.run('score'), 30);

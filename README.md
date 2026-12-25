@@ -193,7 +193,7 @@ Fourteen candles burn on the graves of a hillside cemetery. A flame that is shot
 | 9 The Rendering Pits | Furnaces throw boiling tallow in arcs | The fire can only be hit while the hatch is open. Tallow cannot be shot |
 | 10 The Penitents | A procession walks to the sound of a bell | It moves only while the bell rings. Three arrows silence the ringer and end the level |
 | 11 Crypt of Names | Souls are kept in niches, behind slabs | Slabs stop straight arrows. Wedges and walls turn them; dots show the first turns |
-| 12 The Tallow King | Oswin rises and sinks in his own wax, throwing tallow | Put out the seven candles of his crown. He lights one again every six seconds |
+| 12 The Tallow King | Oswin rises and sinks in his own wax, throwing tallow | Put out the seven candles of his crown. He lights one again every seven and a half seconds |
 
 Places, speeds and times are in `LEVELS`. The rest is in the file of each target and stage. Tests check the rule of every level, and that every niche and every candle of the crown can be reached.
 
