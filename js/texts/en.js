@@ -102,16 +102,49 @@ TEXTS.en = {
       'One night, they came for Edran’s brother.',
       'Edran, the last grave warden, took his bow and followed the wax.',
     ],
+    before2: [
+      'In the village, every window was lit. It was past midnight.',
+      'Whoever fell asleep was taken. So nobody slept.',
+    ],
+    before3: [
+      'Oswin once gave a feast in his garden. No guest ever left.',
+      'They sleep as stone. When someone passes, they remember how to walk.',
+    ],
     before4: [
       'Far away, Oswin felt his candles go out.',
       '“Drown the rest,” he said.',
       '“Let the warden look for them in the dark.”',
       'The water was black. Under it, the flames still burned.',
     ],
+    before5: [
+      'On the far shore, a mill turned without wind.',
+      'It ground the bones of the dead to whiten the king’s tallow.',
+    ],
+    before6: [
+      'The king’s hounds died long ago. He poured them again, larger.',
+      'Among the pines, Edran counted the eyes. Then he stopped counting.',
+    ],
+    before7: [
+      'Beyond the pines, a tournament was still being held.',
+      'The knights were long gone. No one had told their armor.',
+    ],
+    before8: [
+      'The bridge was gone. Edran called the crows he fed among the graves.',
+      'They carried him. But the lantern drew other wings.',
+    ],
     before9: [
       'With every candle lost, the king ran thinner.',
       'So he had himself poured again, from everyone he had left.',
       'There were still names in that fire. Edran went down to it.',
+    ],
+    before10: [
+      'Past the pits, a bell was ringing. Whoever heard it began to walk.',
+      'One of them looked at Edran. Someone was still in there.',
+    ],
+    before11: [
+      'Under the ash, stairs went down to the oldest graves.',
+      'There Oswin scraped away the names. A soul without a name cannot leave.',
+      'Behind one of the slabs, someone knocked.',
     ],
     before12: [
       'Past the crypt, the trail of wax came to an end.',

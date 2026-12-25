@@ -184,7 +184,7 @@ test('menu covers the canvas only while the game is not being played', async () 
   assert.equal(g.run('state'), 'playing');
   g.run('targets=[]; checkGameOver()');
   assert.ok(g.elements.overlayText.textContent.includes('Hitting a villager costs'));
-  g.run("nextLevel(); loseGame('time')");
+  g.run("nextLevel(); endCutscene(); loseGame('time')");
   assert.equal(g.elements.overlayText.textContent, 'Time ran out.');
 });
 test('HUD shows the level, its numbers and warns about low arrows and time', async () => {
@@ -669,6 +669,12 @@ test('the graves of level 1 stand on the terraces of its scene', () => {
   assert.equal(LEVELS[0].graves.length, LEVELS[0].targets);
   for (const [x, ground] of LEVELS[0].graves) assert.ok(TERRACES.some(([left, height]) => height === ground && x >= left && x + 40 <= 800), x + ',' + ground);
 });
+test('every level after the first has a scene of its own before it', async () => {
+  const g = await game();
+  assert.equal(g.run('LEVELS.slice(1).filter(level => !CUTSCENES["before" + level.id]).length'), 0);
+  const pictures = g.run('Object.values(CUTSCENES).flat().map(shot => shot.draw.name)');
+  assert.equal(new Set(pictures).size, pictures.length);
+});
 test('clearing level 2 waits for Next Level and preserves score', async () => {
   const g = await game();
   g.run('startLevel(1); remainingTime=30; arrowsLeft=10; targets.forEach(t=>t.hit=true); checkGameOver()');
@@ -681,6 +687,8 @@ test('clearing level 2 waits for Next Level and preserves score', async () => {
   assert.equal(g.run('arrowsLeft'), 10);
   assert.equal(g.run('score'), total);
   g.elements.nextLevelButton.handlers.click();
+  assert.equal(g.run('cutscene.name'), 'before3');
+  g.run('endCutscene()');
   assert.equal(g.run('levelIndex'), 2);
   assert.equal(g.run('state'), 'playing');
   assert.equal(g.run('score'), total);
@@ -704,7 +712,7 @@ test('valid hits return arrows and award feathers with each ten-hit bonus', asyn
   assert.equal(g.run('arrowsLeft'), 30);
   assert.equal(g.run('magicFeathers'), 1);
   assert.equal(g.elements.magicFeathers.textContent, '1');
-  g.run('targets.forEach(t=>t.hit=true); checkGameOver(); nextLevel()');
+  g.run('targets.forEach(t=>t.hit=true); checkGameOver(); nextLevel(); endCutscene()');
   assert.equal(g.run('arrowsLeft'), 30, 'only 10 unused arrows are carried');
   assert.equal(g.run('magicFeathers'), 1);
   assert.equal(g.run('levelHits'), 0);
@@ -732,6 +740,8 @@ test('checkpoint persists between levels and survives page reload without doubli
   const reloaded=await game({savedCheckpoint:saved});
   assert.equal(reloaded.elements.continueButton.hidden,false);
   reloaded.elements.continueButton.handlers.click();
+  assert.equal(reloaded.run('cutscene.name'),'before2');
+  reloaded.run('endCutscene()');
   assert.equal(reloaded.run('currLevel.id'),2);
   assert.equal(reloaded.run('score'),270);
   assert.equal(reloaded.run('arrowsLeft'),27);
@@ -769,7 +779,7 @@ test('invalid checkpoints are ignored and unavailable storage keeps an in-memory
 });
 test('new checkpoints replace previous progress and final victory removes the save', async () => {
   const g=await game();
-  g.run('start(); targets=[]; checkGameOver(); nextLevel(); targets=[]; checkGameOver()');
+  g.run('start(); targets=[]; checkGameOver(); nextLevel(); endCutscene(); targets=[]; checkGameOver()');
   assert.equal(JSON.parse(g.store.get('tallowKing.checkpoint')).levelIndex,2);
   for (let level=2; level<12; level++) g.run('nextLevel(); '+SKIP+' targets=[]; checkGameOver()');
   assert.equal(g.run('cutscene.name'),'ending');

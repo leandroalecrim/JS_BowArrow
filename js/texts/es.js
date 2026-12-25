@@ -100,16 +100,49 @@ TEXTS.es = {
       'Una noche vinieron por el hermano de Edran.',
       'Edran, el último guardián de tumbas, tomó su arco y siguió la cera.',
     ],
+    before2: [
+      'En la aldea, todas las ventanas estaban encendidas. Era más de medianoche.',
+      'A quien se dormía se lo llevaban. Por eso nadie dormía.',
+    ],
+    before3: [
+      'Oswin dio una fiesta en su jardín. Ningún invitado se marchó.',
+      'Duermen como piedra. Cuando alguien pasa, recuerdan cómo se camina.',
+    ],
     before4: [
       'Lejos de allí, Oswin sintió apagarse sus velas.',
       '«Que ahoguen las demás», dijo.',
       '«Que el guardián las busque en la oscuridad».',
       'El agua era negra. Bajo ella, las llamas seguían ardiendo.',
     ],
+    before5: [
+      'En la otra orilla, un molino giraba sin viento.',
+      'Molía los huesos de los muertos para blanquear el sebo del rey.',
+    ],
+    before6: [
+      'Los perros del rey murieron hace mucho. Él los moldeó de nuevo, más grandes.',
+      'Entre los pinos, Edran contó los ojos. Luego dejó de contar.',
+    ],
+    before7: [
+      'Más allá de los pinos, aún se disputaba un torneo.',
+      'Los caballeros murieron hace mucho. Nadie avisó a sus armaduras.',
+    ],
+    before8: [
+      'El puente había caído. Edran llamó a los cuervos que alimentaba entre las tumbas.',
+      'Ellos lo llevaron. Pero el farol atrajo otras alas.',
+    ],
     before9: [
       'Con cada vela perdida, el rey menguaba.',
       'Así que se hizo moldear de nuevo, con todos los que le quedaban.',
       'Aún había nombres en aquel fuego. Edran bajó hasta él.',
+    ],
+    before10: [
+      'Más allá de los hornos sonaba una campana. Quien la oía echaba a andar.',
+      'Uno de ellos miró a Edran. Aún quedaba alguien ahí dentro.',
+    ],
+    before11: [
+      'Bajo las cenizas, una escalera bajaba a las tumbas más antiguas.',
+      'Allí Oswin raspaba los nombres. Un alma sin nombre no puede partir.',
+      'Detrás de una de las losas, alguien llamó.',
     ],
     before12: [
       'Más allá de la cripta, el rastro de cera llegaba a su fin.',

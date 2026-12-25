@@ -44,6 +44,30 @@ const CUTSCENES = {
       draw: drawTrail,
     },
   ],
+  before2: [
+    {
+      seconds: 6.5, picture: 'lane', color: '#232942', pan: [0,40],
+      sounds: [[0.6, 'toll'], [1.8, 'rekindle'], [3.4, 'rekindle']],
+      draw: drawLane,
+    },
+    {
+      seconds: 6.5, picture: 'vigil', color: '#241f2b', pan: [16,34],
+      sounds: [[0.8, 'lament'], [4.6, 'rekindle'], [5.6, 'scream']],
+      draw: drawVigil,
+    },
+  ],
+  before3: [
+    {
+      seconds: 6.5, picture: 'feast', color: '#232942', pan: [24,8],
+      sounds: [[0.6, 'farewell'], [1.8, 'melt']],
+      draw: drawFeast,
+    },
+    {
+      seconds: 7, picture: 'statuary', color: '#202b3e', pan: [14,26],
+      sounds: [[1.9, 'rekindle'], [5.6, 'block']],
+      draw: drawAngel,
+    },
+  ],
   before4: [
     {
       seconds: 6.5, picture: 'gallery', color: '#2c304a', pan: [0, 34],
@@ -66,6 +90,54 @@ const CUTSCENES = {
       draw: drawCrossing,
     },
   ],
+  before5: [
+    {
+      seconds: 6.5, picture: 'mill_hill', color: '#232942', pan: [10,40],
+      sounds: [[0.5, 'grind'], [2.6, 'grind'], [4.7, 'grind']],
+      draw: drawMillHill,
+    },
+    {
+      seconds: 6.5, picture: 'mill_floor', color: '#211d29', pan: [30,14],
+      sounds: [[0.4, 'grind'], [2.2, 'block'], [2.9, 'grind'], [4.7, 'block']],
+      draw: drawMillFloor,
+    },
+  ],
+  before6: [
+    {
+      seconds: 6.5, picture: 'kennel', color: '#1f2031', pan: [20,20],
+      sounds: [[0.4, 'melt'], [4.7, 'rekindle'], [5.2, 'howl']],
+      draw: drawKennel,
+    },
+    {
+      seconds: 6.5, picture: 'pinewood', color: '#0f1220', pan: [8,30],
+      sounds: [[0.8, 'howl'], [3.9, 'howl']],
+      draw: drawPinewood,
+    },
+  ],
+  before7: [
+    {
+      seconds: 6.5, picture: 'lists', color: '#343555', pan: [0,40],
+      sounds: [[2.8, 'fanfare'], [4.6, 'fanfare']],
+      draw: drawLists,
+    },
+    {
+      seconds: 6.5, picture: 'armory', color: '#1c1d2d', pan: [26,14],
+      sounds: [[2, 'rekindle'], [4.8, 'chain']],
+      draw: drawArmory,
+    },
+  ],
+  before8: [
+    {
+      seconds: 7, picture: 'chasm', color: '#232942', pan: [0,24],
+      sounds: [[0.7, 'whistle'], [4, 'reload']],
+      draw: drawChasm,
+    },
+    {
+      seconds: 6.5, picture: 'moonrise', color: '#282f4a', pan: [20,20],
+      sounds: [[1, 'lament'], [2.6, 'gutter']],
+      draw: drawMoonrise,
+    },
+  ],
   before9: [
     {
       seconds: 6.5, picture: 'passage', color: '#23263c', pan: [0, 40],
@@ -81,6 +153,35 @@ const CUTSCENES = {
       seconds: 6.5, picture: 'pits', color: '#2c2029', pan: [0, 34],
       sounds: [[0.8, 'lament'], [4.6, 'toll']],
       draw: drawPits,
+    },
+  ],
+  before10: [
+    {
+      seconds: 6.5, picture: 'belltower', color: '#434760', pan: [30,20],
+      sounds: [[0.8, 'bell'], [2.3, 'bell'], [3.8, 'bell'], [5.3, 'bell']],
+      draw: drawBelltower,
+    },
+    {
+      seconds: 7, picture: 'procession', color: '#3d4058', pan: [34,24],
+      sounds: [[0.6, 'toll'], [4.2, 'lament']],
+      draw: drawProcession,
+    },
+  ],
+  before11: [
+    {
+      seconds: 6, picture: 'stair', color: '#191a28', pan: [20,20],
+      sounds: [[0.8, 'toll'], [3.6, 'toll']],
+      draw: drawStair,
+    },
+    {
+      seconds: 6.5, picture: 'names', color: '#262433', pan: [4,36],
+      sounds: [[0.6, 'grind'], [2, 'grind'], [3.4, 'grind'], [4.8, 'grind']],
+      draw: drawNames,
+    },
+    {
+      seconds: 6.5, picture: 'slabs', color: '#1a1b29', pan: [26,36],
+      sounds: [[2.2, 'knock'], [4.3, 'knock']],
+      draw: drawListensToSlab,
     },
   ],
   before12: [
@@ -445,6 +546,224 @@ function drawCrowned(t, passed) {
 function drawCarving(t, passed) {
   drawLight(76, 66, t, 0.08);
   drawPart('edran_carves', 136, 46, passed);
+}
+
+// Before level 2
+// Places of the windows in the picture (scripts/art/cutscenes.js), and the second each one lights up.
+const LANE_LIGHTS = [[34, 70, 0], [62, 70, 1.8], [34, 116, 0.5], [146, 92, 0], [172, 92, 2.6], [159, 132, 0.9], [262, 60, 3.4], [288, 60, 0], [262, 104, 1.3], [314, 104, 0], [382, 86, 2.2], [408, 86, 3], [382, 128, 0]];
+function drawLane(t) {
+  LANE_LIGHTS.forEach(([x, y, at], i) => {
+    const lit = at ? between(t, at, at + 0.4) : 1;
+    if (!lit) return;
+    ctx.save();
+    ctx.globalAlpha *= lit;
+    ctx.fillStyle = '#c4601c';
+    ctx.fillRect(x, y, 14, 17);
+    ctx.fillStyle = '#f7a834';
+    ctx.fillRect(x + 2, y + 3, 10, 14);
+    // Someone looks out, and steps back when the lantern passes.
+    const hidden = between(t, 2.4 + i * 0.25, 2.8 + i * 0.25);
+    ctx.fillStyle = '#33262a';
+    if (i % 3 === 0 && hidden < 1) { ctx.fillRect(x + 4, Math.round(y + 6 + 11 * hidden), 6, Math.round(11 * (1 - hidden))); ctx.fillRect(x + 2, Math.round(y + 12 + 5 * hidden), 10, Math.round(5 * (1 - hidden))); }
+    ctx.fillStyle = '#231f2c';
+    ctx.fillRect(x + 6, y, 2, 17);
+    ctx.fillRect(x, y + 8, 14, 1);
+    ctx.restore();
+    drawLight(x + 7, y + 9, t + i, 0.045 * lit);
+  });
+  const x = 20 + 38 * t;
+  drawLoop('edran_walks', x, 90, t);
+  drawLight(x + 93, 157, t, 0.09);
+}
+function drawVigil(t, passed) {
+  drawLight(383, 168, t, 0.07);
+  drawPart('sleepless', 185, 42, passed);
+  drawPart('servant_looms', 78, 0, passed);
+  drawLight(144, 14, t, 0.1 * between(passed, 0.7, 0.86));
+  drawFront('vigil', 170);
+  const left = 1 - 0.75 * between(passed, 0.3, 0.85);
+  drawLight(326, 146, t, 0.08 * left);
+  drawLoop('candle', 316, 133, t, 1);
+}
+
+// Before level 3
+function drawFeast(t, passed) {
+  drawPart('oswin_pours', 184, 12, passed);
+  drawPart('guest_sets', 146, 84, passed);
+  drawLight(288, 24, t, 0.07);
+}
+function drawAngel(t, passed) {
+  const warm = between(passed, 0.26, 0.5) * (1 - between(passed, 0.8, 0.96));
+  drawLight(220, 40, t, 0.12 * warm);
+  drawPart('angel_wakes', 130, 12, passed);
+  for (const x of [200, 235]) drawLight(x, 108, t, 0.06 * warm);
+}
+
+// Before level 5
+function drawMillHill(t) {
+  drawLoop('bone_sails', 188, -12, t);
+  drawLight(288, 142, t, 0.07);
+  const x = -30 + 27 * t;
+  drawLoop('bone_cart', x, 111, t);
+  drawLight(x + 130, 122, t, 0.06);
+}
+function drawMillFloor(t) {
+  // Two who wait their turn, over the hopper
+  [[158, 14], [276, 6]].forEach(([x, y], i) => { ctx.fillStyle = '#0f0f18'; ctx.fillRect(x + 13, 0, 2, y + 2); drawLoop('prisoner', x, y, t + i * 0.7, 0.9); });
+  drawLoop('miller', 140, 46, t);
+  drawLight(268, 72, t, 0.05);
+  // Meal in the air
+  ctx.save();
+  ctx.fillStyle = '#c9c4bc';
+  const alpha = ctx.globalAlpha;
+  for (let i = 0; i < 46; i++) {
+    const down = (t * (0.1 + i % 5 * 0.03) + i * 0.377) % 1;
+    ctx.globalAlpha = alpha * 0.8 * Math.sin(down * Math.PI);
+    ctx.fillRect(Math.round(110 + i * 47 % 240 + 9 * Math.sin(t + i)), Math.round(96 + down * 100), 1 + i % 2, 1);
+  }
+  ctx.restore();
+}
+
+// Before level 6
+function drawKennel(t, passed) {
+  drawPart('hound_poured', 120, 58, passed);
+  const alive = between(passed, 0.72, 0.84);
+  for (const x of [204, 230, 256]) drawLight(x, 92, t, 0.06 * alive);
+}
+// Pairs of eyes in the dark: place and the second they open.
+const PINE_EYES = [[66, 96, 1.2], [104, 128, 1.9], [330, 104, 1.5], [372, 132, 2.3], [292, 82, 2.7], [40, 140, 2.9], [402, 92, 3.2], [128, 74, 3.5], [350, 66, 3.8], [84, 62, 4.1], [316, 146, 4.3], [414, 150, 4.5]];
+function drawPinewood(t) {
+  PINE_EYES.forEach(([x, y, at], i) => {
+    if (t < at || (t + i * 0.61) % 2.3 < 0.12) return;
+    ctx.fillStyle = '#c4601c';
+    ctx.fillRect(x - 1, y, 5, 3);
+    ctx.fillRect(x + 8, y, 5, 3);
+    ctx.fillStyle = '#ffe795';
+    ctx.fillRect(x + 1, y + 1, 2, 1);
+    ctx.fillRect(x + 9, y + 1, 2, 1);
+  });
+  drawLight(209, 72, t, 0.15);
+  drawLight(209, 72, t + 2, 0.07);
+  drawLoop('edran_lantern', 164, 62, t);
+  drawLoop('wolf_stalks', 372 - 17 * t, 138, t);
+}
+
+// Before level 7
+function drawLists(t, passed) {
+  drawLoop('crowd', 8, 62, t);
+  drawLoop('crowd', 206, 62, t + 0.7);
+  drawFront('lists', 116);
+  for (const x of [58, 160, 262, 364]) drawLight(x, 78, t + x, 0.05);
+  drawPart('herald', 262, 80, passed);
+}
+function drawArmory(t, passed) {
+  drawPart('empty_helm', 134, 14, passed);
+  const lit = between(passed, 0.28, 0.52);
+  drawLight(220, 108, t, (passed > 0.72 ? 0.06 : 0.14) * lit);
+  // The others in the row answer one by one.
+  [48, 116, 326, 396].forEach((x, i) => {
+    const on = between(t, 5.1 + i * 0.25, 5.3 + i * 0.25);
+    if (!on) return;
+    ctx.save();
+    ctx.globalAlpha *= on;
+    ctx.fillStyle = '#f7a834';
+    ctx.fillRect(x - 11, 89, 22, 2);
+    ctx.restore();
+    drawLight(x, 90, t, 0.05 * on);
+  });
+}
+
+// Before level 8
+function drawChasm(t, passed) {
+  // The flock comes from the far side and turns over his head.
+  for (let i = 0; i < 11; i++) {
+    const at = t - 1.2 - i * 0.22;
+    if (at < 0) continue;
+    const near = between(at, 0, 3);
+    drawLoop('crow', 430 - (310 - i % 4 * 26) * near + 26 * Math.cos(at * 1.6 + i) * near, 20 + i * 29 % 74 + 12 * Math.sin(at * 2 + i), t + i * 0.13);
+  }
+  drawPart('edran_calls', 26, 52, passed);
+  drawLight(92, 150, t, 0.07);
+}
+function drawMoonrise(t) {
+  const near = between(t, 1, 4.6);
+  ctx.save();
+  // It grows out of the moon.
+  const size = 0.35 + 0.65 * near;
+  ctx.translate(220, 92);
+  ctx.scale(size, size);
+  drawLoop('moth_moon', -126, -88, t, between(t, 0.8, 2));
+  ctx.restore();
+  for (let i = 0; i < 24; i++) {
+    const down = (t * 0.16 + i * 0.377) % 1;
+    drawSprite('mote', { x: 120 + i * 53 % 200 + 6 * Math.sin(t * 2 + i), y: 110 + down * 90 }, 0, 0.7 * near * (1 - down));
+  }
+  const y = 118 + 3 * Math.sin(t * 1.5);
+  const x = 40 + 17 * t;
+  drawLight(x + 51, y + 60, t, 0.09);
+  drawLoop('edran_flies', x, y, t);
+}
+
+// Before level 10
+function drawBelltower(t) {
+  drawLoop('bell_ringer', 140, 6, t);
+  drawLight(316, 116, t, 0.05);
+  ctx.save();
+  ctx.fillStyle = '#a5a3b2';
+  for (let i = 0; i < 50; i++) ctx.fillRect(Math.round((i * 71 + t * (9 + i % 4 * 4)) % 440), Math.round((i * 43 + t * (13 + i % 5 * 5)) % 206), 1 + i % 3 % 2, 1);
+  ctx.restore();
+}
+function drawProcession(t, passed) {
+  drawPart('veil_lifts', 142, 24, passed);
+  drawLight(268, 154, t, 0.1);
+}
+
+// Before level 11
+function drawStair(t) {
+  const y = -8 + 11 * t;
+  drawLight(252, y + 92, t, 0.13);
+  drawLoop('edran_descends', 171, y, t);
+}
+// Where the scraper has already been: left edge, top and the second each stroke starts.
+const SCRAPED = [[226, 64], [226, 83], [238, 102], [226, 121], [262, 64], [262, 83], [274, 102], [262, 121]];
+function drawNames(t) {
+  ctx.fillStyle = '#5f5960';
+  SCRAPED.forEach(([x, y], i) => {
+    const done = between(t, 0.3 + i * 0.7, 1 + i * 0.7);
+    if (done) ctx.fillRect(x, y, Math.round(34 * done), 14);
+  });
+  // Dust, and what a name leaves when it goes
+  for (let i = 0; i < 18; i++) {
+    const down = (t * 0.7 + i * 0.377) % 1;
+    ctx.fillStyle = i % 2 ? '#8b8488' : '#6b6468';
+    ctx.fillRect(Math.round(232 + i * 17 % 46), Math.round(100 + 92 * down * down), 2, 1);
+  }
+  SCRAPED.forEach(([x, y], i) => {
+    const up = (t - 1 - i * 0.7) / 1.8;
+    if (up > 0 && up < 1) drawLoop('soul', x + 8 + 8 * Math.sin(t * 3 + i), y - 14 - 40 * up, t + i, 0.6 * Math.sin(up * Math.PI));
+  });
+  drawLoop('oswin_erases', 34, 2, t);
+  drawLight(112, 16, t, 0.08);
+}
+function drawListensToSlab(t) {
+  const answer = Math.max(0, ...[2.2, 2.5, 4.3, 4.6].map(at => t < at ? 0 : Math.exp(-(t - at) * 2.4)));
+  // Light through the joints of the slab, at each knock
+  ctx.save();
+  ctx.globalAlpha *= 0.15 * between(t, 1.4, 2.2) + 0.85 * answer;
+  ctx.fillStyle = '#b9dcea';
+  ctx.fillRect(244, 32, 78, 2);
+  ctx.fillRect(244, 162, 78, 2);
+  ctx.fillRect(244, 32, 2, 132);
+  ctx.fillRect(320, 32, 2, 132);
+  ctx.restore();
+  const shake = answer > 0.75 ? 1 : 0;
+  for (let i = 0; i < 9; i++) {
+    const fall = t - 2.2 - i % 2 * 2.1;
+    if (fall <= 0 || fall > 1.2) continue;
+    ctx.fillStyle = '#767c96';
+    ctx.fillRect(250 + i * 8, Math.round(36 + 110 * fall * fall), 2, 2);
+  }
+  drawLoop('edran_listens', 127 - shake, 40, t);
 }
 
 // The ending
