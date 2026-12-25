@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 2.2.1
+
+Smoother cutscenes and a better drawn Edran. Saved progress, high score and preferences from 2.2.0 still work.
 
 - Level 12: the king takes 7.5 seconds to light a candle again, instead of 6.
 - Cutscenes move smoothly. The characters whose movement lasts a whole shot had only 2 to 5 drawings a second and now have 12, the slow loops have twice as many, and the camera and whoever walks no longer jump two or more pixels at a time. No frame was being lost: it only looked like it.
