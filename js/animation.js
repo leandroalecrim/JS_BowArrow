@@ -3,6 +3,12 @@
 function reducedMotion() {
   return Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
 }
+// Where a frame is in the picture of its sprite.
+function framePlace(name, frame) {
+  const { w, h, frames } = SPRITES[name];
+  const columns = Math.min(frames, Math.floor(SHEET_WIDTH / w));
+  return { x: frame % columns * w, y: Math.floor(frame / columns) * h };
+}
 function loopFrame(name, time) {
   const { frames, fps } = SPRITES[name];
   return Math.floor(time * fps + 1e-9) % frames;

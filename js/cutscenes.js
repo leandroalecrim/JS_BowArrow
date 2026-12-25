@@ -10,6 +10,7 @@ const shotPictures = new Map();
 
 // at is the scene that plays before a level, by the level's id; opening and ending have their own places in js/game.js.
 // picture names images/cutscenes/, color shows until it loads. pan moves the camera from one x to another.
+// cast names the large sprites of the shot, which are made ready before it starts.
 // sounds are [second, name in js/audio.js]. draw gets the seconds of the shot and how much of it has passed, 0 to 1.
 // The mallet falls once per loop of edran_chisels, and each blow cuts a letter.
 const CHISEL = { first: 0.85, every: 12 / 11 };
@@ -18,7 +19,7 @@ const CUTSCENES = {
     {
       seconds: 7, picture: 'court', color: '#50333c', pan: [16, 30],
       sounds: [[0.7, 'toll'], [4.2, 'rekindle']],
-      draw: drawDying,
+      cast: ['oswin_dying'], draw: drawDying,
     },
     {
       seconds: 6.5, picture: 'workshop', color: '#231f2c', pan: [0, 20],
@@ -28,12 +29,12 @@ const CUTSCENES = {
     {
       seconds: 6.5, picture: 'embers', color: '#1c1822', pan: [10, 24],
       sounds: [[0.4, 'melt'], [4.7, 'rekindle']],
-      draw: drawTurning,
+      cast: ['oswin_turning'], draw: drawTurning,
     },
     {
       seconds: 8, picture: 'kitchen', color: '#211d2b', pan: [26, 34],
       sounds: [[1, 'gutter'], [4.1, 'plunge'], [5.9, 'rekindle'], [6.6, 'lament']],
-      draw: drawSnuffing,
+      cast: ['widow_tries'], draw: drawSnuffing,
     },
     {
       seconds: 6, picture: 'road', color: '#232942', pan: [30, 0],
@@ -48,7 +49,7 @@ const CUTSCENES = {
     {
       seconds: 8.5, picture: 'first_grave', color: '#232942', pan: [22, 36],
       sounds: [[1.3, 'whittle'], [2.2, 'whittle'], [3, 'whittle'], [3.9, 'whittle'], [4.7, 'whittle'], [5.6, 'whittle'], [6.4, 'farewell']],
-      draw: drawFirstName,
+      cast: ['edran_names'], draw: drawFirstName,
     },
     {
       seconds: 7, picture: 'valley', color: '#232942', pan: [0, 26],
@@ -65,31 +66,31 @@ const CUTSCENES = {
     {
       seconds: 6.5, picture: 'vigil', color: '#241f2b', pan: [16,34],
       sounds: [[0.8, 'lament'], [4.6, 'rekindle'], [5.6, 'scream']],
-      draw: drawVigil,
+      cast: ['sleepless', 'servant_looms'], draw: drawVigil,
     },
   ],
   before3: [
     {
       seconds: 6.5, picture: 'feast', color: '#232942', pan: [24,8],
       sounds: [[0.6, 'farewell'], [1.8, 'melt']],
-      draw: drawFeast,
+      cast: ['oswin_pours', 'guest_sets'], draw: drawFeast,
     },
     {
       seconds: 7, picture: 'statuary', color: '#202b3e', pan: [14,26],
       sounds: [[1.9, 'rekindle'], [5.6, 'block']],
-      draw: drawAngel,
+      cast: ['angel_wakes'], draw: drawAngel,
     },
   ],
   before4: [
     {
       seconds: 6.5, picture: 'gallery', color: '#2c304a', pan: [0, 34],
       sounds: [[1, 'gutter'], [2, 'gutter'], [2.9, 'gutter'], [4.2, 'toll']],
-      draw: drawListening,
+      cast: ['oswin_listening'], draw: drawListening,
     },
     {
       seconds: 4.5, picture: 'embers', color: '#1c1822', pan: [30, 24],
       sounds: [[2.2, 'gutter'], [2.5, 'melt']],
-      draw: drawCrushing,
+      cast: ['oswin_hand'], draw: drawCrushing,
     },
     {
       seconds: 6.5, picture: 'lake', color: '#161b2d', pan: [40, 40],
@@ -99,26 +100,26 @@ const CUTSCENES = {
     {
       seconds: 6.5, picture: 'lake', color: '#161b2d', pan: [0, 0],
       sounds: [[0.8, 'lament']],
-      draw: drawCrossing,
+      cast: ['edran_pole'], draw: drawCrossing,
     },
   ],
   before5: [
     {
       seconds: 6.5, picture: 'mill_hill', color: '#232942', pan: [10,40],
       sounds: [[0.5, 'grind'], [2.6, 'grind'], [4.7, 'grind']],
-      draw: drawMillHill,
+      cast: ['bone_sails'], draw: drawMillHill,
     },
     {
       seconds: 6.5, picture: 'mill_floor', color: '#211d29', pan: [30,14],
       sounds: [[0.4, 'grind'], [2.2, 'block'], [2.9, 'grind'], [4.7, 'block']],
-      draw: drawMillFloor,
+      cast: ['miller'], draw: drawMillFloor,
     },
   ],
   before6: [
     {
       seconds: 6.5, picture: 'kennel', color: '#1f2031', pan: [20,20],
       sounds: [[0.4, 'melt'], [4.7, 'rekindle'], [5.2, 'howl']],
-      draw: drawKennel,
+      cast: ['hound_poured'], draw: drawKennel,
     },
     {
       seconds: 6.5, picture: 'pinewood', color: '#0f1220', pan: [8,30],
@@ -130,36 +131,36 @@ const CUTSCENES = {
     {
       seconds: 6.5, picture: 'lists', color: '#343555', pan: [0,40],
       sounds: [[2.8, 'fanfare'], [4.6, 'fanfare']],
-      draw: drawLists,
+      cast: ['herald'], draw: drawLists,
     },
     {
       seconds: 6.5, picture: 'armory', color: '#1c1d2d', pan: [26,14],
       sounds: [[2, 'rekindle'], [4.8, 'chain']],
-      draw: drawArmory,
+      cast: ['empty_helm'], draw: drawArmory,
     },
   ],
   before8: [
     {
       seconds: 7, picture: 'chasm', color: '#232942', pan: [0,24],
       sounds: [[0.7, 'whistle'], [4, 'reload']],
-      draw: drawChasm,
+      cast: ['edran_calls'], draw: drawChasm,
     },
     {
       seconds: 6.5, picture: 'moonrise', color: '#282f4a', pan: [20,20],
       sounds: [[1, 'lament'], [2.6, 'gutter']],
-      draw: drawMoonrise,
+      cast: ['moth_moon'], draw: drawMoonrise,
     },
   ],
   before9: [
     {
       seconds: 6.5, picture: 'passage', color: '#23263c', pan: [0, 40],
       sounds: [[0.6, 'toll'], [4, 'melt']],
-      draw: drawWalking,
+      cast: ['oswin_walking'], draw: drawWalking,
     },
     {
       seconds: 6.5, picture: 'foundry', color: '#2a1f28', pan: [16, 16],
       sounds: [[0.4, 'melt'], [4.4, 'rekindle']],
-      draw: drawPoured,
+      cast: ['oswin_poured'], draw: drawPoured,
     },
     {
       seconds: 6.5, picture: 'pits', color: '#2c2029', pan: [0, 34],
@@ -171,12 +172,12 @@ const CUTSCENES = {
     {
       seconds: 6.5, picture: 'belltower', color: '#434760', pan: [30,20],
       sounds: [[0.8, 'bell'], [2.3, 'bell'], [3.8, 'bell'], [5.3, 'bell']],
-      draw: drawBelltower,
+      cast: ['bell_ringer'], draw: drawBelltower,
     },
     {
       seconds: 7, picture: 'procession', color: '#3d4058', pan: [34,24],
       sounds: [[0.6, 'toll'], [4.2, 'lament']],
-      draw: drawProcession,
+      cast: ['veil_lifts'], draw: drawProcession,
     },
   ],
   before11: [
@@ -188,7 +189,7 @@ const CUTSCENES = {
     {
       seconds: 6.5, picture: 'names', color: '#262433', pan: [4,36],
       sounds: [[0.6, 'grind'], [2, 'grind'], [3.4, 'grind'], [4.8, 'grind']],
-      draw: drawNames,
+      cast: ['oswin_erases'], draw: drawNames,
     },
     {
       seconds: 6.5, picture: 'slabs', color: '#1a1b29', pan: [26,36],
@@ -200,39 +201,39 @@ const CUTSCENES = {
     {
       seconds: 6.5, picture: 'doors', color: '#1d2034', pan: [12, 12],
       sounds: [[0.8, 'toll'], [2.2, 'chain']],
-      draw: drawDoors,
+      cast: ['wax_doors'], draw: drawDoors,
     },
     {
       seconds: 7, picture: 'heap', color: '#1a1c2c', pan: [30, 10],
       sounds: [[1, 'melt'], [3.9, 'lament']],
-      draw: drawWall,
+      cast: ['oswin_wall'], draw: drawWall,
     },
     {
       seconds: 6.5, picture: 'vault', color: '#20233a', pan: [20, 20],
       sounds: [[3, 'toll'], [3.7, 'rekindle'], [4.5, 'rekindle'], [5.2, 'rekindle']],
-      draw: drawCrowned,
+      cast: ['oswin_crowned'], draw: drawCrowned,
     },
     {
       seconds: 7, picture: 'slab', color: '#1d1c28', pan: [0, 8],
       sounds: [[0.8, 'reload'], [1.9, 'reload'], [2.9, 'reload'], [4, 'reload'], [5, 'reload'], [6, 'toll']],
-      draw: drawCarving,
+      cast: ['edran_carves'], draw: drawCarving,
     },
   ],
   ending: [
     {
       seconds: 6.5, picture: 'ruin', color: '#23263c', pan: [0, 18],
       sounds: [[0.7, 'toll']],
-      draw: drawLastCandle,
+      cast: ['oswin_bent'], draw: drawLastCandle,
     },
     {
       seconds: 6, picture: 'gloom', color: '#171a2a', pan: [0, 20],
       sounds: [[0.6, 'lament'], [3.8, 'snuff']],
-      draw: drawDread,
+      cast: ['oswin_dread'], draw: drawDread,
     },
     {
       seconds: 6, picture: 'ruin', color: '#23263c', pan: [40, 40],
       sounds: [[0.6, 'melt'], [3.2, 'toll']],
-      draw: drawMelting,
+      cast: ['oswin_fall'], draw: drawMelting,
     },
     {
       seconds: 7.5, picture: 'valley_dawn', color: '#574a6c', pan: [8, 8],
@@ -264,7 +265,7 @@ const CUTSCENES = {
     {
       seconds: 8, picture: 'last_stone', color: '#a07e88', pan: [40, 30],
       sounds: [[0.6, 'lament'], [3.6, 'block'], [5, 'farewell']],
-      draw: drawLastStone,
+      cast: ['edran_crowns'], draw: drawLastStone,
     },
   ],
 };
@@ -272,7 +273,30 @@ const CUTSCENES = {
 // Playing a scene
 function playCutscene(name, then) {
   cutscene = { name, shot: 0, time: 0, then };
+  prepareCast();
   setState('cutscene');
+}
+// Opening a large picture takes longer than a frame. Those of this shot and of the next one are kept open,
+// and the others closed, because all of them together would fill the memory of a phone.
+function prepareCast() {
+  if (!window.createImageBitmap) return;
+  const shots = cutscene ? CUTSCENES[cutscene.name].slice(cutscene.shot, cutscene.shot + 2) : [];
+  const wanted = new Set(shots.flatMap(({ cast = [] }) => cast));
+  for (const [name, picture] of openImages) {
+    if (wanted.has(name)) continue;
+    openImages.delete(name);
+    picture?.close();
+  }
+  for (const name of wanted) {
+    if (openImages.has(name) || !images.has(name)) continue;
+    const opening = window.createImageBitmap(images.get(name));
+    // Empty until it opens; drawSprite uses the image itself meanwhile.
+    openImages.set(name, null);
+    opening.then(picture => {
+      if (openImages.get(name) === null) openImages.set(name, picture);
+      else picture.close();
+    }, () => {});
+  }
 }
 function currentShot() {
   return CUTSCENES[cutscene.name][cutscene.shot];
@@ -288,12 +312,14 @@ function nextShot() {
   stopSounds();
   cutscene.shot++;
   cutscene.time = 0;
+  prepareCast();
   updateInfo();
 }
 function endCutscene() {
   if (state !== 'cutscene') return;
   const { then } = cutscene;
   cutscene = null;
+  prepareCast();
   then();
 }
 function updateCutscene(dt) {
@@ -331,7 +357,8 @@ function drawLastShot() {
 }
 function drawShot({ seconds, picture, color, pan, draw }, time, light) {
   const passed = Math.min(1, time / seconds);
-  const camera = Math.round(pan[0] + (pan[1] - pan[0]) * (reducedMotion() ? 0.5 : smooth(passed)));
+  placesPerPixel = SHOT.zoom * cnv.width / WIDTH;
+  const camera = toPlace(pan[0] + (pan[1] - pan[0]) * (reducedMotion() ? 0.5 : smooth(passed)));
   ctx.fillStyle = '#000000';
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
   ctx.save();
@@ -351,6 +378,7 @@ function drawShot({ seconds, picture, color, pan, draw }, time, light) {
     ctx.fillRect(camera, 0, SHOT.w, SHOT.h);
   }
   ctx.restore();
+  placesPerPixel = 1;
 }
 function smooth(t) {
   const at = Math.max(0, Math.min(1, t));
@@ -472,7 +500,7 @@ function drawRoad(t) {
 }
 function drawTaken(t) {
   const caught = 4.9;
-  const x = Math.round(318 - 50 * between(t, 0, 1.8));
+  const x = 318 - 50 * between(t, 0, 1.8);
   drawLight(x + 57, 104, t, 0.07 + 0.16 * (t > caught ? Math.exp(-(t - caught) * 1.5) : 0));
   drawLoop('taker', x, 82, t);
   if (t < 1.4 || t > caught) return;
@@ -572,7 +600,7 @@ function drawSunken(x, y, t, since) {
   ctx.beginPath();
   ctx.rect(x - 10, y - 60, 40, 60);
   ctx.clip();
-  drawLoop('candle', x, y - 34 + Math.round(38 * down), t);
+  drawLoop('candle', x, y - 34 + 38 * down, t);
   ctx.restore();
   drawLoop('crown_flame', x + 2, y - 13, t, 0.45 * between(since, 0.8, 1.6));
   drawLoop('ripple', x - 12, y - 5, since, 1 - 0.5 * down);
@@ -585,8 +613,8 @@ function drawCrossing(t) {
     if (lit) drawSprite('crown_flame', { x: x + 2, y: y - 13 }, loopFrame('crown_flame', t + i), 0.45 * lit);
     if (lit) drawLoop('ripple', x - 12, y - 4, t + i * 0.7, 0.6 * lit);
   });
-  const x = 86 + Math.round(t * 7);
-  const y = Math.round(1.4 * Math.sin(t * 1.7));
+  const x = 86 + t * 7;
+  const y = 1.4 * Math.sin(t * 1.7);
   drawLoop('raft', x, 162 + y, t);
   drawLight(x + 78, 150 + y, t, 0.07);
   drawLoop('edran_pole', x + 12, 62 + y, t);
@@ -681,7 +709,7 @@ function drawNaming(t) {
   const done = between(t, cutAt(5) + 0.3, cutAt(5) + 0.9);
   // The blow is seen at 0.72 of the loop.
   const beat = done ? 0 : t - CHISEL.first + 0.74 * CHISEL.every;
-  drawLoop('edran_chisels', Math.round(left + 7 + at * step - 40 + 30 * done), Math.round(top + 10 - 22 + 60 * done), Math.max(0, beat));
+  drawLoop('edran_chisels', left + 7 + at * step - 40 + 30 * done, top + 10 - 22 + 60 * done, Math.max(0, beat));
 }
 // Left edge and ground of each grave. The last one stays dark: its name is not a soul's to bring.
 const NAMED_GRAVES = [[48, 134], [110, 130], [172, 132], [234, 130], [296, 133], [358, 130], [22, 184], [80, 188], [136, 182], [286, 184], [340, 188], [392, 183]];
@@ -690,7 +718,7 @@ function drawTwelve(t) {
   NAMED_GRAVES.forEach(([x, ground], i) => {
     const come = i < 11 ? between(t, 0.5 + i * 0.36, 1.5 + i * 0.36) : 0;
     if (come > 0) {
-      drawLoop(NAMED_SOULS[(i * 3 + (i > 5 ? 1 : 0)) % 4], x - 3, ground - 66 + Math.round(12 * (1 - come)), t + i * 0.43, 0.9 * come);
+      drawLoop(NAMED_SOULS[(i * 3 + (i > 5 ? 1 : 0)) % 4], x - 3, ground - 66 + 12 * (1 - come), t + i * 0.43, 0.9 * come);
       drawLight(x + 27, ground - 6, t + i, 0.05 * come);
     }
     drawSprite('name_stone', { x, y: ground - 38 }, i % 3);

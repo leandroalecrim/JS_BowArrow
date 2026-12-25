@@ -2,6 +2,8 @@
 const ctx = cnv.getContext('2d');
 const MAX_CANVAS_SCALE = 4;
 const images = new Map();
+// The large ones that a scene keeps ready to draw (js/cutscenes.js).
+const openImages = new Map();
 const backgrounds = new Map();
 
 // Whole scales keep every sprite pixel the same size; the browser then fits the canvas to the page.
@@ -41,13 +43,20 @@ function drawBackground(level = currLevel ?? LEVELS[0]) {
   ctx.fillStyle = level.background;
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
 }
+// How many places a sprite can take along one pixel of the drawing. The levels keep to whole pixels;
+// the scenes, drawn larger, use every pixel of the canvas, or what moves slowly would jump (js/cutscenes.js).
+let placesPerPixel = 1;
+function toPlace(value) {
+  return Math.round(value * placesPerPixel) / placesPerPixel;
+}
 function drawSprite(name, { x, y }, frame = 0, alpha = 1) {
-  const img = images.get(name);
+  const img = openImages.get(name) ?? images.get(name);
   if (!img) return;
   const { w, h } = SPRITES[name];
+  const from = framePlace(name, frame);
   ctx.save();
   ctx.globalAlpha = alpha;
-  ctx.drawImage(img, frame * w, 0, w, h, Math.round(x), Math.round(y), w, h);
+  ctx.drawImage(img, from.x, from.y, w, h, toPlace(x), toPlace(y), w, h);
   ctx.restore();
 }
 function drawArcher() {
