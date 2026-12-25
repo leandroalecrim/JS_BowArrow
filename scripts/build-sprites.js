@@ -2,11 +2,12 @@
 // Each PNG is a strip of animation frames, side by side, with one image pixel per canvas pixel.
 // Needs Chrome or Edge; set BROWSER to its path if it is not found.
 // Usage: node scripts/build-sprites.js [names of the sprites to render; all of them if none]
-const { execFileSync } = require('child_process');
+const { execFile } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { pathToFileURL } = require('url');
+const { promisify } = require('util');
 const { DRAWINGS, paletteOf } = require('./art/drawings.js');
 const { readConfig, writeSilhouettes } = require('./build-silhouettes.js');
 const { readPng, writePng } = require('./png.js');
@@ -22,8 +23,11 @@ const BROWSERS = [
   '/usr/bin/google-chrome', '/usr/bin/chromium',
 ];
 
-// All frames are laid out in rows on one page, so the browser runs only once.
+// The frames are laid out in rows, on pages small enough for the browser to draw whole.
 const PAGE_WIDTH = 1600;
+const PAGE_HEIGHT = 500;
+// Pages drawn at the same time.
+const BROWSERS_AT_ONCE = 3;
 function buildPage(sprites) {
   let y = 0;
   let art = '';
@@ -40,7 +44,22 @@ function buildPage(sprites) {
   const html = `<!DOCTYPE html><style>*{margin:0}svg{display:block}body{overflow:hidden}</style><svg shape-rendering="crispEdges" width="${size.width}" height="${size.height}" viewBox="0 0 ${PAGE_WIDTH} ${y}">${art}</svg>`;
   return { strips, size, html };
 }
-function screenshot(html, { width, height }) {
+// As many sprites on each page as fit, and at least one.
+function splitPages(sprites) {
+  const pages = [];
+  let left = 0;
+  for (const [name, sprite] of Object.entries(sprites)) {
+    const height = sprite.h * Math.ceil(sprite.frames / Math.floor(PAGE_WIDTH / sprite.w));
+    if (height > left) {
+      pages.push({});
+      left = PAGE_HEIGHT;
+    }
+    pages[pages.length - 1][name] = sprite;
+    left -= height;
+  }
+  return pages;
+}
+async function screenshot(html, { width, height }) {
   const browser = BROWSERS.find(file => file && fs.existsSync(file));
   if (!browser) throw new Error('Chrome or Edge not found. Set BROWSER to its path.');
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'bow-sprites-'));
@@ -48,10 +67,10 @@ function screenshot(html, { width, height }) {
     const page = path.join(folder, 'page.html');
     const output = path.join(folder, 'page.png');
     fs.writeFileSync(page, html);
-    execFileSync(browser, [
+    await promisify(execFile)(browser, [
       '--headless=new', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=1', '--default-background-color=00000000',
       '--user-data-dir=' + path.join(folder, 'profile'), `--window-size=${width},${height}`, '--screenshot=' + output, pathToFileURL(page).href,
-    ], { stdio: 'ignore', timeout: 60000 });
+    ], { timeout: 60000 });
     return readPng(output);
   } finally {
     fs.rmSync(folder, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
@@ -94,12 +113,16 @@ function buildStrip(image, { name, w, h, cells }) {
   const width = w * cells.length;
   const data = Buffer.alloc(width * h * 4);
   cells.forEach((cell, frame) => {
+    let drawn = false;
     for (let y = 0; y < h; y++) {
       for (let x = 0; x < w; x++) {
         const color = pixelColor(image, set, (cell.x + x) * SAMPLES, (cell.y + y) * SAMPLES);
-        if (color) data.set([...color, 255], (y * width + frame * w + x) * 4);
+        if (!color) continue;
+        drawn = true;
+        data.set([...color, 255], (y * width + frame * w + x) * 4);
       }
     }
+    if (!drawn) throw new Error(`The browser left frame ${frame} of ${name} empty. Run it again.`);
   });
   return { width, height: h, data };
 }
@@ -109,8 +132,20 @@ const names = process.argv.slice(2);
 const unknown = names.filter(name => !SPRITES[name]);
 if (unknown.length) throw new Error('Not in SPRITES: ' + unknown.join(', '));
 const wanted = names.length ? Object.fromEntries(names.map(name => [name, SPRITES[name]])) : SPRITES;
-const { strips, size, html } = buildPage(wanted);
-const image = screenshot(html, size);
-if (image.width < size.width || image.height < size.height) throw new Error(`Screenshot too small: ${image.width}x${image.height}`);
-for (const strip of strips) writePng(path.join(IMAGES, strip.name + '.png'), buildStrip(image, strip));
-writeSilhouettes();
+async function renderPage(page) {
+  const { strips, size, html } = buildPage(page);
+  const image = await screenshot(html, size);
+  if (image.width < size.width || image.height < size.height) throw new Error(`Screenshot too small: ${image.width}x${image.height}`);
+  for (const strip of strips) writePng(path.join(IMAGES, strip.name + '.png'), buildStrip(image, strip));
+}
+async function build() {
+  const pages = splitPages(wanted);
+  await Promise.all(Array.from({ length: BROWSERS_AT_ONCE }, async () => {
+    while (pages.length) await renderPage(pages.shift());
+  }));
+  writeSilhouettes();
+}
+build().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});

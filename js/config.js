@@ -13,9 +13,24 @@ const FRIENDLY_PENALTY = { points: 10, seconds: 5 };
 // More unused arrows than this stay behind when a level starts, so a miss keeps its cost.
 const MAX_CARRIED_ARROWS = 10;
 
+// timed: the clock runs and can end the level. autoReload: the bow takes the next arrow by itself.
+// feathers: whether they protect and can be won. supply: the part of each level's arrows that it gives.
+// reward: only for who has all the names.
+const DIFFICULTIES = [
+  { name: 'easy', timed: false, autoReload: true, feathers: true, supply: 1 },
+  { name: 'normal', timed: true, autoReload: false, feathers: true, supply: 1 },
+  { name: 'hard', timed: true, autoReload: false, feathers: false, supply: 0.6, reward: true },
+];
+// How fast the levels run, as a part of the full speed.
+const GAME_SPEEDS = [1, 0.85, 0.7];
+
+// Whose name comes back with each level won against the clock. The same in every language.
+const SOUL_NAMES = ['Aldith', 'Perrin', 'Ysolt', 'Corwen', 'Hob', 'Maerwyn', 'Garrick', 'Wren', 'Bettany', 'Osric', 'Tobin', 'Oswin'];
+
 // The name and goal of each level are in js/texts/, by its id.
 // targetType names an entry of TARGET_TYPES (js/targets/). stage names what the level has besides targets (js/stages/).
 // ride names what carries the archer up and down (js/rides.js); it is only seen, never hit.
+// moon is the light of the moon of the scene, and shade how dark the night is, when not the usual (js/night.js).
 // scene names the picture in images/backgrounds/; background is its main color, used by the HUD and until it loads.
 const LEVELS = [
   {
@@ -28,7 +43,7 @@ const LEVELS = [
       [300, 560, 0], [430, 560, 1], [640, 560, 2],
     ],
     targetType: 'candle', targets: 14, arrow: 20, time: 60, speed: 0,
-    scene: 'graveyard', ride: 'grave_hoist', background: '#4a5674',
+    scene: 'graveyard', ride: 'grave_hoist', background: '#4a5674', moon: { x: 236, y: 116, r: 96, cold: true },
   },
   {
     id: 2,
@@ -40,7 +55,7 @@ const LEVELS = [
       [410, 430], [540, 390], [620, 390], [712, 460],
     ],
     targetType: 'servant', targets: 16, friendlyTargets: 6, arrow: 20, time: 90, speed: 0,
-    scene: 'village', ride: 'barn_lift', background: '#4c5873',
+    scene: 'village', ride: 'barn_lift', background: '#4c5873', moon: { x: 200, y: 96, r: 72, cold: true },
   },
   {
     id: 3,
@@ -60,12 +75,12 @@ const LEVELS = [
     pools: [[560, 160], [360, 205], [690, 230], [470, 275], [620, 320], [310, 350], [740, 385], [420, 425], [570, 465], [680, 510], [350, 545], [500, 580]],
     order: [4, 9, 1, 6, 11, 3, 8, 0, 5, 10, 2, 7],
     targetType: 'drowned', targets: 12, arrow: 20, time: 120, speed: 0, stage: 'swamp',
-    scene: 'swamp', ride: 'raft', background: '#48566d',
+    scene: 'swamp', ride: 'raft', background: '#48566d', moon: { x: 560, y: 32, r: 40, cold: true },
   },
   {
     id: 5,
     // Left edge, speed and opening between the bones of each column, and where each soul hangs.
-    mill: [[270, 46, 144], [390, -62, 104], [510, 38, 80]],
+    mill: [[270, 46, 184], [390, -62, 144], [510, 38, 120]],
     prisoners: [[590, 70], [650, 150], [720, 60], [590, 230], [720, 240], [650, 320], [590, 410], [720, 400], [650, 490], [720, 510]],
     targetType: 'prisoner', targets: 10, arrow: 20, time: 100, speed: 0, stage: 'mill',
     scene: 'windmills', ride: 'mill_lift', background: '#485c70',
@@ -73,7 +88,7 @@ const LEVELS = [
   {
     id: 6,
     targetType: 'wolf', targets: 24, arrow: 20, time: 90, speed: 94, stage: 'pines',
-    scene: 'dark_forest', ride: 'rope', background: '#445266',
+    scene: 'dark_forest', ride: 'rope', background: '#445266', moon: { x: 300, y: 50, r: 56, cold: true }, shade: '#a09cb8',
   },
   {
     id: 7,
@@ -84,7 +99,7 @@ const LEVELS = [
   {
     id: 8,
     targetType: 'moth', targets: 9, arrow: 20, time: 100, speed: 46,
-    scene: 'skies', ride: 'crows', background: '#556d95',
+    scene: 'skies', ride: 'crows', background: '#556d95', moon: { x: 664, y: 96, r: 86, cold: true },
   },
   {
     id: 9,
@@ -122,6 +137,10 @@ const SPRITES = {
   archer_draw: { w: 132, h: 112, frames: 24 },
   archer_release: { w: 132, h: 112, frames: 16 },
   archer_empty: { w: 132, h: 112, frames: 16, fps: 12 },
+  // The same, with the cloak of the names.
+  archer_draw_named: { w: 132, h: 112, frames: 24 },
+  archer_release_named: { w: 132, h: 112, frames: 16 },
+  archer_empty_named: { w: 132, h: 112, frames: 16, fps: 12 },
   // The flame gutters once per loop. The last frame of candle_pop is the cold candle left on the grave.
   candle: { w: 20, h: 40, frames: 32, fps: 12 },
   candle_pop: { w: 20, h: 40, frames: 16 },
@@ -202,6 +221,8 @@ const SPRITES = {
   // Oswin has a drawing of his own in each scene. Those without fps play once, along the shot.
   oswin_dying: { w: 120, h: 172, frames: 32 },
   oswin_turning: { w: 176, h: 194, frames: 22 },
+  widow_tries: { w: 184, h: 150, frames: 36 },
+  edran_names: { w: 136, h: 116, frames: 30 },
   oswin_listening: { w: 162, h: 180, frames: 24 },
   oswin_hand: { w: 180, h: 184, frames: 20 },
   oswin_bent: { w: 178, h: 162, frames: 16, fps: 9 },
@@ -224,6 +245,40 @@ const SPRITES = {
   wax_doors: { w: 168, h: 172, frames: 20 },
   brother: { w: 48, h: 86, frames: 16, fps: 10 },
   shade: { w: 68, h: 28, frames: 16, fps: 12 },
+  // The scenes before levels 2, 3, 5, 6, 7, 8, 10 and 11 (scripts/art/interludes.js).
+  edran_walks: { w: 104, h: 112, frames: 16, fps: 14 },
+  sleepless: { w: 118, h: 130, frames: 28 },
+  servant_looms: { w: 164, h: 176, frames: 28 },
+  oswin_pours: { w: 170, h: 196, frames: 22 },
+  guest_sets: { w: 92, h: 120, frames: 28 },
+  angel_wakes: { w: 180, h: 200, frames: 26 },
+  bone_sails: { w: 196, h: 196, frames: 16, fps: 6 },
+  bone_cart: { w: 146, h: 95, frames: 16, fps: 10 },
+  miller: { w: 178, h: 154, frames: 20, fps: 8 },
+  hound_poured: { w: 194, h: 136, frames: 30 },
+  edran_lantern: { w: 114, h: 132, frames: 16, fps: 8 },
+  wolf_stalks: { w: 138, h: 64, frames: 16, fps: 9 },
+  crowd: { w: 200, h: 60, frames: 16, fps: 9 },
+  herald: { w: 106, h: 124, frames: 26 },
+  empty_helm: { w: 172, h: 196, frames: 28 },
+  edran_calls: { w: 156, h: 128, frames: 30 },
+  edran_flies: { w: 78, h: 84, frames: 16, fps: 10 },
+  moth_moon: { w: 252, h: 176, frames: 16, fps: 9 },
+  bell_ringer: { w: 200, h: 196, frames: 24, fps: 8 },
+  veil_lifts: { w: 160, h: 186, frames: 28 },
+  edran_descends: { w: 98, h: 132, frames: 16, fps: 9 },
+  oswin_erases: { w: 202, h: 210, frames: 20, fps: 8 },
+  edran_listens: { w: 124, h: 156, frames: 12, fps: 6 },
+  // The last scene, of who won every level in Normal (scripts/art/epilogue.js).
+  edran_hauls: { w: 184, h: 118, frames: 16, fps: 12 },
+  edran_chisels: { w: 190, h: 150, frames: 12, fps: 11 },
+  soul_woman: { w: 40, h: 64, frames: 16, fps: 8 },
+  soul_child: { w: 40, h: 64, frames: 16, fps: 8 },
+  soul_elder: { w: 40, h: 64, frames: 16, fps: 8 },
+  soul_smith: { w: 40, h: 64, frames: 16, fps: 8 },
+  name_stone: { w: 34, h: 40, frames: 3 },
+  edran_sits: { w: 110, h: 88, frames: 16, fps: 7 },
+  edran_crowns: { w: 144, h: 116, frames: 26 },
   // Game Over (js/gameover.js): Edran as a candle, along the scene; the crow; what is left behind, by reason.
   edran_candle: { w: 156, h: 214, frames: 20 },
   crow_waits: { w: 48, h: 44, frames: 32, fps: 7 },

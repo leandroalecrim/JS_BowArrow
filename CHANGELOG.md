@@ -1,5 +1,28 @@
 # Changelog
 
+## 2.2.0
+
+More story, more ways to play and a darker look. Saved progress, high score and preferences from 2.1.1 still work.
+
+- Edran has a new look in the levels, the story and the Game Over screen: smaller head and a sharper face under a deep hood, a heavier torn cloak, a cape of crow feathers, and the lead tags of his graves on the belt. The Cloak of the Names now has a hood too. The bow, the string and the arrow are where they were, so nothing changes in how he aims or is hit.
+- Level 5: the openings between the bones are 40 pixels taller in every column: 184, 144 and 120 pixels.
+- New page in the menu, Levels: play again any level already completed. A replay changes neither the saved progress nor the high score. Levels completed in earlier versions are recognized by the saved progress.
+- New cutscenes before levels 2, 3, 5, 6, 7, 8, 10 and 11, in the three languages: 17 shots with their own pictures, characters and animations. Every level now has a scene before it.
+- Level 3: halfway to the archer, each statue turns to stone again for 3 seconds and stops arrows, then wakes and goes on.
+- New in Options, Difficulty: Easy has no time limit and reloads the bow by itself; Normal is the game as it was. A level played in Easy, even in part, gives no points for the time left.
+- Each level won in Normal gives back the name of a soul, with a lit flame in the Levels page. Levels completed in earlier versions count as Normal. The twelve names together bring:
+  - a new last scene, four shots with their own pictures and characters, which the Levels page can show again;
+  - the Cloak of the Names, in Options: a pale cloak stitched with the names, and a hawthorn bow in bloom. It changes only how Edran looks;
+  - the Hard difficulty: like Normal, without crow feathers and with fewer arrows.
+- New in Options, Game speed: 100%, 85% or 70%. The archer still answers at full speed.
+- When the device asks for less motion, the game no longer blinks, trembles or slides the scenes, and the lantern of level 6 swells instead of flashing.
+- Enter works at once when the game is paused, and a second after a level ends, without pressing Tab first. Screen readers are told that the game was paused or a level completed.
+- Level 6: the eyes of the wolves are larger and brighter in the dark.
+- The story now says why only Edran can put out the candles: neither breath nor water can, a soul answers only to its name, and he cuts one into each arrow. Two new shots in the opening show it, and five lines before levels 11 and 12 and in the ending follow from it, in the three languages.
+- The Tallow King is now a skeleton under the tallow of his candles, in level 12, in the scene before it and in the ending, where the tallow runs off and leaves his bones in the pool.
+- The levels are darker: each scene lies in the night, and only the flames, the souls, the moon and the lantern of Edran light what is around them. The archer, the targets and the arrows keep their colors.
+- Level 12: the two candles on the right of the crown are taller. An arrow can now reach them also while the king sinks; the last one could only be hit while he rose. He also rises and sinks 20% slower.
+
 ## 2.1.1
 
 Saved progress, high score and preferences from 2.1.0 still work.

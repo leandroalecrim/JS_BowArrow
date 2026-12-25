@@ -1,5 +1,6 @@
-// Level 12: the candles of the king's crown.
-const CROWN = [[0, 22], [17, 11], [34, 4], [51, 0], [68, 4], [85, 11], [102, 22]];
+// Level 12: the candles of the king's crown. The last two stand tall behind his head, so an arrow also reaches them
+// while he sinks. kingArt (scripts/art/drawings.js) draws their wax 25 pixels lower.
+const CROWN = [[0, 22], [17, 11], [34, 4], [51, 0], [68, 4], [85, 4], [102, 2]];
 TARGET_TYPES.crown = {
   // They wait there, cold, until he lights them again.
   popDuration: Infinity,
@@ -14,6 +15,7 @@ TARGET_TYPES.crown = {
   },
   move: followCrown,
   collides: (arrow, target) => tipTouches(arrow, SILHOUETTES.crown_flame[loopFrame('crown_flame', target.motionTime + target.phase)], target),
+  light: target => (target.hit ? null : { x: target.x + target.w / 2, y: target.y + 12, r: 86, strength: 0.6 }),
   draw(target) {
     // Out or not, it goes where the head goes.
     followCrown(target);

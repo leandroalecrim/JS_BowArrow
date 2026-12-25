@@ -176,7 +176,7 @@ canvas:focus-visible { outline: 2px solid var(--accent); }
 .overlay:is([data-state="countdown"], [data-state="ready"], [data-state="loading"], [data-state="error"]) :is(#highScore, #helpMenu) { display: none; }
 .panel { position: relative; flex: none; display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%; max-width: 480px; }
 /* An iron border around everything but the title, the end of the story, Game Over and the countdown. */
-.overlay:is([data-state="paused"], [data-state="transition"], [data-state="ready"], [data-state="error"]) .panel, .overlay .panel:has(#helpMenu[open]), .settings-panel {
+.overlay:is([data-state="paused"], [data-state="transition"], [data-state="ready"], [data-state="error"]) .panel, .overlay .panel:has(:is(#helpMenu, #levelsMenu)[open]), .settings-panel {
     padding: 22px 26px 24px; border: 14px solid transparent;
     border-image: url("../images/interface/frame.png") 16 / 32px round; image-rendering: pixelated;
     background: linear-gradient(#171b2bf5, #0c0e18f5) padding-box;
@@ -211,15 +211,35 @@ canvas:focus-visible { outline: 2px solid var(--accent); }
 #orientationHint { display: none; font-size: .85rem; }
 
 /* How to play takes the place of the menu it was opened from. */
-.panel:has(#helpMenu[open]) { max-width: 620px; }
-.panel:has(#helpMenu[open]) > :not(.overlay-actions), .overlay-actions:has(#helpMenu[open]) > :not(#helpMenu) { display: none; }
-.overlay-actions:has(#helpMenu[open]) { max-width: none; padding: 0; }
-#helpMenu[open] { display: flex; flex-direction: column; align-items: center; }
-#helpMenu[open] summary { min-height: 0; padding: 0; border-image: none; color: var(--tallow); font-size: 1.7rem; font-weight: 600; pointer-events: none; outline: none; }
-#helpMenu[open] summary::before { display: none; }
+.panel:has(:is(#helpMenu, #levelsMenu)[open]) { max-width: 620px; }
+.panel:has(:is(#helpMenu, #levelsMenu)[open]) > :not(.overlay-actions), .overlay-actions:has(:is(#helpMenu, #levelsMenu)[open]) > :not([open]) { display: none; }
+.overlay-actions:has(:is(#helpMenu, #levelsMenu)[open]) { max-width: none; padding: 0; }
+:is(#helpMenu, #levelsMenu)[open] { display: flex; flex-direction: column; align-items: center; }
+:is(#helpMenu, #levelsMenu)[open] summary { min-height: 0; padding: 0; border-image: none; color: var(--tallow); font-size: 1.7rem; font-weight: 600; pointer-events: none; outline: none; }
+:is(#helpMenu, #levelsMenu)[open] summary::before { display: none; }
 #instructions { padding: 14px 0 16px; text-align: left; font-size: 1rem; line-height: 1.4; list-style: none; }
 #instructions li { position: relative; padding: 5px 0 5px 22px; }
 #instructions li::before { content: ""; position: absolute; left: 4px; top: .8em; width: 7px; height: 7px; background: var(--accent); box-shadow: 0 0 6px #ffae4590; transform: rotate(45deg); }
+/* The levels already completed, each with its scene; the others are empty niches. */
+#levelsHint { padding: 6px 0 12px; color: var(--muted); font-size: 1rem; }
+#levelList { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; width: 100%; margin-bottom: 14px; }
+.overlay-actions .level-card {
+    flex-direction: column; align-items: flex-start; justify-content: space-between; min-height: 0; aspect-ratio: 4 / 3; padding: 4px 7px 5px;
+    border: 2px solid #5d6786; border-image: none; background: #07080e center / cover; box-shadow: inset 0 -44px 26px -12px #05060ce0, 0 0 0 2px #05060c;
+    font-size: .88rem; line-height: 1.1; letter-spacing: 0; text-align: left; text-shadow: 0 1px 2px #000, 0 0 4px #000; white-space: normal;
+}
+.level-card strong { color: var(--tallow); font-size: 1.3rem; line-height: 1; }
+/* As dark as in the level. */
+.overlay-actions .level-card:enabled { background-color: #6a6688; background-blend-mode: multiply; }
+/* The name that came back, beside its flame. */
+.level-card em { position: absolute; top: 5px; right: 6px; padding-right: 14px; color: var(--tallow); font-size: .8rem; }
+.level-card em::after { --u: .75px; content: ""; position: absolute; right: 0; bottom: 1px; width: calc(14 * var(--u)); height: calc(24 * var(--u)); background: url("../images/flame.png") 0 0 / calc(224 * var(--u)) 100% no-repeat; image-rendering: pixelated; }
+#namesCount { padding-bottom: 12px; color: #cdbf9d; font-size: 1rem; text-wrap: balance; }
+#namesButton { width: auto; padding-inline: 16px; }
+.overlay-actions .level-card:is(:hover:enabled, :focus-visible) { border-color: var(--accent); filter: brightness(1.2); }
+.overlay-actions .level-card:disabled { border-color: #2a3044; box-shadow: inset 2px 2px #03040a; opacity: 1; }
+.level-card:disabled strong { color: #5d6786; }
+.overlay-actions .level-card::before { display: none; }
 .back, .overlay-actions .back { width: auto; min-width: 150px; align-self: center; }
 
 .footer { width: var(--game-width); height: var(--footer); display: flex; align-items: center; justify-content: flex-end; flex: none; }
@@ -249,7 +269,7 @@ canvas:focus-visible { outline: 2px solid var(--accent); }
 .overlay[data-state="lost"] { background: linear-gradient(90deg, #07091200 40%, #070912b8 58%, #070912d0); }
 .overlay[data-state="lost"] { animation: appear .5s .9s both; }
 @keyframes appear { from { opacity: 0; visibility: hidden; } to { opacity: 1; visibility: visible; } }
-.overlay[data-state="lost"] .panel:not(:has(#helpMenu[open])) { align-self: flex-end; width: 52%; max-width: none; }
+.overlay[data-state="lost"] .panel:not(:has(:is(#helpMenu, #levelsMenu)[open])) { align-self: flex-end; width: 52%; max-width: none; }
 /* Its words are a drawing 66 pixels tall, one for each language. */
 .overlay[data-state="lost"] #overlayTitle {
     --wide: 178; --words: url("../images/interface/lost_en.png");
@@ -266,17 +286,27 @@ canvas:focus-visible { outline: 2px solid var(--accent); }
 @container menu (max-height: 460px) {
     .panel { gap: 8px; }
     .overlay-actions { display: flex; flex-wrap: wrap; gap: 6px; max-width: 400px; padding-bottom: 0; }
-    .overlay-actions > * { flex: 1 1 0; }
+    .overlay-actions > * { flex: 1 1 auto; }
+    .overlay-actions > button { width: auto; }
     .overlay-actions .primary, .overlay-actions:not(:has(.primary:not([hidden]))) #startButton { flex-basis: 100%; margin-bottom: 10px; }
     .overlay-actions :is(button, summary) { padding: 6px 4px; font-size: .95rem; letter-spacing: 0; white-space: nowrap; }
     .overlay-actions .primary { font-size: 1.05rem; }
     .overlay-actions :is(button, summary)::before { display: none; }
     #overlayText, #stageBrief { font-size: 1rem; line-height: 1.3; }
 }
+/* There, the twelve levels fit without scrolling. */
+@container menu (max-height: 460px) {
+    #levelsMenu[open] { width: 100%; }
+    #levelsHint, #namesCount { display: none; }
+    .level-card em { top: 2px; right: 3px; height: 19px; font-size: 0; }
+    #levelList { grid-auto-rows: clamp(46px, 17.5cqh, 64px); gap: 6px; margin: 8px 0; }
+    #levelList .level-card { aspect-ratio: auto; padding: 2px 4px 3px; overflow: hidden; font-size: .72rem; line-height: 1; }
+    .level-card strong { font-size: 1rem; }
+}
 /* There, in Game Over, the row takes the whole width under the picture, and the main choice stays beside Edran. */
 @container menu (max-height: 460px) {
-    [data-state="lost"] .panel:not(:has(#helpMenu[open])) { min-height: 100%; }
-    [data-state="lost"] .panel:not(:has(#helpMenu[open])) .overlay-actions { flex: 1; align-content: space-between; order: 1; width: calc(100% / .52); max-width: none; margin-left: calc(-100% * .48 / .52); }
+    [data-state="lost"] .panel:not(:has(:is(#helpMenu, #levelsMenu)[open])) { min-height: 100%; }
+    [data-state="lost"] .panel:not(:has(:is(#helpMenu, #levelsMenu)[open])) .overlay-actions { flex: 1; align-content: space-between; order: 1; width: calc(100% / .52); max-width: none; margin-left: calc(-100% * .48 / .52); }
     [data-state="lost"] .overlay-actions .primary, [data-state="lost"] .overlay-actions:not(:has(.primary:not([hidden]))) #startButton { flex: 0 0 52%; margin-left: 48%; }
     #overlayStory { font-size: 1.02rem; line-height: 1.2; }
 }
@@ -320,9 +350,13 @@ canvas:focus-visible { outline: 2px solid var(--accent); }
     :root { --hud: 44px; }
     .stats { gap: 4px; }
     .stat { height: 32px; }
-    .settings-panel { display: grid; grid-template-columns: 1fr 1fr; width: min(560px, 100vw - 16px); padding: 4px 12px 8px; }
+    .settings-panel { display: grid; grid-template-columns: repeat(6, 1fr); width: min(560px, 100vw - 16px); padding: 4px 12px 8px; }
+    .settings-panel button { grid-column: span 3; }
     .settings-panel :is(h2, p) { grid-column: 1 / -1; }
-    .settings-panel .back { grid-column: 1 / -1; justify-self: center; margin: 0; }
+    /* With the cloak of the names there are three buttons after the hint. */
+    #garbButton:not([hidden]), #garbButton:not([hidden]) ~ button:not(.back) { grid-column: span 2; gap: 4px; padding-inline: 8px; font-size: .82rem; }
+    .settings-panel #wakeStatus { grid-column: span 3; align-self: center; }
+    .settings-panel .back { justify-self: center; margin: 0; }
 }
 /* Narrow windows have height to spare: the numbers get a row of their own. */
 @media (max-width: 600px) and (orientation: portrait) {
@@ -338,19 +372,20 @@ canvas:focus-visible { outline: 2px solid var(--accent); }
 }
 @media (max-width: 600px) and (orientation: portrait), (max-height: 480px) and (orientation: landscape) {
     .overlay { --u: min(1.5px, 100vw / 300); padding: 6px; }
-    .overlay:is([data-state="paused"], [data-state="transition"], [data-state="ready"], [data-state="error"]) .panel, .overlay .panel:has(#helpMenu[open]) { padding: 8px 12px 10px; border-width: 7px; border-image-width: 16px; }
+    .overlay:is([data-state="paused"], [data-state="transition"], [data-state="ready"], [data-state="error"]) .panel, .overlay .panel:has(:is(#helpMenu, #levelsMenu)[open]) { padding: 8px 12px 10px; border-width: 7px; border-image-width: 16px; }
     .overlay #overlayTitle { font-size: 1.6rem; }
     .overlay:not([data-state="idle"], [data-state="countdown"], [data-state="loading"]) #overlayTitle::before, .settings-panel h2::after { height: 13px; margin-top: 3px; background-size: 121px 13px; }
     .overlay[data-state="countdown"] #overlayTitle { font-size: 5rem; }
     #instructions { padding: 6px 0 8px; font-size: .92rem; line-height: 1.3; }
     #instructions li { padding-block: 3px; }
-    #helpMenu[open] summary, .settings-panel h2 { font-size: 1.35rem; }
+    :is(#helpMenu, #levelsMenu)[open] summary, .settings-panel h2 { font-size: 1.35rem; }
 }
 @media (max-width: 350px), (max-height: 340px) and (orientation: landscape) {
     .overlay { --u: 1.05px; padding-block: 2px; }
     #highScore, #orientationHint { font-size: .8rem; }
     .overlay .overlay-actions :is(button, summary):not(.primary, .back) { padding-inline: 2px; font-size: .84rem; }
     [data-state="lost"] .overlay-actions .primary { padding-inline: 2px; font-size: .92rem; }
+    #levelList .level-card { padding-inline: 3px; font-size: .62rem; }
     /* A warning takes the place of the level's name: both do not fit. */
     .stats .caption:has([data-warning="true"]) strong { display: none; }
 }
@@ -360,5 +395,5 @@ canvas:focus-visible { outline: 2px solid var(--accent); }
     .overlay[data-state="idle"] .panel { max-width: 800px; }
     .overlay .panel { font-size: 1.1rem; }
 }
-.overlay[data-state="idle"] .panel:not(:has(#helpMenu[open])) { max-width: none; }
+.overlay[data-state="idle"] .panel:not(:has(:is(#helpMenu, #levelsMenu)[open])) { max-width: none; }
 @media (prefers-reduced-motion: reduce) { .flame, #overlayTitle::after, .overlay-actions :is(button, summary)::before { animation: none; } }

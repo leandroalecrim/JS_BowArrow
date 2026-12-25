@@ -4,6 +4,7 @@
 //   draw(target)           rendering, including the hit animation
 //   popDuration            seconds the hit animation stays on screen
 // and optionally:
+//   light(target)          { x, y, r } of the light it gives to the scene now, if any (js/night.js)
 //   drawFront(target)      a second drawing, in front of arrows and clouds
 //   collides(arrow, target)  arrow collision; the default compares the visible pixels of the arrow's
 //                          tip and of the target, using the entry of SILHOUETTES named after the target type
@@ -69,7 +70,7 @@ function renderTarget(target) {
 // A soft light behind a flame, in rings.
 function drawGlow(x, y, strength = 0.09) {
   const { w, h, frames } = SPRITES.glow;
-  const flicker = 0.02 * Math.sin(((currLevel?.time ?? 0) - remainingTime) * 9 + x);
+  const flicker = reducedMotion() ? 0 : 0.02 * Math.sin(levelTime * 9 + x);
   for (let ring = 0; ring < frames; ring++) drawSprite('glow', { x: x - w / 2, y: y - h / 2 }, ring, strength + flicker);
 }
 // A freed soul goes up from where its candle was.

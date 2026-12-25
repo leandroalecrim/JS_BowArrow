@@ -31,6 +31,7 @@ The game uses plain scripts, loaded in order by `index.html`, so it still opens 
 | `js/hud.js` | HUD: the numbers, warnings and time bar above the play area |
 | `js/ui.js` | Menu over the canvas and buttons |
 | `js/render.js` | Canvas drawing and sprite loading |
+| `js/night.js` | The dark over each scene and the lights that open it |
 | `js/rides.js` | What carries the archer up and down: lifts, vines and the crows |
 | `js/screen.js` | Full screen, orientation and wake lock |
 | `js/cutscenes.js` | The story: text, timing and drawing of each scene |
@@ -91,9 +92,9 @@ Short synthesized effects signal shooting, reloading, hits, level completion, vi
 
 ## Cutscenes
 
-The story is told in short scenes of drawn pictures, with one line of text each: the opening, from the title screen; one before levels 4, 9 and 12; and the ending, after the king falls. They go on by themselves. A click, a tap, Space, Enter or the right arrow shows the next picture, and Skip or Escape ends the scene. Restart and retries do not repeat them, and opening the options makes a scene wait.
+The story is told in short scenes of drawn pictures, with one line of text each: the opening, from the title screen; one before each level from 2 to 12; and the ending, after the king falls. They go on by themselves. A click, a tap, Space, Enter or the right arrow shows the next picture, and Skip or Escape ends the scene. Restart and retries do not repeat them, and opening the options makes a scene wait.
 
-`CUTSCENES` in `js/cutscenes.js` has the duration, camera, sounds and drawing of every shot; the lines are in `js/texts/`. A scene named `before` plus the id of a level plays before that level. Scenes are drawn at twice the size of the game's pixels, 400x210 at a time between two black bars. Oswin has a drawing of his own in every shot he is in; those and the other sprites made only for the scenes are in `scripts/art/story.js`. Their pictures are drawn in `scripts/art/cutscenes.js` and written to `images/cutscenes/` by `node scripts/build-backgrounds.js`. The text is page text over the canvas, so it stays sharp on phones and screen readers can read it.
+`CUTSCENES` in `js/cutscenes.js` has the duration, camera, sounds and drawing of every shot; the lines are in `js/texts/`. A scene named `before` plus the id of a level plays before that level. Scenes are drawn at twice the size of the game's pixels, 400x210 at a time between two black bars. Oswin has a drawing of his own in every shot he is in; those and the other sprites made only for the scenes are in `scripts/art/story.js`, and in `scripts/art/interludes.js` for the scenes before levels 2, 3, 5, 6, 7, 8, 10 and 11. The name on the grave of the opening is drawn twice, in the picture and lit up in `js/cutscenes.js` (`FIRST_NAME`); a test keeps both in the same place. Their pictures are drawn in `scripts/art/cutscenes.js` and written to `images/cutscenes/` by `node scripts/build-backgrounds.js`. The text is page text over the canvas, so it stays sharp on phones and screen readers can read it.
 
 ## Rules
 
@@ -101,9 +102,31 @@ A target scores 10 points and returns one arrow, unless its level says otherwise
 
 The game preloads sprites and uses a fixed simulation step for consistent movement across display refresh rates. Pausing freezes the clock and animations. Clearing a level displays a completion screen and waits for Next Level. This preserves the score and remaining resources on screen until you continue; Restart explicitly begins a new game.
 
+## Difficulty and accessibility
+
+Options has two difficulties (`DIFFICULTIES` in `js/config.js`), and a third for who has the twelve names. Normal is the default and the only one before they existed. Easy has no time limit and reloads the bow by itself once the string settles. It can change in the middle of a level: the clock stops where it is, or goes on from there. A level played in Easy, even in part, gives no points for the time left. The difficulty also counts in replays. Hard is Normal without crow feathers, which neither protect nor are won, and with 60% of each level's arrows.
+
+Game speed slows the levels to 85% or 70% (`GAME_SPEEDS`), clock included, but not the scenes, the menus or the archer's answer to the keyboard. It does not change the points.
+
+When the device asks for less motion (`reducedMotion()` in `js/animation.js`), nothing blinks or trembles, the camera of the scenes stands still, and the lantern of level 6 swells and fades. A new effect that blinks or shakes must check it too.
+
+The main button of a menu takes the focus: at once on pause, and a second after a level ends (`MENU_DELAY` in `js/game.js`), so a key pressed for the last shot does not choose something. The hidden `announcer` tells screen readers about pause, a completed level and the ending; the status in the HUD tells them about a defeat. Aiming still depends on sight.
+
+## The twelve names
+
+A level won against the clock from start to end, in the journey or in a replay, gives back the name of a soul (`SOUL_NAMES` in `js/config.js`), shown beside a flame in the Levels page. A level played in Easy, even in part, does not. Game speed makes no difference. With the twelve names comes a last scene (`names` in `js/cutscenes.js`), which the Levels page then offers again, and Options gains the Hard difficulty and the Cloak of the Names, which only changes how Edran looks in the levels.
+
+`tallowKing.names` holds the levels whose names came back. Saves without it are from when Normal was the only difficulty, so all their completed levels count. The sprites of the cloak are the archer's with `_named` after the name, with the same sizes and frames, and those of the scene are in `scripts/art/epilogue.js`.
+
+## Replaying levels
+
+Levels, in the menu, shows the twelve levels and opens those already completed; it appears once there is one. A replay is apart from the journey (`replaying` in `js/state.js`): it starts with no points, the level's own arrows and the feathers of who got there unharmed (one per earlier level, up to three), skips the scenes, and touches neither the checkpoint nor the high score. Main Menu goes back to the title, where Continue has the journey as it was.
+
+`tallowKing.completed` holds how many levels were ever completed; a new game or the ending does not erase it. Saves from before it count the levels behind the checkpoint. Whoever had already finished the game then has no checkpoint left, so their levels cannot be recognized and open again as they are completed.
+
 ## Sprites
 
-All sprites are drawn in `scripts/art/drawings.js` as shaded pixel art with dark outlines, lit from the upper left. Each sprite has its own palette (`PALETTES`), with three to six tones for each material. Edran wears a torn ash-gray cloak and a collar of crow feathers; his bow is bone, his quiver hangs at the hip and a lantern at the belt. Amber light marks what can be shot; what is cold or pale cannot, or not yet. The string, the grip and the arrow have fixed places in the archer's drawing, because the game shoots from them, and the arrow in its hand is the one that flies. Motion has 12 to 24 frames per animation, including the archer taking an arrow from the quiver, nocking and drawing it. `SPRITES` in `js/config.js` lists each sprite's size, number of frames and speed. The game loads `images/<name>.png`, a strip with every frame side by side. The canvas is enlarged by whole numbers on dense and full-screen displays, so the pixels stay crisp and even. Names ending in `_pop` play once after a hit.
+All sprites are drawn in `scripts/art/drawings.js` as shaded pixel art with dark outlines, lit from the upper left. Each sprite has its own palette (`PALETTES`), with three to six tones for each material. Edran (`scripts/art/edran.js`) wears a deep hood, a torn cloak and a cape of crow feathers; his bow is bone, his quiver hangs at the hip, and a lantern and the lead tags of his graves at the belt. He is dark, so a cold light runs along his hood and his back to set him apart from the scene. His face is typed pixel by pixel, and the scenes share his head, body and cape; `wear` gives his colors to what they draw with the common materials. Amber light marks what can be shot; what is cold or pale cannot, or not yet. The string, the grip and the arrow have fixed places in the archer's drawing, because the game shoots from them, and the arrow in its hand is the one that flies. Motion has 12 to 24 frames per animation, including the archer taking an arrow from the quiver, nocking and drawing it. `SPRITES` in `js/config.js` lists each sprite's size, number of frames and speed. The game loads `images/<name>.png`, a strip with every frame side by side. The canvas is enlarged by whole numbers on dense and full-screen displays, so the pixels stay crisp and even. Names ending in `_pop` play once after a hit.
 
 Each level has its own scene, drawn in `scripts/art/backgrounds.js` in the same pixel art: all at night or dusk, from the graveyard to the throne room. Scenes that hold targets read their places from `LEVELS`, so rebuild them after moving a target. Targets, enemies and arrows cross the whole picture, so a scene has no dark outlines, keeps its tones close together and avoids the colors of what flies over it. `scene` in `LEVELS` names the picture, and `background` is one of its colors, used by the HUD and shown until the picture loads. After changing a scene, run `node scripts/build-backgrounds.js`, which needs no browser.
 
@@ -126,7 +149,7 @@ After changing a drawing or `SPRITES`, run:
 node scripts/build-sprites.js
 ```
 
-Add sprite names to render only those, such as `node scripts/build-sprites.js archer_draw archer_release archer_empty`. Browser versions may differ in a few pixels, so this keeps the other images untouched.
+It draws a few sprites at a time in up to three browsers, and stops if one leaves a frame empty. Add sprite names to render only those, such as `node scripts/build-sprites.js archer_draw archer_release archer_empty`. Browser versions may differ in a few pixels, so this keeps the other images untouched.
 
 It needs Chrome or Edge to render the drawings, and also updates `js/silhouettes.js`, the solid pixels of each frame. Arrow collision uses the silhouette of the frame on screen. The arrow itself hits with a fixed shape, a one-pixel shaft and its feathers, so its steel head does not reach farther than it did before. A test fails if the images, the configuration and the silhouettes disagree.
 
@@ -161,7 +184,7 @@ Fourteen candles burn on the graves of a hillside cemetery. A flame that is shot
 | Level | What happens | Rule |
 | --- | --- | --- |
 | 2 Nobody Sleeps | Wax servants show up at the windows, among the people of the village | At most four servants and three villagers at a time. Hitting a villager costs points and time |
-| 3 The Wax Garden | Statues wake one after another and walk to the archer | Asleep they stop arrows. A melting statue also melts those right beside it. One that walks out comes back |
+| 3 The Wax Garden | Statues wake one after another and walk to the archer | Asleep they stop arrows. Halfway to the archer each one turns to stone again for 3 seconds. A melting statue also melts those right beside it. One that walks out comes back |
 | 4 Drowned Candles | Candles rise from the swamp and sink | Only the two oldest flames, the amber ones, go out, and they stay up for 8 seconds instead of 4.8. Shooting a pale one lights the last again |
 | 5 The Bone Mill | Souls hang from chains behind moving columns of bones | Bones stop arrows; shoot through the gaps |
 | 6 Eyes in the Pines | Wax wolves run in the dark | Only the eyes show, until the lantern flares or the wolf is close. Wolves may be dodged |
@@ -185,7 +208,7 @@ A slow finger moves the archer less than a fast one (`DRAG_PACE`), so fine aim a
 
 Drag sensitivity cycles through Normal (1x), Fast (1.5x), and Slow (0.65x) using the Drag button. It affects touch/pen relative movement and preserves mouse/keyboard behavior. The chosen preset is saved in browser storage; invalid preferences fall back to Normal. Changing sensitivity ends the current movement gesture; touch the canvas again to continue dragging.
 
-The Options menu groups language, sound, control side and drag sensitivity to reduce toolbar height on mobile. Opening it during play pauses the game. Closing it leaves the game paused; Resume closes the menu and continues. Escape closes the menu with keyboard focus restored to Options. The native details/summary control supports keyboard interaction.
+The Options menu groups language, sound, difficulty, game speed, control side and drag sensitivity to reduce toolbar height on mobile. Opening it during play pauses the game. Closing it leaves the game paused; Resume closes the menu and continues. Escape closes the menu with keyboard focus restored to Options. The native details/summary control supports keyboard interaction.
 
 Native full screen requests landscape orientation through Screen Orientation API and releases the lock when leaving fullscreen. Browsers that do not support orientation locking keep fullscreen usable and display the portrait rotation hint; rotate the device manually there. The game retains its 800x600 simulation and 4:3 picture.
 

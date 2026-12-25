@@ -8,7 +8,7 @@ const TARGET_ICONS = { drowned: 'candle', statue: 'statue_awake', crown: 'crown_
 let hudLevel = null;
 
 function bowStatusText() {
-  if (state === 'lost') return tr('lost_' + defeatReason) + ' ' + tr(checkpoint ? 'retryHint' : 'restartHint');
+  if (state === 'lost') return tr('lost_' + defeatReason) + ' ' + tr(replaying ? 'replayHint' : checkpoint ? 'retryHint' : 'restartHint');
   if (protectionTime > 0) return tr('featherUsed');
   if (feedbackTime > 0 && feedbackAction === 'reload') return tr('reloaded');
   return '';
@@ -21,7 +21,7 @@ function setText(element, value) {
 }
 function setCount(element, value) {
   if (!setText(element, String(value)) || state !== 'playing') return;
-  if (window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return;
+  if (reducedMotion()) return;
   element.animate?.([{ transform: 'scale(1.35)' }, { transform: 'scale(1)' }], { duration: 220, easing: 'ease-out' });
 }
 function setFlag(element, name, on) {
@@ -50,17 +50,18 @@ function updateHud() {
   setCount(ui.score, score);
   setCount(ui.targetsLeft, targets.filter(t => !t.hit && !t.friendly).length);
   setCount(ui.arrowLeft, arrowsLeft);
-  setCount(ui.magicFeathers, magicFeathers);
-  setText(ui.timeLeft, Math.ceil(remainingTime) + 's');
+  setCount(ui.magicFeathers, feathersAtHand());
+  setText(ui.timeLeft, difficulty.timed ? Math.ceil(remainingTime) + 's' : '∞');
   setText(ui.bowStatus, bowStatusText());
   setFlag(ui.bowStatus, 'warning', state === 'playing' && protectionTime > 0);
   setFlag(ui.bowStatus, 'lost', state === 'lost');
   setFlag(ui.arrowStat, 'low', Boolean(currLevel) && arrowsLeft <= LOW_ARROWS);
-  setFlag(ui.featherStat, 'empty', magicFeathers === 0);
-  setFlag(ui.featherStat, 'count', Math.min(MAX_FEATHERS, magicFeathers));
-  setFlag(ui.timeStat, 'low', Boolean(currLevel) && remainingTime <= LOW_TIME);
-  setFlag(ui.timeBar, 'low', remainingTime <= LOW_TIME);
-  const left = currLevel ? remainingTime / currLevel.time : 0;
+  setFlag(ui.featherStat, 'empty', feathersAtHand() === 0);
+  setFlag(ui.featherStat, 'count', Math.min(MAX_FEATHERS, feathersAtHand()));
+  const low = difficulty.timed && remainingTime <= LOW_TIME;
+  setFlag(ui.timeStat, 'low', Boolean(currLevel) && low);
+  setFlag(ui.timeBar, 'low', low);
+  const left = !currLevel ? 0 : difficulty.timed ? remainingTime / currLevel.time : 1;
   // The candle slides out to the left, so its flame is always at the time left.
   if (ui.timeBar.style) ui.timeBar.style.transform = `translateX(${((left - 1) * 100).toFixed(1)}%)`;
 }

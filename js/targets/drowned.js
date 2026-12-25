@@ -37,6 +37,7 @@ TARGET_TYPES.drowned = {
     arrow.spent = true;
     rekindleLast();
   },
+  light: target => (target.hit || !afloat(target) ? null : { x: target.x + 10, y: drownedPlace(target).y + 14, r: isAmber(target) ? 86 : 56, strength: afloat(target), cold: !isAmber(target) }),
   draw(target) {
     const place = drownedPlace(target);
     const shown = afloat(target);

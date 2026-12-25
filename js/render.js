@@ -35,10 +35,10 @@ function loadBackgrounds() {
   }
 }
 // Before the first level, its scene is already behind the menu.
-function drawBackground({ scene, background } = currLevel ?? LEVELS[0]) {
-  const img = backgrounds.get(scene);
-  if (img) return ctx.drawImage(img, 0, 0, WIDTH, HEIGHT);
-  ctx.fillStyle = background;
+function drawBackground(level = currLevel ?? LEVELS[0]) {
+  const img = backgrounds.get(level.scene);
+  if (img) return drawSceneByNight(level, img);
+  ctx.fillStyle = level.background;
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
 }
 function drawSprite(name, { x, y }, frame = 0, alpha = 1) {
@@ -51,16 +51,16 @@ function drawSprite(name, { x, y }, frame = 0, alpha = 1) {
   ctx.restore();
 }
 function drawArcher() {
-  const alpha = protectionTime > 0 ? 0.45 + 0.55 * (Math.floor(protectionTime * 12) % 2) : 1;
+  const alpha = protectionTime <= 0 ? 1 : reducedMotion() ? 0.6 : 0.45 + 0.55 * (Math.floor(protectionTime * 12) % 2);
   const { name, frame } = archerFrame();
-  drawSprite(name, { x: bow.x + ARCHER_OFFSET.x, y: bow.y + ARCHER_OFFSET.y }, frame, alpha);
+  drawSprite(namedGarb && hasAllNames() ? name + '_named' : name, { x: bow.x + ARCHER_OFFSET.x, y: bow.y + ARCHER_OFFSET.y }, frame, alpha);
 }
 // Reloading draws the string and holds the last frame; a shot releases it, then the archer waits.
 function archerFrame() {
   const time = bow.animationTime ?? BOW_DRAW_TIME;
   if (!bow.empty) return { name: 'archer_draw', frame: onceFrame('archer_draw', time, BOW_DRAW_TIME) };
   if (time < BOW_RELEASE_TIME) return { name: 'archer_release', frame: onceFrame('archer_release', time, BOW_RELEASE_TIME) };
-  return { name: 'archer_empty', frame: loopFrame('archer_empty', currLevel.time - remainingTime) };
+  return { name: 'archer_empty', frame: loopFrame('archer_empty', levelTime) };
 }
 function drawArrow(arrow) {
   const { flight } = arrow;

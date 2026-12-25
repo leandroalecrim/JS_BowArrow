@@ -10,11 +10,14 @@ STAGES.pines = {
     ctx.fillRect(0, 0, WIDTH, HEIGHT);
     ctx.restore();
     const { w, h, frames } = SPRITES.glow;
-    for (let ring = 0; ring < frames; ring++) drawSprite('glow', { x: bow.x + 42 - w / 2, y: bow.y + 72 - h / 2 }, ring, 0.05 + 0.15 * lanternLight());
+    for (let ring = 0; ring < frames; ring++) drawSprite('glow', { x: bow.x + 42 - w / 2, y: bow.y + 72 - h / 2 }, ring, 0.14 + 0.06 * lanternLight());
   },
 };
 // From 0, dark, to 1, the whole forest lit.
 function lanternLight() {
   const at = stage.time % LANTERN.period;
-  return at > LANTERN.flare ? 0 : Math.min(1, at * 10, (LANTERN.flare - at) * 4);
+  if (at > LANTERN.flare) return 0;
+  // It swells and fades instead of flashing.
+  if (reducedMotion()) return Math.min(1, at * 2.5, (LANTERN.flare - at) * 2.5);
+  return Math.min(1, at * 10, (LANTERN.flare - at) * 4);
 }

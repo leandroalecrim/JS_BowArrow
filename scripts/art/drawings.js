@@ -15,6 +15,8 @@ const ASH = ['#4a4d60', '#6f7388', '#a0a5b6'];
 const CROW = ['#20202e', '#363a52', '#66709a'];
 const SOOTY = ['#2c2d3d', '#444759', '#6b6f85'];
 const BONE = ['#9a8b78', '#d8cbae', '#f8f1dc'];
+// Bones that were in the ground, or under wax, for a hundred years.
+const OLD_BONE = ['#51474f', '#948982', '#d2c9b6'];
 const SKIN = ['#94614f', '#c99478', '#ecc3a2'];
 const LOCKS = ['#33262a', '#5d4540', '#b0a59c'];
 const AMBER = ['#c4601c', '#f7a834', '#ffe795'];
@@ -112,15 +114,6 @@ function arrowArt(x, y) {
 function spareArrow(x, y) {
   return `<g transform="translate(${x + 5} ${y}) rotate(90)">` + rect(2, 2, 12, 1, WOOD[2]) + fletchingArt() + '</g>';
 }
-// Edran, the last grave warden: a ragged ash-gray cloak, a collar of crow feathers, a bone bow, a quiver at the
-// hip and a lantern on the belt. He stands wide, with the back foot braced.
-// The arm holding the string: where the hand and the elbow are in each key pose.
-const ANCHOR = { hand: [55, 44.5], elbow: [31, 41] };
-const QUIVER = { hand: [31, 58], elbow: [29, 45] };
-const STRING = { hand: [77, 43.5], elbow: [50, 50] };
-function poseBetween(a, b, t) {
-  return { hand: mix(a.hand, b.hand, ease(t)), elbow: mix(a.elbow, b.elbow, ease(t)) };
-}
 // A shape with shadows and lights painted only inside its outline.
 let clips = 0;
 function shaded(d, fill, shades, width = 1, stroke = INK) {
@@ -154,99 +147,13 @@ function lanternArt(x, y) {
   return line([[x, y - 4], [x, y]], INK, 1.4) + rect(x - 3, y, 7, 2, INK) + rect(x - 4, y + 2, 9, 9, INK) + rect(x - 3, y + 3, 7, 7, AMBER[1]) + rect(x - 1, y + 4, 3, 5, AMBER[2]) + rect(x, y + 5, 1, 3, white) +
     rect(x - 3, y + 3, 1, 7, AMBER[0]) + rect(x + 3, y + 3, 1, 7, AMBER[0]) + rect(x - 3, y + 11, 7, 1, INK);
 }
-// Parts of Edran that his poses share: cloak, legs and coat; the head; the collar.
-function edranBody(wind, lift) {
-  return [
-    // The cloak falls to the calves, torn at the hem
-    shaded(`M 50 38 Q 36 42 31 56 Q 26 72 ${n(11 + wind)} ${n(88 + lift)} L ${n(17 + wind)} ${n(88 + lift)} L ${n(14 + wind)} ${n(96 + lift)} L ${n(22 + wind * 0.8)} ${n(91 + lift)} L ${n(23 + wind * 0.7)} 99 L ${n(30 + wind * 0.5)} 91 L ${n(34 + wind * 0.4)} 97 L ${n(39 + wind * 0.3)} 89 L ${n(45 + wind * 0.2)} 93 L 54 74 L 60 42 Z`, ASH[1], [
-      [`M 47 44 Q 42 66 ${n(24 + wind)} 100 L 60 100 L 62 40 Z`, ASH[0]],
-      [`M 38 47 Q 33 56 31 66 Q 27 78 ${n(15 + wind)} ${n(87 + lift)} L ${n(19 + wind)} ${n(87 + lift)} Q 31 77 35 64 Q 37 54 43 46 Z`, ASH[2]],
-      [`M 40 64 Q 36 78 ${n(28 + wind * 0.6)} 92 L ${n(30 + wind * 0.6)} 92 Q 39 78 43 64 Z`, ASH[1]],
-    ]),
-    // Back leg, braced behind, and front leg, bent
-    shaded('M 44 66 L 55 68 L 48 80 L 40 92 L 31 89 L 37 78 Z', SOOTY[1], [['M 50 66 L 58 68 L 42 94 L 37 92 L 45 79 Z', SOOTY[0]], ['M 43 69 L 45.5 69 L 39 80 L 35 87 L 33 86.5 L 38 78 Z', SOOTY[2]]]),
-    shaded('M 50 66 L 63 66 L 70 79 L 68.5 91 L 59.5 91 L 60 81 L 52 74 Z', SOOTY[1], [['M 50 68 L 54 68 L 62 80 L 62.5 92 L 58 92 L 59 81 L 50 75 Z', SOOTY[0]], ['M 61 69 L 63 69 L 68.5 79.5 L 67.5 87 L 65.5 87 L 66 80 Z', SOOTY[2]]]),
-    // Boots wrapped in straps
-    shaded('M 31.5 86 L 42 90 L 38 97 L 39.5 103.4 L 18 103.4 Q 17 100.5 21 99 L 28 95.5 Z', LEATHER[0], [['M 30.5 88 L 33.5 89 L 30.5 96 L 22 100.6 L 20 100.4 L 28 95 Z', LEATHER[1]]]),
-    shaded('M 58.8 88 L 69.5 88 L 69.8 96 L 78 99.3 Q 82 101 80.5 103.4 L 58.5 103.4 Z', LEATHER[0], [['M 64 88 L 67.5 88 L 68 97 L 76 100 L 74 101 L 65 98.5 Z', LEATHER[1]]]),
-    line([[31, 91.5], [38.5, 94.5]], BONE[0], 1.2) + line([[29, 95.5], [38, 98.4]], BONE[0], 1.2) + line([[59.5, 92], [69, 92]], BONE[0], 1.2) + line([[59.5, 96], [69.5, 96]], BONE[0], 1.2),
-    // Long coat, split at the front, with a dark belt
-    shaded('M 43 62 L 64 62 L 68 76 L 62 82 L 58 75 L 52 84 L 47 79 L 39 85 L 40.5 73 Z', SOOTY[1], [['M 52 62 L 58 62 L 57 76 L 50 88 L 45 80 Z', SOOTY[0]], ['M 45 64 L 47.5 64 L 44 78 L 41.5 80 L 42.5 73 Z', SOOTY[2]], ['M 61 64 L 63 64 L 66 75 L 63.5 78 Z', SOOTY[2]]]),
-    shaded('M 44 42 Q 50 39 57 39.5 L 67 42 L 67 50 Q 64 54 64 60 L 64 65 L 42.5 65 Q 43 56 42 50 Z', SOOTY[1], [['M 40 42 L 48 45 Q 47 56 50 66 L 40 66 Z', SOOTY[0]], ['M 59 43 L 65 44 Q 62 51 61 58 L 58.5 57 Z', SOOTY[2]]]),
-    [48, 52, 56].map(y => rect(54, y, 5, 1, INK) + rect(55, y - 1, 2, 1, BONE[1])).join(''),
-    polygon([[42, 62], [64.6, 62], [64.6, 66.6], [42, 66.6]], STRAP) + rect(55, 63, 5, 3, BONE[0]) + rect(56, 64, 3, 1, INK),
-  ].join('');
-}
-// Face, hair and beard, turned to the right.
-function edranHead(wind, lift) {
-  return [
-    // Hair tied behind the neck
-    shaded(`M 49 22 Q 42 23 ${n(37 + wind * 0.5)} ${n(29 - lift)} Q ${n(33 + wind)} ${n(32 - lift)} ${n(29 + wind)} ${n(31 - lift)} Q ${n(35 + wind * 0.7)} ${n(37 - lift)} 43 33 L 51 29 Z`, LOCKS[0], [[`M 49 23 Q 42 24.5 ${n(37 + wind * 0.5)} ${n(30 - lift)} L ${n(38 + wind * 0.5)} ${n(31.5 - lift)} Q 43 27 50 26 Z`, LOCKS[2]]]),
-    // Face
-    shaded('M 52 14 L 66 13 L 68 21 L 68.4 24.5 L 71.4 29 L 69 30.6 L 69 34 L 67 39 L 54 40 L 51 28 Z', SKIN[1], [['M 50 12 L 59 12 L 58 28 L 61 40 L 50 41 Z', SKIN[0]], ['M 66.8 24 L 71.4 29 L 67.5 29.4 Z', SKIN[2]], ['M 62 17 L 67 17 L 67.4 20 L 62 20 Z', SKIN[2]], ['M 60 29 L 64.5 28.5 L 63 31 L 60 31 Z', SKIN[2]]]),
-    // Brows, tired eyes and a scar over the cheek, pixel by pixel
-    rect(61, 21, 5, 1, LOCKS[0]) + rect(67, 21, 2, 1, LOCKS[0]) + rect(61, 23, 4, 1, INK) + rect(62, 24, 1, 1, white) + rect(63, 24, 1, 1, INK) + rect(67, 23, 2, 1, INK) + rect(67, 24, 1, 1, INK) + rect(62, 26, 3, 1, SKIN[0]) + rect(59, 25, 1, 2, SKIN[2]) + rect(60, 27, 1, 2, SKIN[2]),
-    // Short beard, going gray
-    shaded('M 53.5 27 L 58 28 L 60 32 L 64 32.5 L 69.4 31.5 L 69.4 36 Q 68 42 62.5 42.5 Q 55 41.5 53 34 Z', LOCKS[1], [['M 52 27 L 57 30 L 59 40 L 64 44 L 52 44 Z', LOCKS[0]], ['M 62 36.5 L 67 36 L 65.5 41 L 62.5 41 Z', LOCKS[2]]]) + rect(64, 34, 5, 1, INK),
-    // Hair swept back, with a gray streak
-    shaded('M 55 31 L 51 34 L 49 29 L 46.5 27 L 48 23 L 45.5 20 L 48.5 16 L 48 11.5 L 52.5 10.5 L 54 6.5 L 58.5 8 L 63 5.5 L 65 8.5 L 70 9.5 L 68.6 13 L 70 17 L 65 14.5 L 62.5 16.5 L 61 15.5 L 59 20 L 58.5 25 L 56.5 25.5 Z', LOCKS[1], [['M 45 20 L 52 20 L 58 23 L 58 36 L 45 36 Z', LOCKS[0]]]),
-    // Loose strands, some of them gray, and the ear
-    line([[50, 26], [51.5, 19], [56, 13]], LOCKS[0], 1.2) + line([[54, 21], [57, 15], [62, 11.5]], LOCKS[0], 1.2) + line([[50, 16], [54, 11.5], [59, 9.5]], LOCKS[2], 1.3) + line([[56, 18], [59.5, 13.5], [65, 11.5]], LOCKS[2], 1.2) + line([[48.5, 21], [50, 18]], LOCKS[2]),
-    ellipse(56, 26.5, 2.4, 3.2, SKIN[1], INK) + rect(56, 26, 1, 2, SKIN[0]),
-  ].join('');
-}
-// Crow feathers.
-function edranCollar(breath) {
-  return [
-    // Collar of crow feathers, over the shoulders
-    [[[48, 41], [33, 38]], [[46, 43], [29, 45]], [[46, 45], [31, 52]], [[49, 46], [38, 57]], [[53, 46], [46, 57]], [[58, 45], [55, 55]], [[62, 44], [64, 53]], [[64, 42], [72, 48]]].map(([from, to], i) => plume(from, [to[0] + 0.5 * wave(breath, i / 8), to[1]], 3)).join(''),
-    [[[52, 38], [41, 41]], [[54, 39], [46, 47]], [[58, 40], [54, 48]], [[61, 40], [62, 47]], [[62, 39], [69, 43]]].map(([from, to]) => plume(from, to, 2.6)).join(''),
-  ].join('');
-}
-// string is the x of the string's middle, 80.5 at rest. arrow is the x of its tail, or null.
-// The string, the arrow and the grip have fixed places: js/game.js shoots from them.
-function archerArt({ pose = ANCHOR, string = 80.5, arrow = null, breath = 0, loose = false }) {
-  const bend = Math.max(0, 80.5 - string) / 26;
-  const tip = [79.5 - 2.4 * bend, 2 + 3 * bend];
-  const wind = 2 * wave(breath, 0.45);
-  const lift = 1.3 * wave(breath, 0.7);
-  const head = Math.round(0.7 * wave(breath));
-  const { hand, elbow } = pose;
-  const wrist = mix(elbow, hand, 0.8);
-  return '<g transform="translate(0 6)">' + [
-    edranBody(wind, lift),
-    lanternArt(66, 71 + Math.round(0.6 * wave(breath, 0.2))),
-    // The quiver at the hip: arrows lean back, within reach of a lowered hand
-    `<g transform="translate(32 60) rotate(24)">` + spareArrow(-6, -14) + spareArrow(1, -12) + spareArrow(-3, -16) +
-      shaded('M -6 -3 L 7 -3 L 5.5 24 Q 0 27 -4.5 24 Z', LEATHER[0], [['M -5 -3 L -1.5 -3 L -1.5 24 L -4 24 Z', LEATHER[1]]]) + polygon([[-7, -5], [8, -5], [8, -1], [-7, -1]], BONE[0]) + line([[-5.5, 12], [6, 12]], BONE[0], 1.4) + '</g>',
-    // Bow arm
-    sleeve([[65, 46], [78, 47]], SOOTY, 7) + sleeve([[79, 47], [89, 46.4]], LEATHER, 5.8) + line([[82, 44], [82, 50]], BONE[0], 1.1) + line([[86, 44], [86, 49.6]], BONE[0], 1.1),
-    `<g transform="translate(0 ${head})">`,
-    edranHead(wind, lift),
-    '</g>',
-    edranCollar(breath),
-    // Bow, string, arrow and the hand on the grip
-    boneLimb(1, bend) + boneLimb(-1, bend) + polygon([[90.4, 39], [96, 39], [97, 43], [97, 49], [96, 53], [90.4, 53]], STRAP) + rect(91, 40, 5, 1, LEATHER[2]) + rect(91, 51, 5, 1, LEATHER[2]),
-    line([tip, [string, 42.5], [tip[0], 92 - tip[1]]], white),
-    arrow === null ? '' : arrowArt(arrow, 40),
-    shaded('M 89.5 43 L 95 42.5 L 97.4 44.5 L 97.4 48.5 L 95 50.4 L 89.5 50 Z', LEATHER[1], [['M 89 47.5 L 98 47.5 L 98 51 L 89 51 Z', LEATHER[0]], ['M 91 43.5 L 95 43.5 L 95 44.6 L 91 44.6 Z', LEATHER[2]]]) + line([[93, 46.5], [96.5, 46.5]], INK, 0.9),
-    // Drawing arm
-    sleeve([[47, 46], elbow], SOOTY, 7) + sleeve([elbow, mix(elbow, hand, 0.55)], SOOTY, 6.6) + sleeve([mix(elbow, hand, 0.42), wrist], LEATHER, 5.6),
-    line([wrist, hand], INK, 6.4) + line([wrist, hand], SKIN[1], 4.4) + line([[wrist[0], wrist[1] - 1.4], [hand[0], hand[1] - 1.4]], SKIN[2], 1.2),
-    loose ? line([[hand[0] + 1, hand[1] - 3], [hand[0] + 4, hand[1] - 5]], INK) + line([[hand[0] + 2, hand[1] + 1], [hand[0] + 5, hand[1] + 2]], INK)
-      : [-1, 1].map(dy => rect(Math.round(hand[0]) - 1, Math.round(hand[1]) + dy, 4, 1, INK)).join(''),
-  ].join('') + '</g>';
-}
-// Reload: lower the hand to the quiver, bring an arrow to the string and draw it back.
-function archerDrawArt(t) {
-  if (t < 0.2) return archerArt({ pose: poseBetween(ANCHOR, QUIVER, t / 0.2) });
-  if (t < 0.5) {
-    const pose = poseBetween(QUIVER, STRING, (t - 0.2) / 0.3);
-    return archerArt({ pose, arrow: Math.min(80, pose.hand[0] + 3) });
-  }
-  const pose = poseBetween(STRING, { hand: [54, 43.5], elbow: [28, 41] }, (t - 0.5) / 0.5);
-  return archerArt({ pose, string: pose.hand[0] + 3, arrow: pose.hand[0] + 3 });
-}
+// The player, in edran.js.
+const EDRAN = require('./edran.js')({
+  INK, white, BONE, WOOD, AMBER, CROW, STRAP, IRON, ASH, SOOTY, LEATHER, SKIN, LOCKS,
+  n, mix, ease, wave, TAU, path, line, polygon, rect, shaded, sleeve, lanternArt, arrowArt, boneLimb, spareArrow,
+});
+const BOOT = [EDRAN.COAT[0], EDRAN.COAT[2]];
+const { hoodBack, edranHead, edranBody, edranCollar, archerArt, archerDrawArt, archerReleaseArt, NAMED_GARB } = EDRAN;
 
 // Level 1. A candle of tallow: a steady flame that gutters low for a moment, once per loop.
 // Only the flame, above row 24, can be shot out; the wax below it stops arrows.
@@ -487,8 +394,11 @@ function wolfArt(t, lit = true) {
 function wolfEyes() {
   return rect(9, 14, 4, 2, AMBER[1]) + rect(10, 14, 2, 1, AMBER[2]) + rect(15, 13, 2, 2, AMBER[1]);
 }
+// Alone in the dark they are all there is to aim at, so they burn larger than on the wolf.
 function wolfEyesArt(t) {
-  return '<g transform="translate(0 ' + Math.round(0.9 * wave(t * 2, 0.2)) + ')">' + wolfEyes() + '</g>';
+  return '<g transform="translate(0 ' + Math.round(0.9 * wave(t * 2, 0.2)) + ')">' +
+    rect(8, 11, 5, 7, AMBER[0]) + rect(7, 12, 7, 5, AMBER[0]) + rect(8, 12, 5, 5, AMBER[1]) + rect(9, 13, 3, 3, AMBER[2]) +
+    rect(15, 11, 4, 6, AMBER[0]) + rect(15, 12, 3, 4, AMBER[1]) + rect(16, 13, 2, 2, AMBER[2]) + '</g>';
 }
 
 // Level 7. Empty armor on a barded horse, charging left. The fire inside shows through the visor.
@@ -602,31 +512,54 @@ function nicheArt(broken) {
   return frame + slab(0) + [6, 11, 16, 21, 26].map((y, i) => rect(3, y, 3 - i % 2, 2, STONE[0])).join('') + rect(2, 34, 4, 1, MOSS[2]) + rect(2, 35, 5, 2, MOSS[1]);
 }
 
-// Level 12. Oswin: a mountain of tallow in the shape of a king, turned to the left. The game sets the candles on his crown.
+// Level 12. Oswin, turned to the left: a skeleton under the tallow of his candles. Old bone is gray and wax is pale, so
+// the skull reads from afar. The game sets the candles on his crown. What an arrow meets, crown, head and robe, is as wide
+// as it was when he was all wax.
 function kingArt(t) {
   const breath = 1.4 * wave(t);
-  const jaw = 1.2 + 1.2 * wave(t, 0.4);
+  const jaw = 2 + 2 * wave(t, 0.4);
   const drop = i => Math.round(((t + i * 0.37) % 1) * 22);
   const stub = (x, y) => shaded('M ' + (x - 6) + ' ' + y + ' L ' + (x + 6) + ' ' + y + ' L ' + (x + 7) + ' 62 L ' + (x - 7) + ' 62 Z', WAX[1], [['M ' + (x + 1) + ' 0 L ' + (x + 9) + ' 0 L ' + (x + 9) + ' 64 L ' + (x + 1) + ' 64 Z', WAX[0]], ['M ' + (x - 5) + ' ' + (y + 1) + ' L ' + (x - 3) + ' ' + (y + 1) + ' L ' + (x - 3) + ' 60 L ' + (x - 5) + ' 60 Z', WAX[2]]]);
-  const crown = [[24, 47], [41, 36], [58, 29], [75, 25], [92, 29], [109, 36], [126, 47]].map(([x, y]) => stub(x, y)).join('');
+  const crown = [[24, 47], [41, 36], [58, 29], [75, 25], [92, 29], [109, 29], [126, 27]].map(([x, y]) => stub(x, y)).join('');
+  const rib = (list, tone, width = 3) => line(list, INK, width + 2) + line(list, tone, width);
+  const ribs = [0, 1, 2, 3, 4, 5].map(i => {
+    const [y, wide] = [156 + i * 11, 21 - Math.abs(i - 2) * 1.6];
+    return rib([[80, y + 1], [80 + wide * 0.7, y - 3], [80 + wide, y + 4], [80 + wide * 0.8, y + 9]], OLD_BONE[0]) + rib([[74, y + 1], [74 - wide * 0.7, y - 3], [74 - wide, y + 4], [74 - wide * 0.8, y + 9]], OLD_BONE[1]) + line([[72, y - 0.4], [74 - wide * 0.7, y - 4]], OLD_BONE[2], 1);
+  }).join('');
   return crown +
-    // Shoulders and body, running down
+    // The robe, open over the ribs
     shaded('M ' + n(20 - breath) + ' 150 Q 34 124 58 122 L 98 122 Q 126 126 ' + n(138 + breath) + ' 158 Q 146 200 144 252 L 6 252 Q 4 196 ' + n(20 - breath) + ' 150 Z', TABARD[0], [
       ['M 96 120 L 152 130 L 152 254 L 108 254 Q 116 180 96 120 Z', SHROUD[0]], ['M 24 152 Q 36 130 58 126 L 50 140 Q 30 180 28 252 L 12 252 Q 10 190 24 152 Z', TABARD[1]],
     ]) +
-    shaded('M 34 126 Q 56 116 78 118 Q 104 116 124 130 L 130 150 L 121 146 L 118 170 L 110 150 L 102 158 L 97 190 L 90 160 L 82 152 L 76 176 L 69 154 L 60 160 L 55 204 L 48 164 L 40 152 L 33 168 L 27 144 Z', WAX[1], [['M 88 116 L 134 120 L 134 200 L 92 200 L 98 150 Z', WAX[0]], ['M 38 130 Q 52 121 70 121 L 58 130 L 44 146 L 36 144 Z', WAX[2]]]) +
-    [[55, 204, 0], [76, 176, 1], [97, 190, 2], [33, 168, 3]].map(([x, y, i]) => ellipse(x, y + 4 + drop(i), 2.4, 3.4, WAX[1], INK)).join('') +
-    // Head
-    shaded('M 38 62 Q 36 54 56 52 L 96 52 Q 114 54 112 70 L 110 98 Q 106 120 86 ' + n(124 + jaw) + ' L 62 ' + n(124 + jaw) + ' Q 46 118 43 100 L 34 91 L 40 80 Z', WAX[1], [
-      ['M 88 50 L 116 50 L 116 128 L 80 128 Q 98 100 88 50 Z', WAX[0]], ['M 42 62 Q 50 56 66 57 L 60 66 L 48 72 L 44 84 L 41 82 Z', WAX[2]], ['M 60 100 L 80 98 L 78 108 L 62 108 Z', WAX[0]],
-    ]) +
-    // Brow, sunken eyes with fire, nose and mouth
-    path('M 42 74 L 62 78 L 60 90 L 46 88 Z', INK, INK) + path('M 72 78 L 94 73 L 92 88 L 74 91 Z', INK, INK) + rect(49, 81, 6, 5, AMBER[1]) + rect(50, 82, 3, 3, AMBER[2]) + rect(78, 81, 7, 5, AMBER[1]) + rect(79, 82, 4, 3, AMBER[2]) + line([[40, 72], [62, 77]], WAX[2], 2.4) + line([[72, 77], [96, 71]], WAX[1], 2.6) +
-    path('M 50 ' + n(106) + ' Q 66 101 86 105 L 82 ' + n(115 + jaw) + ' Q 66 ' + n(119 + jaw) + ' 54 ' + n(114 + jaw) + ' Z', INK, INK) + [55, 62, 69, 76].map(x => rect(x, 105, 3, 4, WAX[2])).join('') + runs([[98, 78, 24, 1], [104, 90, 18, 1], [90, 92, 10, 1], [46, 92, 9, 2], [68, 90, 9, 0], [58, 56, 9, 2]]) +
+    path('M 54 138 L 100 138 Q 110 176 101 214 L 92 236 L 77 249 L 62 236 L 53 214 Q 44 176 54 138 Z', INK, INK) +
+    [0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => rect(74, 148 + i * 11, 7, 8, i > 5 ? OLD_BONE[1] : OLD_BONE[0]) + rect(74, 148 + i * 11, 2, 8, OLD_BONE[i > 5 ? 2 : 1])).join('') + ribs + shaded('M 73 140 L 82 140 L 81 186 L 77.5 194 L 74 186 Z', OLD_BONE[1], [['M 78 138 L 84 138 L 84 196 L 78 196 Z', OLD_BONE[0]]]) +
+    // Neck
+    rect(68, 116, 20, 26, INK) + [120, 127, 134].map(y => rect(71, y, 13, 5, OLD_BONE[0]) + rect(71, y, 5, 5, OLD_BONE[1])).join('') +
+    // Tallow over the shoulders
+    shaded('M 34 126 Q 48 118 66 120 L 64 134 L 60 146 L 55 204 L 48 164 L 40 152 L 33 168 L 27 144 Z', WAX[1], [['M 60 116 L 68 116 L 64 150 L 56 200 L 52 200 L 54 150 Z', WAX[0]], ['M 38 130 Q 50 122 62 122 L 54 130 L 44 146 L 36 144 Z', WAX[2]]]) +
+    shaded('M 90 120 Q 110 119 124 130 L 130 150 L 121 146 L 118 170 L 110 150 L 104 156 L 99 190 L 94 152 L 91 136 Z', WAX[1], [['M 104 116 L 134 120 L 134 200 L 98 200 L 104 150 Z', WAX[0]]]) +
+    [[55, 204, 0], [99, 190, 2], [33, 168, 3]].map(([x, y, i]) => ellipse(x, y + 4 + drop(i), 2.4, 3.4, WAX[1], INK)).join('') +
+    // The jaw, and the dark of the mouth behind the teeth
+    path('M 50 100 L 104 92 L 98 ' + n(114 + jaw) + ' L 56 ' + n(116 + jaw) + ' Z', INK, INK) +
+    shaded('M 103 90 L 110 94 L 106 ' + n(110 + jaw) + ' L 92 ' + n(123 + jaw) + ' L 62 ' + n(124 + jaw) + ' L 53 ' + n(119 + jaw) + ' L 51 ' + n(111 + jaw) + ' L 86 ' + n(112 + jaw) + ' L 97 ' + n(106 + jaw * 0.6) + ' Z', OLD_BONE[1], [['M 88 88 L 114 88 L 114 130 L 78 130 Q 96 112 88 88 Z', OLD_BONE[0]], ['M 50 ' + n(116 + jaw) + ' L 76 ' + n(116 + jaw) + ' L 72 ' + n(119 + jaw) + ' L 54 ' + n(119 + jaw) + ' Z', OLD_BONE[2]]]) +
+    [53, 59, 65, 71, 77, 83].map((x, i) => rect(x, Math.round(107 + jaw), 5, 6, INK) + rect(x, Math.round(108 + jaw), 4, 4, i > 3 ? OLD_BONE[1] : OLD_BONE[2])).join('') +
+    // The skull
+    shaded('M 40 64 Q 38 52 58 50 L 96 50 Q 115 53 114 74 Q 113 88 105 92 L 97 95 L 93 104 L 54 105 L 49 98 L 42 93 L 40 86 L 43 80 Z', OLD_BONE[1], [
+      ['M 92 48 L 118 48 L 118 110 L 84 110 Q 104 84 92 48 Z', OLD_BONE[0]], ['M 42 62 Q 50 55 70 55 L 62 66 L 48 70 L 45 80 L 42 78 Z', OLD_BONE[2]], ['M 44 88 L 58 92 L 56 96 L 48 96 Z', OLD_BONE[2]], ['M 72 93 L 92 90 L 96 93 L 90 97 L 74 97 Z', OLD_BONE[2]],
+    ]) + [53, 59, 65, 71, 77, 83].map((x, i) => rect(x - 1, 101, 6, 7, INK) + rect(x, 101, 4, 6, i > 3 ? OLD_BONE[1] : OLD_BONE[2])).join('') +
+    // Sockets that frown, with an ember in each, and the hole of the nose
+    path('M 44 74 L 61 80 Q 62 91 53 91 Q 44 89 44 74 Z', INK, INK) + path('M 70 81 L 95 72 Q 97 89 84 91 Q 71 92 70 81 Z', INK, INK) + rect(50, 82, 6, 5, AMBER[0]) + rect(51, 83, 4, 3, AMBER[1]) + rect(52, 83, 2, 2, AMBER[2]) + rect(79, 81, 7, 6, AMBER[0]) + rect(80, 82, 5, 4, AMBER[1]) + rect(81, 82, 3, 3, AMBER[2]) +
+    path('M 64 88 L 69 98 L 65.6 97 L 61 99 L 61 95 Z', INK, INK) + line([[101, 76], [104, 82], [102, 87]], INK, 1) +
+    // Tallow that runs from the crown over the skull
+    shaded('M 38 62 Q 38 50 58 49 L 98 49 Q 116 52 116 68 L 115 98 Q 112 104 109 98 L 108 78 L 104 73 L 101 86 Q 98 90 96 85 L 95 70 L 86 66 L 72 68 L 70 77 Q 67 80 65 76 L 64 67 L 52 66 L 46 70 L 44 84 Q 41 87 39 83 Z', WAX[1], [
+      ['M 98 46 L 120 46 L 120 106 L 104 106 L 104 74 L 92 66 Z', WAX[0]], ['M 41 60 Q 46 53 60 53 L 78 53 L 62 60 L 48 64 L 42 74 Z', WAX[2]],
+    ]) + runs([[66, 66, 8, 2], [110, 74, 20, 1], [98, 72, 12, 1]]) +
     // The band of the crown
     shaded('M 13 58 Q 74 34 138 58 L 134 69 Q 74 47 17 69 Z', GOLD[1], [['M 80 38 L 140 50 L 140 72 L 84 60 Z', GOLD[0]], ['M 16 59 Q 50 45 78 45 L 78 47.6 Q 48 48 18 62 Z', GOLD[2]]]) + [[32, 57], [53, 51.6], [75, 50], [97, 51.6], [118, 57]].map(([x, y]) => ellipse(x, y, 3, 3, SPIRIT[1], INK)).join('') +
-    // The hand that throws
-    sleeve([[34, 150], [16, 164], [n(9 + breath), 146]], WAX, 11) + [[4, 132], [10, 129], [16, 132]].map(([x, y]) => sleeve([[10 + breath, 146], [x + breath, y]], WAX, 3.6)).join('');
+    [[22, 66, 9], [47, 59, 7], [104, 59, 8], [130, 66, 12]].map(([x, y, size]) => path('M ' + (x - 2.4) + ' ' + (y - 4) + ' L ' + (x + 2.4) + ' ' + (y - 4) + ' L ' + (x + 1.8) + ' ' + (y + size) + ' L ' + (x - 1.4) + ' ' + (y + size) + ' Z', WAX[x > 80 ? 0 : 1])).join('') +
+    // The hand that throws: two bones, a wrist and long fingers
+    rib([[35, 150], [17, 165]], OLD_BONE[0], 5) + rib([[35, 148], [18, 162]], OLD_BONE[1], 3) + rib([[19, 163], [n(12 + breath), 147]], OLD_BONE[0], 4) + rib([[15, 162], [n(8 + breath), 147]], OLD_BONE[2], 2.6) + shaded('M 26 148 L 39 142 L 42 154 L 34 160 L 33 172 L 30 160 L 25 158 Z', WAX[1], [['M 34 140 L 44 140 L 44 176 L 33 176 Z', WAX[0]]]) +
+    [[[3, 139], [4, 130]], [[8, 137], [9, 125]], [[13, 138], [15, 127]], [[17, 142], [20, 134]]].map(([a, b]) => rib([[10 + breath, 146], [a[0] + breath, a[1]], [b[0] + breath, b[1]]], OLD_BONE[2], 2)).join('');
 }
 function kingSkirtArt() {
   return rect(6, 0, 138, 24, TABARD[0]) + rect(108, 0, 36, 24, SHROUD[0]) + rect(12, 0, 16, 24, TABARD[1]) + rect(5, 0, 1, 24, INK) + rect(144, 0, 1, 24, INK) + [44, 66, 92].map(x => rect(x, 0, 1, 24, INK)).join('') + [36, 58, 80, 100, 124].map((x, i) => rect(x, 0, 3 + i % 2, 24, WAX[0]) + rect(x, 0, 1, 24, WAX[1])).join('');
@@ -660,7 +593,7 @@ function edranBackArt(t) {
   const sway = 0.7 * wave(t, 0.15);
   // A corner of the cloak: the hem moves with the wind, more at the sides.
   const hem = (x, y, loose = 1) => `${n(x + wind * loose)} ${n(y + lift)}`;
-  const boot = x => shaded(`M ${x} 92 L ${x + 9} 92 L ${x + 10} 109.4 L ${x - 1} 109.4 Z`, LEATHER[0], [[`M ${x + 1} 92 L ${x + 4} 92 L ${x + 3} 108 L ${x} 108 Z`, LEATHER[1]]]) + line([[x, 100], [x + 9, 100]], BONE[0], 1.2);
+  const boot = x => shaded(`M ${x} 92 L ${x + 9} 92 L ${x + 10} 109.4 L ${x - 1} 109.4 Z`, BOOT[0], [[`M ${x + 1} 92 L ${x + 4} 92 L ${x + 3} 108 L ${x} 108 Z`, BOOT[1]]]) + line([[x, 100], [x + 9, 100]], BONE[0], 1.2);
   const bow = [[13, 18], [9, 30], [13, 44], [26, 59], [40, 70], [52, 80], [60, 92]];
   return boot(25) + boot(40) +
     // The arm that holds the lantern
@@ -676,15 +609,26 @@ function edranBackArt(t) {
     [[[31, 37], [23, 44]], [[34, 38], [31, 49]], [[38, 38], [40, 50]], [[42, 38], [48, 46]]].map(([from, to]) => plume(from, to, 2.8)).join('') +
     // The bow, over the cloak and the collar
     line(bow, INK, 5) + line(bow, BONE[1], 3) + line(bow.map(([x, y]) => [x - 0.7, y - 0.7]), BONE[2], 1) + line([bow[0], bow[bow.length - 1]], white, 0.9) + line([[24, 57], [31, 63]], STRAP, 4.4) +
-    // Head: ears, then the hair swept back and tied
-    ellipse(26.5, 26, 2.4, 3.4, SKIN[1], INK) + ellipse(49.5, 26, 2.4, 3.4, SKIN[0], INK) +
-    shaded('M 27 26 L 25.6 18 L 28.4 16 L 28 11 L 32 11.4 L 34 7.4 L 38 9.4 L 42 7 L 44 11 L 48 11.6 L 47.4 16 L 50.4 19 L 49 27 L 47 35 L 43 38 L 41 36 L 38.6 42 L 35 36.6 L 32 38 L 29 34 Z', LOCKS[1], [['M 40 6 L 54 6 L 54 42 L 39 42 Q 45 26 40 6 Z', LOCKS[0]], ['M 31 13 L 34 12 L 32 26 L 33 35 L 31 34 L 29.6 24 Z', LOCKS[2]]]) +
-    line([[37, 12], [36, 24], [38, 36]], LOCKS[0], 1.2) + line([[42, 12], [43, 24], [41, 33]], LOCKS[1], 1.2) + rect(35, 31, 7, 2, STRAP);
+    hoodBack(38, 9, 25, 29);
 }
 // Oswin and the others who are seen only in the cutscenes.
 const STORY = require('./story.js')({
-  TAU, INK, white, SKIN, LOCKS, BONE, GOLD, WAX, TABARD, SHROUD, COLD, SPIRIT, AMBER, STONE, HEMP, LEATHER, STRAP, SOOTY, ASH, CROW, WOOD, TIMBER, STEEL, FIRE,
-  n, lerp, wave, ease, path, ellipse, line, polygon, rect, oval, shaded, ball, sleeve, plume, flameTongue, lanternArt, arrowArt, boneLimb, edranHead, edranBody, edranCollar,
+  TAU, INK, white, SKIN, LOCKS, BONE, OLD_BONE, GOLD, WAX, TABARD, SHROUD, COLD, SPIRIT, AMBER, STONE, HEMP, LEATHER, STRAP, SOOTY, ASH, CROW, WOOD, TIMBER, STEEL, FIRE,
+  n, lerp, wave, ease, path, ellipse, line, polygon, rect, oval, shaded, ball, sleeve, plume, flameTongue, lanternArt, arrowArt, boneLimb, hoodBack, edranHead, edranBody, edranCollar, BOOT,
+});
+
+// Who appears only in the scenes before levels 2, 3, 5, 6, 7, 8, 10 and 11.
+const INTERLUDES = require('./interludes.js')({
+  INK, white, SKIN, LOCKS, BONE, GOLD, WAX, TABARD, SHROUD, COLD, SPIRIT, AMBER, HEMP, LEATHER, STRAP, SOOTY, ASH, CROW, WOOD, TIMBER, STEEL, IRON, GOWN, BRONZE, DUST,
+  n, lerp, wave, path, ellipse, line, polygon, rect, oval, shaded, ball, sleeve, plume, flameTongue, lanternArt, hoodBack, edranHead, edranBody, edranCollar, BOOT,
+  ...STORY.helpers,
+});
+
+// The last scene, of who won every level in Normal.
+const EPILOGUE = require('./epilogue.js')({
+  INK, white, SKIN, LOCKS, BONE, GOLD, WAX, SPIRIT, STONE, MOSS, HEMP, LEATHER, STRAP, SOOTY, ASH, CROW, AMBER, TIMBER, STEEL, WOOD,
+  n, wave, mix, path, ellipse, line, polygon, rect, oval, shaded, sleeve, plume, lanternArt, hoodBack, edranHead, edranBody, edranCollar, BOOT,
+  ...STORY.helpers,
 });
 
 // The Game Over screen.
@@ -698,6 +642,8 @@ const DRAWINGS = {
   edran_back: edranBackArt,
   crow: t => crowBird(15, 14, t, 0.95),
   ...STORY.drawings,
+  ...INTERLUDES.drawings,
+  ...EPILOGUE.drawings,
   lift_timber: () => platformArt(TIMBER, IRON),
   lift_cloth: () => platformArt(TIMBER, GOLD, clothTrim()),
   lift_iron: () => platformArt(IRON, GRANITE, grateTrim()),
@@ -715,8 +661,11 @@ const DRAWINGS = {
   crows: crowsArt,
   arrow: () => arrowArt(0, 0),
   archer_draw: (t, frame, frames) => archerDrawArt(frame / (frames - 1)),
-  archer_release: t => archerArt({ string: 80.5 + 4.5 * Math.cos(t * TAU * 2) * (1 - t) ** 1.6, loose: t < 0.4, pose: poseBetween({ hand: [51, 45], elbow: [26, 40] }, ANCHOR, t) }),
+  archer_release: t => archerReleaseArt(t),
   archer_empty: t => archerArt({ breath: t }),
+  archer_draw_named: (t, frame, frames) => archerDrawArt(frame / (frames - 1), NAMED_GARB),
+  archer_release_named: t => archerReleaseArt(t, NAMED_GARB),
+  archer_empty_named: t => archerArt({ garb: NAMED_GARB, breath: t }),
   candle: t => candleArt(t),
   candle_pop: (t, frame, frames) => candlePopArt(t, frame === frames - 1),
   grave: (t, frame) => graveArt(frame),
@@ -792,12 +741,17 @@ const PALETTES = {
   wedge: [STONE, BRONZE],
   niche: [STONE, MOSS, SOOTY],
   mote: [AMBER],
-  king: [WAX, TABARD, SHROUD, GOLD, AMBER, SPIRIT],
+  king: [WAX, OLD_BONE, TABARD, SHROUD, GOLD, AMBER, SPIRIT],
   king_skirt: [WAX, TABARD, SHROUD],
   crown_flame: [WAX, AMBER, SPIRIT, white],
   crows: [CROW, AMBER],
   crow: [CROW, AMBER],
   ...STORY.palettes,
+  ...INTERLUDES.palettes,
+  ...EPILOGUE.palettes,
+  archer_draw_named: EDRAN.NAMED_PALETTE,
+  archer_release_named: EDRAN.NAMED_PALETTE,
+  archer_empty_named: EDRAN.NAMED_PALETTE,
   ...GAME_OVER.palettes,
   edran_ledge: [...ARCHER_PALETTE, FIRE],
   lift_timber: [TIMBER, IRON],
@@ -815,7 +769,15 @@ const PALETTES = {
   raft: [TIMBER, HEMP, POND],
   perch_rope: [HEMP, TIMBER],
 };
+// Edran's clothes, in every scene. On the Game Over screen he is wax.
+const isEdran = name => name.startsWith('edran_') && name !== 'edran_candle';
+for (const name of Object.keys(DRAWINGS).filter(isEdran)) {
+  const draw = DRAWINGS[name];
+  DRAWINGS[name] = (...args) => EDRAN.wear(draw(...args));
+}
 function paletteOf(name) {
-  return [...new Set([INK, ...(PALETTES[name.replace('_pop', '')] ?? ARCHER_PALETTE)].flat())];
+  if (name.startsWith('archer_')) return [...new Set([INK, ...(PALETTES[name] ?? EDRAN.PALETTE)].flat())];
+  const colors = [...new Set([INK, ...(PALETTES[name.replace('_pop', '')] ?? ARCHER_PALETTE)].flat())];
+  return isEdran(name) ? [...new Set([...EDRAN.wear(colors.join()).split(','), ...EDRAN.PALETTE])] : colors;
 }
 module.exports = { DRAWINGS, paletteOf };

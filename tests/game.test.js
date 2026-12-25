@@ -5,7 +5,7 @@ const vm = require('vm');
 const { paletteOf } = require('../scripts/art/drawings.js');
 const { readPng } = require('../scripts/png.js');
 const { BACKGROUNDS, TERRACES, drawBackground } = require('../scripts/art/backgrounds.js');
-const { CUTSCENE_PICTURES, drawCutscenePicture } = require('../scripts/art/cutscenes.js');
+const { CUTSCENE_PICTURES, FIRST_NAME, LETTERS, drawCutscenePicture } = require('../scripts/art/cutscenes.js');
 const { encodeIndexedPng } = require('../scripts/png.js');
 const { drawGameOverPicture } = require('../scripts/art/gameover.js');
 const { INTERFACE } = require('../scripts/art/interface.js');
@@ -26,6 +26,9 @@ async function game({ blockedStorage = false, failImage = false, failScenes = fa
   function element(id) {
     return elements[id] ||= { textContent: '', handlers: {}, addEventListener(type, fn) { this.handlers[type] = fn; }, setAttribute(name, value) { this[name] = value; }, getContext() { return context; }, focus() {}, setPointerCapture() {}, getBoundingClientRect() { return { top: 100, height: 300 }; } };
   }
+  // The list of levels is built by the game.
+  element('levelList').replaceChildren = function (...cards) { this.children = cards; };
+  const createElement = () => ({ getContext() { return context; }, style: {}, handlers: {}, addEventListener(type, fn) { this.handlers[type] = fn; }, setAttribute(name, value) { this[name] = value; }, append(...children) { this.children = children; } });
   // The elements with fixed words, as the page has them.
   const fixed = [...page.matchAll(/<(\w+)([^>]*\sdata-(?:text|title|label)=[^>]*)>([^<]*)/g)].map(([, tag, attributes, textContent]) => ({
     tag, textContent, ...Object.fromEntries([...attributes.matchAll(/([\w-]+)="([^"]*)"/g)].map(([, name, value]) => [name, value])),
@@ -33,7 +36,7 @@ async function game({ blockedStorage = false, failImage = false, failScenes = fa
     setAttribute(name, value) { this[name] = value; },
   }));
   const sandbox = {
-    document: { querySelectorAll: selector => fixed.filter(({ dataset }) => selector.slice(6, -1) in dataset), querySelector: () => element('game-area'), getElementById: element, handlers: {}, addEventListener(type, fn) { this.handlers[type] = fn; } },
+    document: { createElement, querySelectorAll: selector => fixed.filter(({ dataset }) => selector.slice(6, -1) in dataset), querySelector: () => element('game-area'), getElementById: element, handlers: {}, addEventListener(type, fn) { this.handlers[type] = fn; } },
     window: { requestAnimationFrame() {}, addEventListener() {}, navigator: languages && { languages, language: languages[0] } },
     localStorage: { getItem(key) { if (blockedStorage) throw Error('blocked'); return store.get(key) ?? null; }, removeItem(key) { if (blockedStorage) throw Error('blocked'); store.delete(key); }, setItem(key, value) { if (blockedStorage) throw Error('blocked'); store.set(key, value); } },
     Image: class { set src(value) { this.path = value; queueMicrotask(() => failImage || (failScenes && value.includes('backgrounds/')) ? this.onerror() : this.onload()); } },
@@ -100,11 +103,36 @@ test('a level shows its scene, or its plain color when the picture is missing', 
   const drawn = async options => {
     const g = await game(options);
     assert.equal(g.run('state'), 'idle');
-    return g.run(`startLevel(3); var calls = []; ctx.drawImage = img => calls.push(img.path); ctx.fillRect = () => calls.push(ctx.fillStyle);
+    return g.run(`startLevel(3); tintedScene = (name, scene, img) => ({ path: img.path }); targets = []; var calls = []; ctx.drawImage = img => calls.push(img.path); ctx.fillRect = () => calls.push(ctx.fillStyle);
       drawSprite = () => {}; render(); calls.join()`);
   };
-  assert.equal(await drawn(), 'images/backgrounds/swamp.png');
+  // The dark picture first, then what the lights show of it.
+  assert.match(await drawn(), /^images\/backgrounds\/swamp\.png,/);
   assert.equal(await drawn({ failScenes: true }), '#48566d');
+});
+test('at night only what burns lights the scene, and nothing gives away what hides', async () => {
+  const g = await game();
+  const lights = code => JSON.parse(g.run('JSON.stringify((() => { ' + code + ' })())'));
+  for (let level = 0; level < g.run('LEVELS.length'); level++) {
+    g.run(`startLevel(${level}); ${SKIP} for (let i = 0; i < 240; i++) update(1/120)`);
+    for (const { x, y, r, strength = 1 } of lights('return nightLights()')) {
+      assert.ok([x, y].every(Number.isFinite) && r > 0 && strength >= 0 && strength <= 1, 'level ' + (level + 1));
+    }
+    const [before, after] = lights('const seen = () => JSON.stringify([bow, targets, stage]); const a = seen(); nightLights(); return [a, seen()]');
+    assert.equal(before, after);
+    // The lantern and the moon stay when everything is out.
+    g.run('targets.forEach(t => { t.hit = true; })');
+    assert.equal(lights('return nightLights()').length, lights('return currLevel.moon ? 1 : 0') + 1, 'level ' + (level + 1));
+  }
+  // The wolves in the dark, a sleeping statue, a villager and a candle under the water.
+  assert.equal(g.run('TARGET_TYPES.wolf.light'), undefined);
+  assert.equal(g.run('TARGET_TYPES.statue.light({ hit: false, awake: false })'), null);
+  assert.equal(g.run('TARGET_TYPES.servant.light({ hit: false, window: [0, 0], friendly: true })'), null);
+  assert.equal(g.run('startLevel(3); TARGET_TYPES.drowned.light(Object.assign(targets[0], { dive: DIVE.up + 1 }))'), null);
+});
+test('no two scripts give the same name to a function', () => {
+  const names = [...page.matchAll(/<script src="([^"]+)"/g)].flatMap(([, src]) => [...fs.readFileSync(path.join(__dirname, '..', src), 'utf8').matchAll(/^function (\w+)/gm)].map(([, name]) => name));
+  assert.deepEqual(names.filter((name, i) => names.indexOf(name) !== i), []);
 });
 test('every level has a ride that follows the archer and changes nothing in the game', async () => {
   const g = await game();
@@ -184,7 +212,7 @@ test('menu covers the canvas only while the game is not being played', async () 
   assert.equal(g.run('state'), 'playing');
   g.run('targets=[]; checkGameOver()');
   assert.ok(g.elements.overlayText.textContent.includes('Hitting a villager costs'));
-  g.run("nextLevel(); loseGame('time')");
+  g.run("nextLevel(); endCutscene(); loseGame('time')");
   assert.equal(g.elements.overlayText.textContent, 'Time ran out.');
 });
 test('HUD shows the level, its numbers and warns about low arrows and time', async () => {
@@ -432,6 +460,22 @@ test('level 3 statues stop arrows asleep, and a melting one takes its neighbors 
   assert.equal(g.run('targets.map(t=>+t.hit).join("")'), '1100000000000000');
   assert.equal(g.run('score'), 20);
 });
+test('level 3 statues turn to stone again halfway, stop arrows there and then go on', async () => {
+  const g = await level(3, 'var t=targets[0]; targets=[t]; receivePlayerHit=()=>{}; var until=(done,most=20)=>{let time=0; while(!done()&&time<most){update(1/120); time+=1/120} return time}; until(()=>t.speed>0)');
+  g.run('until(()=>!t.awake)');
+  const middle = g.run('(440 + bow.x + bow.w) / 2');
+  assert.ok(Math.abs(g.run('t.x') - middle) < 1);
+  assert.equal(g.run('targetSprite(t)'), 'statue');
+  // Stone: it stays, and an arrow stops on it.
+  g.run('var x=t.x; arrows=[{x:t.x-60,y:t.y+30,w:50,h:5}]');
+  assert.ok(Math.abs(g.run('until(()=>t.awake)') - g.run('STONE_TIME')) < 0.05);
+  assert.deepEqual([g.run('t.hit'), g.run('arrows.length'), g.run('t.x === x')], [false, 0, true]);
+  // It rests once on each way.
+  assert.ok(g.run('until(()=>t.x>700)') < 20);
+  assert.equal(g.run('t.awake'), true);
+  g.run('until(()=>!t.awake)');
+  assert.ok(Math.abs(g.run('t.x') - g.run('(WIDTH + bow.x + bow.w) / 2')) < 1);
+});
 test('level 4 flames go out only in order, and a wrong one lights the last again without paying twice', async () => {
   const g = await level(4, 'targets.forEach(t=>{t.dive=1}); var inOrder=[...targets].sort((a,b)=>a.order-b.order); var shoot=t=>{t.dive=1; targetTypeOf(t).move(t,0); arrows=[{x:t.x-44,y:t.y+15,w:50,h:5}]; for(let i=0;i<30;i++) update(1/120)}');
   g.run('shoot(inOrder[0])');
@@ -464,7 +508,7 @@ test('level 4 amber candles stay up for 8 seconds and pale ones for 4.8', async 
 });
 test('level 5 bones stop arrows and leave gaps to shoot through', async () => {
   const g = await level(5, 'targets.forEach(t=>t.x=2000); var all=stage.columns; var pass=(i,y)=>{stage.columns=[{...all[i],speed:0,offset:0}]; arrows=[{x:80,y,w:50,h:5}]; for(let i=0;i<480;i++) update(1/120); return arrows.length}');
-  const openings = [144, 104, 80];
+  const openings = [184, 144, 120];
   openings.forEach((opening, i) => {
     const bone = 76 + opening;
     assert.equal(g.run(`pass(${i}, ${bone + 30})`), 0);
@@ -567,6 +611,15 @@ test('level 12 every candle of the crown can be shot from the lift, and the king
   g.run('startLevel(11); stage.attack=1e9; update(1/120); fly(500, kingPlace().y+200, 1.5)');
   assert.equal(g.run('arrows.length'), 0);
 });
+test('level 12 every candle of the crown can be reached from the bow while the king rises and while he sinks', async () => {
+  const g = await level(12);
+  // The way of each arrow, over the last 280 pixels, against the king alone: the other candles are out.
+  g.run(`var reach=(c, time, y)=>{ for(let i=0;i<190;i++){ const arrow={x:520+i*1.5,y,w:50,h:5}; stage.time=time+i/120; followCrown(targets[c]); if(STAGES.throne.blocks(arrow)) return false; if(targetCollision(arrow,targets[c])) return true; } return false; };
+    var share=(c, from)=>{ let open=0; for(let i=0;i<8;i++){ const time=(from+Math.PI*(i+0.5)/8-1.2+Math.PI*2)/KING.pace; stage.time=time; const top=Math.round(kingPlace().y); for(let y=top-60;y<=top+60;y+=2) if(reach(c,time,y)){ open++; break; } } return open/8; }`);
+  for (let i = 0; i < 7; i++) for (const [way, from] of [['sinks', 0], ['rises', Math.PI]]) {
+    assert.ok(g.run('share(' + i + ',' + from + ')') >= 0.75, 'candle ' + (i + 1) + ' while he ' + way);
+  }
+});
 test('on touch screens small targets forgive a near miss, and only there', async () => {
   for (const [id, rows] of [[1, 15], [9, 26], [12, 5]]) for (const touch of [false, true]) {
     const g = await level(id, 'targets=targets.slice(0,1); var t=targets[0]; if(currLevel.id===9){t.phase=0;t.spits=0} KING.pace=0; update(1/120)');
@@ -653,6 +706,12 @@ test('the graves of level 1 stand on the terraces of its scene', () => {
   assert.equal(LEVELS[0].graves.length, LEVELS[0].targets);
   for (const [x, ground] of LEVELS[0].graves) assert.ok(TERRACES.some(([left, height]) => height === ground && x >= left && x + 40 <= 800), x + ',' + ground);
 });
+test('every level after the first has a scene of its own before it', async () => {
+  const g = await game();
+  assert.equal(g.run('LEVELS.slice(1).filter(level => !CUTSCENES["before" + level.id]).length'), 0);
+  const pictures = g.run('Object.values(CUTSCENES).flat().map(shot => shot.draw.name)');
+  assert.equal(new Set(pictures).size, pictures.length);
+});
 test('clearing level 2 waits for Next Level and preserves score', async () => {
   const g = await game();
   g.run('startLevel(1); remainingTime=30; arrowsLeft=10; targets.forEach(t=>t.hit=true); checkGameOver()');
@@ -665,6 +724,8 @@ test('clearing level 2 waits for Next Level and preserves score', async () => {
   assert.equal(g.run('arrowsLeft'), 10);
   assert.equal(g.run('score'), total);
   g.elements.nextLevelButton.handlers.click();
+  assert.equal(g.run('cutscene.name'), 'before3');
+  g.run('endCutscene()');
   assert.equal(g.run('levelIndex'), 2);
   assert.equal(g.run('state'), 'playing');
   assert.equal(g.run('score'), total);
@@ -688,7 +749,7 @@ test('valid hits return arrows and award feathers with each ten-hit bonus', asyn
   assert.equal(g.run('arrowsLeft'), 30);
   assert.equal(g.run('magicFeathers'), 1);
   assert.equal(g.elements.magicFeathers.textContent, '1');
-  g.run('targets.forEach(t=>t.hit=true); checkGameOver(); nextLevel()');
+  g.run('targets.forEach(t=>t.hit=true); checkGameOver(); nextLevel(); endCutscene()');
   assert.equal(g.run('arrowsLeft'), 30, 'only 10 unused arrows are carried');
   assert.equal(g.run('magicFeathers'), 1);
   assert.equal(g.run('levelHits'), 0);
@@ -716,6 +777,8 @@ test('checkpoint persists between levels and survives page reload without doubli
   const reloaded=await game({savedCheckpoint:saved});
   assert.equal(reloaded.elements.continueButton.hidden,false);
   reloaded.elements.continueButton.handlers.click();
+  assert.equal(reloaded.run('cutscene.name'),'before2');
+  reloaded.run('endCutscene()');
   assert.equal(reloaded.run('currLevel.id'),2);
   assert.equal(reloaded.run('score'),270);
   assert.equal(reloaded.run('arrowsLeft'),27);
@@ -739,6 +802,92 @@ test('progress saved before 2.0.0 is not continued, but preferences are kept', a
   assert.equal(g.run('dragPreset'),2);
 });
 
+const journey = levelIndex => JSON.stringify({ version: 1, levelIndex, score: 900, arrowsLeft: 4, magicFeathers: 1 });
+const openLevels = g => g.elements.levelList.children.filter(card => !card.disabled).length;
+test('completed levels are recognized in the progress of earlier versions and outlive a new game', async () => {
+  const fresh = await game();
+  assert.deepEqual([fresh.elements.levelsMenu.hidden, fresh.run('completed'), openLevels(fresh)], [true, 0, 0]);
+  const g = await game({ savedCheckpoint: journey(6) });
+  assert.deepEqual([g.elements.levelsMenu.hidden, openLevels(g), g.elements.levelList.children.length], [false, 6, 12]);
+  // A new game replaces the checkpoint, but not the levels already completed.
+  g.run('start(); targets=[]; checkGameOver()');
+  assert.equal(JSON.parse(g.store.get('tallowKing.checkpoint')).levelIndex, 1);
+  assert.equal(g.store.get('tallowKing.completed'), '6');
+  const reloaded = await game({ saved: Object.fromEntries(g.store) });
+  assert.equal(openLevels(reloaded), 6);
+  // The ending removes the checkpoint and leaves every level open.
+  reloaded.run('startLevel(11); targets=[]; checkGameOver(); endCutscene()');
+  assert.deepEqual([reloaded.run('state'), reloaded.elements.levelsMenu.hidden, openLevels(reloaded)], ['won', false, 12]);
+  assert.deepEqual([reloaded.store.get('tallowKing.completed'), reloaded.store.has('tallowKing.checkpoint')], ['12', false]);
+  for (const value of ['x', '-1', '99', '2.5', '']) assert.equal(openLevels(await game({ saved: { 'tallowKing.completed': value } })), 0, value);
+  const blocked = await game({ blockedStorage: true });
+  blocked.run('start(); targets=[]; checkGameOver()');
+  assert.equal(openLevels(blocked), 1);
+});
+test('replaying a level, won or lost, leaves the saved progress and the high score alone', async () => {
+  const g = await game({ savedCheckpoint: journey(6), saved: { 'tallowKing.highScore': '5' } });
+  const before = JSON.stringify([...g.store]);
+  const { levelList, levelsMenu, replayButton, titleButton, startButton, continueButton, nextLevelButton, overlayText } = g.elements;
+  levelsMenu.open = true;
+  levelList.children[3].handlers.click();
+  // No scene before it, and the feathers of who got there unharmed.
+  assert.deepEqual([g.run('state'), g.run('currLevel.id'), g.run('score'), g.run('arrowsLeft'), g.run('magicFeathers'), levelsMenu.open], ['playing', 4, 0, 20, 3, false]);
+  g.run('pauseOrResume()');
+  assert.deepEqual([titleButton.hidden, levelsMenu.hidden, startButton.hidden, replayButton.hidden], [false, false, true, true]);
+  g.run('pauseOrResume(); score=9000; targets=[]; checkGameOver()');
+  assert.deepEqual([g.run('state'), replayButton.hidden, nextLevelButton.hidden, continueButton.hidden, startButton.hidden], ['transition', false, true, true, true]);
+  assert.ok(overlayText.textContent.includes(g.run('String(score)')));
+  g.run('nextLevel()');
+  assert.equal(g.run('state'), 'transition');
+  replayButton.handlers.click();
+  assert.deepEqual([g.run('state'), g.run('currLevel.id'), g.run('score'), g.run('arrowsLeft')], ['playing', 4, 0, 20]);
+  g.run('score=9000; magicFeathers=0; receivePlayerHit()');
+  assert.deepEqual([g.run('state'), replayButton.hidden, continueButton.hidden], ['lost', false, true]);
+  assert.ok(g.elements.bowStatus.textContent.includes('Play Again'));
+  g.run('bow.empty=true');
+  titleButton.handlers.click();
+  assert.deepEqual([g.run('state'), g.run('currLevel'), continueButton.hidden, startButton.textContent, titleButton.hidden], ['idle', null, false, 'Start', true]);
+  g.run('render()');
+  // Only the names are written, and none is new.
+  assert.equal(JSON.stringify([...g.store].filter(([key]) => key !== 'tallowKing.names')), before);
+  assert.equal(g.store.get('tallowKing.names'), '[0,1,2,3,4,5]');
+  continueButton.handlers.click();
+  assert.equal(g.run('cutscene.name'), 'before7');
+  g.run('endCutscene()');
+  assert.deepEqual([g.run('currLevel.id'), g.run('score'), g.run('replaying')], [7, 900, false]);
+});
+test('only completed levels can be replayed, never over a level being played, and the last one has no ending', async () => {
+  const g = await game({ savedCheckpoint: journey(2) });
+  g.run('replayLevel(2); replayLevel(-1)');
+  assert.equal(g.run('state'), 'idle');
+  g.run('continueCheckpoint(); replayLevel(0)');
+  assert.equal(g.run('cutscene.name'), 'before3');
+  g.run('endCutscene(); replayLevel(0)');
+  assert.equal(g.run('currLevel.id'), 3);
+  g.run('pauseOrResume(); replayLevel(0); leaveReplay()');
+  assert.deepEqual([g.run('state'), g.run('currLevel.id'), g.elements.levelsMenu.hidden], ['paused', 3, true]);
+  const last = await game({ saved: { 'tallowKing.completed': '12' } });
+  for (let i = 0; i < 12; i++) assert.equal(last.run(`replayLevel(${i}); var seen = state; setState('transition'); leaveReplay(); seen`), 'playing');
+  last.run('replayLevel(11); targets=[]; checkGameOver()');
+  assert.equal(last.run('state'), 'transition');
+  // Escape and Back leave the page of levels.
+  last.elements.levelsMenu.open = true;
+  last.elements.levelsMenu.handlers.keydown({ code: 'Escape', preventDefault() {} });
+  assert.equal(last.elements.levelsMenu.open, false);
+  last.elements.levelsMenu.open = true;
+  last.elements.closeLevelsButton.handlers.click();
+  assert.equal(last.elements.levelsMenu.open, false);
+  last.run('leaveReplay(); beginStory()');
+  assert.equal(last.run('cutscene.name'), 'opening');
+});
+test('the list of levels names them in the language of the game', async () => {
+  const g = await game({ savedCheckpoint: journey(1), languages: ['pt-BR'] });
+  const [first, second] = g.elements.levelList.children;
+  assert.equal(first['aria-label'], 'Fase 1: A vigília. Nome de volta: Aldith');
+  assert.ok(second['aria-label'].startsWith('Fase 2') && !second['aria-label'].includes('Ninguém'));
+  g.elements.languageButton.handlers.click();
+  assert.equal(g.elements.levelList.children[0]['aria-label'], 'Nivel 1: La vigilia. Nombre recuperado: Aldith');
+});
 test('invalid checkpoints are ignored and unavailable storage keeps an in-memory retry', async () => {
   for (const value of ['invalid', '{}', '{"version":1,"levelIndex":99,"score":0,"arrowsLeft":0,"magicFeathers":0}', '{"version":1,"levelIndex":1,"score":-1,"arrowsLeft":0,"magicFeathers":0}']) {
     const g=await game({savedCheckpoint:value});
@@ -753,10 +902,12 @@ test('invalid checkpoints are ignored and unavailable storage keeps an in-memory
 });
 test('new checkpoints replace previous progress and final victory removes the save', async () => {
   const g=await game();
-  g.run('start(); targets=[]; checkGameOver(); nextLevel(); targets=[]; checkGameOver()');
+  g.run('start(); targets=[]; checkGameOver(); nextLevel(); endCutscene(); targets=[]; checkGameOver()');
   assert.equal(JSON.parse(g.store.get('tallowKing.checkpoint')).levelIndex,2);
   for (let level=2; level<12; level++) g.run('nextLevel(); '+SKIP+' targets=[]; checkGameOver()');
   assert.equal(g.run('cutscene.name'),'ending');
+  g.run('endCutscene()');
+  assert.equal(g.run('cutscene.name'),'names');
   g.run('endCutscene()');
   assert.equal(g.run('state'),'won');
   assert.equal(g.run('checkpoint'),null);
@@ -889,6 +1040,152 @@ test('drag presets scale relative movement and persist across reloads', async ()
   assert.equal(g.store.get('bowArrow.dragPreset'),'2');
   const reloaded=await game({savedDragPreset:g.store.get('bowArrow.dragPreset')});
   assert.equal(reloaded.elements.sensitivityButton.textContent,'Drag: Fast');
+});
+test('Easy has no time limit, reloads by itself and gives no points for the time left', async () => {
+  const g = await game({ saved: { 'tallowKing.difficulty': 'easy' } });
+  g.run('start(); update(1/120); shootOrReload(); update(0.2)');
+  assert.deepEqual([g.elements.timeLeft.textContent, g.elements.difficultyButton.textContent], ['∞', 'Difficulty: Easy']);
+  assert.equal(g.run('bow.empty'), true);
+  g.run('update(0.11)');
+  assert.equal(g.run('bow.empty'), false);
+  // Long after the clock would have run out, with animations still going.
+  g.run('arrows=[]; for (let i = 0; i < 200; i++) update(1)');
+  assert.deepEqual([g.run('state'), g.run('remainingTime'), g.run('levelTime') > 200], ['playing', 60, true]);
+  // The last arrow does not come back to the bow by itself.
+  g.run('arrowsLeft=1; shootOrReload(); update(0.4)');
+  assert.equal(g.run('bow.empty'), true);
+  g.run('arrowsLeft=3; score=0; targets=[]; checkGameOver()');
+  assert.equal(g.run('score'), 30);
+});
+const ALL_NAMES = JSON.stringify([...Array(12).keys()]);
+test('a level won in Normal gives its name back once; in Easy, or begun in Easy, it gives none', async () => {
+  const g = await game();
+  const win = () => g.run(SKIP + ' targets=[]; checkGameOver()');
+  g.run('start()');
+  win();
+  assert.deepEqual([g.run('state'), g.store.get('tallowKing.names')], ['transition', '[0]']);
+  assert.equal(g.elements.overlayStory.textContent, 'A name came back: Aldith.');
+  assert.ok(g.elements.announcer.textContent.includes('Aldith'));
+  g.elements.difficultyButton.handlers.click();
+  g.run('nextLevel()');
+  win();
+  assert.deepEqual([g.store.get('tallowKing.names'), g.run('completed'), g.run('recovered')], ['[0]', 2, null]);
+  // The level completed in Easy is not taken for one of the old saves.
+  assert.equal((await game({ saved: Object.fromEntries(g.store) })).run('names.size'), 1);
+  // Normal again, on a level begun in Easy.
+  g.run('nextLevel(); ' + SKIP);
+  g.elements.difficultyButton.handlers.click();
+  assert.equal(g.run('difficulty.name'), 'normal');
+  win();
+  assert.equal(g.store.get('tallowKing.names'), '[0]');
+});
+test('levels completed before there were names count as Normal, and damaged names are ignored', async () => {
+  assert.equal((await game({ savedCheckpoint: journey(5) })).run('[...names].join()'), '0,1,2,3,4');
+  assert.equal((await game({ saved: { 'tallowKing.names': '[1,1,99,-1,"2",null,3]' } })).run('[...names].join()'), '1,3');
+  assert.equal((await game({ savedCheckpoint: journey(3), saved: { 'tallowKing.names': '{' } })).run('names.size'), 3);
+});
+test('the rewards wait for the twelve names, and the last one, even in a replay, brings the last scene', async () => {
+  const locked = await game({ saved: { 'tallowKing.names': '[0,1,2]', 'tallowKing.difficulty': 'hard', 'tallowKing.garb': 'names' } });
+  const { difficultyButton, garbButton, namesButton } = locked.elements;
+  assert.deepEqual([locked.run('difficulty.name'), garbButton.hidden, namesButton.hidden], ['normal', true, true]);
+  difficultyButton.handlers.click(); difficultyButton.handlers.click();
+  assert.equal(locked.run('difficulty.name'), 'normal');
+  locked.run('retellNames()');
+  assert.equal(locked.run('state'), 'idle');
+
+  const g = await game({ savedCheckpoint: journey(6), saved: { 'tallowKing.names': '[0,1,2,4,5,6,7,8,9,10,11]' } });
+  g.elements.levelList.children[3].handlers.click();
+  g.run('targets=[]; checkGameOver()');
+  assert.equal(g.run('cutscene.name'), 'names');
+  g.run('endCutscene()');
+  assert.deepEqual([g.run('state'), g.elements.garbButton.hidden, g.run('names.size')], ['transition', false, 12]);
+  assert.ok(g.elements.overlayStory.textContent.includes('Hard'));
+  g.elements.titleButton.handlers.click();
+  assert.equal(g.elements.namesButton.hidden, false);
+  g.elements.namesButton.handlers.click();
+  assert.equal(g.run('cutscene.name'), 'names');
+  g.run('endCutscene()');
+  assert.equal(g.run('state'), 'idle');
+});
+test('Hard gives fewer arrows, and feathers neither protect nor are won', async () => {
+  const g = await game({ saved: { 'tallowKing.names': ALL_NAMES, 'tallowKing.difficulty': 'hard' } });
+  g.run('start(); ' + SKIP);
+  assert.deepEqual([g.run('difficulty.name'), g.run('arrowsLeft'), g.run('untimed')], ['hard', 12, false]);
+  g.run('magicFeathers=2; updateInfo()');
+  assert.equal(g.elements.magicFeathers.textContent, '0');
+  g.run('receivePlayerHit()');
+  assert.deepEqual([g.run('state'), g.run('magicFeathers')], ['lost', 2]);
+});
+test('the cloak of the names is saved, and only changes the drawing', async () => {
+  const g = await game({ saved: { 'tallowKing.names': ALL_NAMES } });
+  g.run('var drawn=[]; drawSprite=name=>drawn.push(name)');
+  g.run('start(); ' + SKIP + ' render()');
+  assert.ok(g.run("drawn.includes('archer_draw')"));
+  g.elements.garbButton.handlers.click();
+  g.run('drawn=[]; render()');
+  assert.ok(g.run("drawn.includes('archer_draw_named') && !drawn.includes('archer_draw')"));
+  assert.equal(g.store.get('tallowKing.garb'), 'names');
+  const { SPRITES } = readConfig();
+  for (const name of ['archer_draw', 'archer_release', 'archer_empty']) assert.deepEqual(SPRITES[name + '_named'], SPRITES[name], name);
+});
+test('difficulty changes in the middle of a level, is remembered, and a level begun in Easy gives no time points', async () => {
+  const g = await game();
+  assert.equal(g.elements.difficultyButton.textContent, 'Difficulty: Normal');
+  const change = () => g.elements.difficultyButton.handlers.click();
+  g.run('start(); update(10); pauseOrResume()');
+  change();
+  assert.equal(g.store.get('tallowKing.difficulty'), 'easy');
+  g.run('pauseOrResume(); update(5)');
+  assert.equal(g.run('remainingTime'), 50);
+  change();
+  g.run('update(5)');
+  assert.equal(g.run('remainingTime'), 45);
+  g.run('arrowsLeft=0; score=0; targets=[]; checkGameOver()');
+  assert.equal(g.run('score'), 0);
+  g.run('nextLevel(); endCutscene(); arrowsLeft=0; targets=[]; checkGameOver()');
+  assert.equal(g.run('score'), 900);
+  assert.equal((await game({ saved: { 'tallowKing.difficulty': 'x' } })).run('difficulty.name'), 'normal');
+});
+test('game speed slows the level but not the scenes or the archer, and is remembered', async () => {
+  const g = await game();
+  const change = () => g.elements.speedButton.handlers.click();
+  change(); change();
+  assert.deepEqual([g.elements.speedButton.textContent, g.store.get('tallowKing.gameSpeed')], ['Game speed: 70%', '0.7']);
+  g.run('start(); previousTimestamp=0; for (let t=100; t<=1000; t+=100) loop(t)');
+  assert.ok(Math.abs(g.run('60 - remainingTime') - 0.7) < 0.01);
+  g.run("bow.y=0; keys.add('ArrowDown'); previousTimestamp=0; accumulator=0; for (let t=100; t<=1000; t+=100) loop(t)");
+  assert.ok(Math.abs(g.run('bow.y') - 300) < 4);
+  g.run("playCutscene('before4', start); previousTimestamp=0; for (let t=100; t<=1000; t+=100) loop(t)");
+  assert.ok(Math.abs(g.run('cutscene.time') - 1) < 0.01);
+  assert.equal((await game({ saved: { 'tallowKing.gameSpeed': '0.7' } })).run('gameSpeed'), 0.7);
+  assert.equal((await game({ saved: { 'tallowKing.gameSpeed': '9' } })).run('gameSpeed'), 1);
+});
+test('less motion: nothing blinks, trembles or slides when the device asks for it', async () => {
+  const g = await game();
+  g.run("window.matchMedia=query=>({matches:query.includes('reduced-motion')}); start(); var seen=new Set(); drawSprite=(name,box,frame,alpha)=>seen.add(alpha)");
+  const alphas = () => g.run('seen.clear(); for (protectionTime=1; protectionTime>0.02; protectionTime-=0.02) drawArcher(); seen.size');
+  assert.equal(alphas(), 1);
+  assert.equal(g.run('seen.clear(); for (levelTime=0; levelTime<1; levelTime+=0.05) drawGlow(10, 10); seen.size'), 1);
+  g.run('window.matchMedia=undefined');
+  assert.equal(alphas(), 2);
+});
+test('menus that open by themselves take the focus after a moment, and are announced', async () => {
+  const g = await game();
+  g.run("var focused=[]; for (const [name, element] of Object.entries(ui)) element.focus=()=>focused.push(name); cnv.focus=()=>focused.push('canvas'); start(); focused=[]; pauseOrResume()");
+  assert.equal(g.run('focused.join()'), 'resumeButton');
+  assert.ok(g.elements.announcer.textContent.startsWith('Paused. Shoot'));
+  g.run('pauseOrResume()');
+  assert.deepEqual([g.run('focused.join()'), g.elements.announcer.textContent], ['resumeButton,canvas', '']);
+  g.run('focused=[]; targets=[]; checkGameOver(); update(0.9)');
+  assert.equal(g.run('focused.length'), 0);
+  assert.ok(g.elements.announcer.textContent.startsWith('Level 1 complete! '));
+  g.run('update(0.2); update(1)');
+  assert.equal(g.run('focused.join()'), 'nextLevelButton');
+  g.run("nextLevel(); endCutscene(); focused=[]; loseGame('time'); update(1.1)");
+  assert.equal(g.run('focused.join()'), 'continueButton');
+  // Who already went to another control stays there.
+  g.run("start(); focused=[]; loseGame('time'); document.activeElement=ui.optionsButton; update(1.1)");
+  assert.equal(g.run('focused.length'), 0);
 });
 test('invalid sensitivity falls back to normal and changing it ends the active drag', async () => {
   for(const value of ['bad','-1','3','1.5']) {
@@ -1115,12 +1412,18 @@ test('the scene before level 4 plays on arrival and on Continue, not after a def
   assert.equal(reloaded.run('state'), 'ready');
   assert.equal(reloaded.run('arrowsLeft'), g.run('arrowsLeft'));
 });
+test('the name lights up on the first grave where it is carved', async () => {
+  const g = await game();
+  const [place, letters] = JSON.parse(g.run('JSON.stringify([FIRST_NAME, CUT_LETTERS])'));
+  assert.deepEqual(place, FIRST_NAME);
+  for (const letter of 'ALDITH') assert.deepEqual(letters[letter], [...LETTERS[letter]], letter);
+});
 test('every scene draws valid frames, has its picture and sounds, and time to read it', async () => {
   const g = await game();
   g.run('var drawn=[]; drawSprite=(name,box,frame=0,alpha=1)=>drawn.push([name,frame,alpha,box.x,box.y])');
   const { SPRITES, LEVELS } = readConfig();
   const scenes = JSON.parse(g.run('JSON.stringify(CUTSCENES)'));
-  for (const name of Object.keys(scenes)) assert.ok(['opening', 'ending', ...LEVELS.map(level => 'before' + level.id)].includes(name), name);
+  for (const name of Object.keys(scenes)) assert.ok(['opening', 'ending', 'names', ...LEVELS.map(level => 'before' + level.id)].includes(name), name);
   const pictures = new Set(Object.values(scenes).flat().map(shot => shot.picture));
   assert.deepEqual([...pictures].sort(), Object.keys(CUTSCENE_PICTURES).sort());
   assert.deepEqual(fs.readdirSync(path.join(__dirname, '../images/cutscenes')).sort(), [...pictures].map(name => name + '.png').sort());
@@ -1165,6 +1468,7 @@ test('every language has every text, with the same values to fill in', async () 
   assert.ok(asked.length > 30);
   for (const key of asked) assert.ok(key in all.en.ui, key);
   for (const { name } of JSON.parse(g.run('JSON.stringify(DRAG_PRESETS)'))) assert.ok(name in all.en.ui, name);
+  for (const { name } of JSON.parse(g.run('JSON.stringify(DIFFICULTIES)'))) assert.ok(name in all.en.ui && 'hint_' + name in all.en.ui, name);
   // The page itself is written in English, for before the scripts run.
   const { fixed } = await game({ languages: ['en'] });
   const source = [...page.matchAll(/data-text="(\w+)"[^>]*>([^<]*)/g)];

@@ -1,6 +1,7 @@
 // Game rules: state changes, level flow, scoring and the simulation step.
 let previousTimestamp = null;
 let accumulator = 0;
+const MENU_DELAY = 1;
 
 function resetClock() {
   previousTimestamp = null;
@@ -13,7 +14,10 @@ function setState(next) {
   movementPointer = null;
   keys.clear();
   resetClock();
+  // Not at once: a key pressed for the last shot must not choose something in the menu.
+  menuDelay = ['transition', 'lost', 'won'].includes(next) ? MENU_DELAY : 0;
   updateInfo();
+  announceMenu();
   syncScreenWakeLock();
 }
 
@@ -23,6 +27,11 @@ function saveCheckpoint() {
   // The in-memory checkpoint still works when storage is unavailable.
   writeStored(CHECKPOINT_KEY, JSON.stringify(checkpoint));
 }
+function saveCompleted() {
+  completed = Math.max(completed, levelIndex + 1);
+  writeStored(COMPLETED_KEY, String(completed));
+  updateLevelList();
+}
 function clearCheckpoint() {
   checkpoint = null;
   removeStored(CHECKPOINT_KEY);
@@ -30,6 +39,7 @@ function clearCheckpoint() {
 function continueCheckpoint() {
   if (!checkpoint || !['idle', 'lost'].includes(state)) return;
   const retry = state === 'lost';
+  replaying = false;
   unlockAudio();
   score = checkpoint.score;
   arrowsLeft = checkpoint.arrowsLeft;
@@ -41,7 +51,7 @@ function continueCheckpoint() {
   focusGame();
 }
 function updateHighScore() {
-  if (score <= highScore) return;
+  if (replaying || score <= highScore) return;
   highScore = score;
   writeStored(HIGH_SCORE_KEY, String(highScore));
 }
@@ -49,11 +59,15 @@ function updateHighScore() {
 // Level flow
 function startLevel(index) {
   defeatReason = '';
+  recovered = null;
   ui.settingsMenu.open = false;
+  ui.levelsMenu.open = false;
   levelIndex = index;
   currLevel = LEVELS[index];
   remainingTime = currLevel.time;
-  arrowsLeft = Math.min(MAX_CARRIED_ARROWS, arrowsLeft) + currLevel.arrow;
+  levelTime = 0;
+  untimed = !difficulty.timed;
+  arrowsLeft = Math.min(MAX_CARRIED_ARROWS, arrowsLeft) + Math.ceil(currLevel.arrow * difficulty.supply);
   levelHits = 0;
   protectionTime = 0;
   arrows = [];
@@ -83,14 +97,40 @@ function beginStory() {
 function start() {
   if (state === 'loading' || state === 'error') return;
   unlockAudio();
+  replaying = false;
   score = 0;
   arrowsLeft = 0;
   magicFeathers = 0;
   startLevel(0);
   focusGame();
 }
+// A completed level by itself, with its own arrows and the feathers of who got there unharmed.
+function replayLevel(index) {
+  if (!canReplay() || !(index >= 0 && index < completed)) return;
+  unlockAudio();
+  replaying = true;
+  score = 0;
+  arrowsLeft = 0;
+  magicFeathers = Math.min(MAX_FEATHERS, index);
+  startLevel(index);
+  focusGame();
+}
+// From a replay back to the title, where Continue has the journey as it was.
+function leaveReplay() {
+  if (!replaying || !canReplay()) return;
+  replaying = false;
+  currLevel = null;
+  stage = null;
+  levelIndex = score = arrowsLeft = magicFeathers = remainingTime = levelTime = protectionTime = feedbackTime = 0;
+  arrows = [];
+  targets = [];
+  globs = [];
+  Object.assign(bow, { y: (HEIGHT - bow.h) / 2, empty: false, animationTime: null });
+  setState('idle');
+  (checkpoint ? ui.continueButton : ui.startButton).focus({ preventScroll: true });
+}
 function nextLevel() {
-  if (state !== 'transition') return;
+  if (state !== 'transition' || replaying) return;
   unlockAudio();
   ui.settingsMenu.open = false;
   enterLevel(levelIndex + 1);
@@ -109,17 +149,40 @@ function pauseOrResume() {
   focusGame();
 }
 function finishLevel() {
-  score += Math.ceil(remainingTime) * 10 + arrowsLeft * 10;
+  score += (untimed ? 0 : Math.ceil(remainingTime) * 10) + arrowsLeft * 10;
   updateHighScore();
+  saveName();
+  // The last name missing brings the last scene, whichever level it came from.
+  const tell = then => () => (recovered?.all ? playCutscene('names', then) : then());
+  const rest = tell(() => { setState('transition'); playSound('level'); });
+  if (replaying) return rest();
+  saveCompleted();
   if (levelIndex === LEVELS.length - 1) {
     clearCheckpoint();
-    playCutscene('ending', () => { setState('won'); playSound('win'); });
-  }
-  else {
+    playCutscene('ending', tell(() => { setState('won'); playSound('win'); }));
+  } else {
     saveCheckpoint();
-    setState('transition');
-    playSound('level');
+    rest();
   }
+}
+// A level won against the clock from start to end gives a name back, in a replay too.
+function saveName() {
+  if (!untimed && !names.has(levelIndex)) {
+    names.add(levelIndex);
+    recovered = { name: SOUL_NAMES[levelIndex], all: hasAllNames() };
+  }
+  // Also without a new one: from now on, levels completed in Easy must not count as the old ones do.
+  writeStored(NAMES_KEY, JSON.stringify([...names]));
+  updateLevelList();
+  updateRewards();
+}
+// Who has all the names can see the last scene again, and goes back to the same menu.
+function retellNames() {
+  if (!hasAllNames() || !canReplay() || replaying) return;
+  unlockAudio();
+  const back = state;
+  playCutscene('names', () => setState(back));
+  focusGame();
 }
 function checkGameOver() {
   if (state !== 'playing') return;
@@ -148,9 +211,7 @@ function shootOrReload() {
   feedbackTime = 0.25;
   feedbackAction = bow.empty ? 'reload' : 'shoot';
   if (bow.empty) {
-    playSound('reload');
-    bow.empty = false;
-    bow.animationTime = 0;
+    reloadBow();
   } else {
     playSound('shoot');
     // The arrow leaves from the resting string.
@@ -161,12 +222,36 @@ function shootOrReload() {
   }
   updateInfo();
 }
+function reloadBow() {
+  playSound('reload');
+  bow.empty = false;
+  bow.animationTime = 0;
+}
+// In the middle of a level too: the clock stops where it is, or goes on from there.
+function changeDifficulty() {
+  const offered = DIFFICULTIES.filter(({ reward }) => !reward || hasAllNames());
+  difficulty = offered[(offered.indexOf(difficulty) + 1) % offered.length];
+  if (!difficulty.timed) untimed = true;
+  writeStored(DIFFICULTY_KEY, difficulty.name);
+  updateDifficulty();
+  updateInfo();
+}
+function changeGarb() {
+  namedGarb = !namedGarb;
+  writeStored(GARB_KEY, namedGarb ? 'names' : 'old');
+  updateRewards();
+}
+function changeGameSpeed() {
+  gameSpeed = GAME_SPEEDS[(GAME_SPEEDS.indexOf(gameSpeed) + 1) % GAME_SPEEDS.length];
+  writeStored(GAME_SPEED_KEY, String(gameSpeed));
+  updateDifficulty();
+}
 function registerTargetHit(t) {
   t.hit = true;
   t.popTime = 0;
   if (t.friendly) {
     score = Math.max(0, score - FRIENDLY_PENALTY.points);
-    remainingTime = Math.max(0, remainingTime - FRIENDLY_PENALTY.seconds);
+    if (difficulty.timed) remainingTime = Math.max(0, remainingTime - FRIENDLY_PENALTY.seconds);
   } else if (t.paid) {
     // Lit again after a first hit: only the arrow comes back.
     arrowsLeft++;
@@ -176,15 +261,19 @@ function registerTargetHit(t) {
     levelHits++;
     if (levelHits % BONUS_HITS === 0) {
       score += BONUS_POINTS;
-      magicFeathers = Math.max(magicFeathers, Math.min(MAX_FEATHERS, magicFeathers + 1));
+      if (difficulty.feathers) magicFeathers = Math.max(magicFeathers, Math.min(MAX_FEATHERS, magicFeathers + 1));
     }
   }
   playSound(t.friendly ? 'scream' : targetTypeOf(t).sound ?? 'hit');
 }
+// In Hard, those already won stay put away.
+function feathersAtHand() {
+  return difficulty.feathers ? magicFeathers : 0;
+}
 // Enemy stages can call this once on contact/projectile collision.
 function receivePlayerHit() {
   if (state !== 'playing' || protectionTime > 0) return false;
-  if (magicFeathers > 0) {
+  if (feathersAtHand() > 0) {
     magicFeathers--;
     protectionTime = 1;
     updateInfo();
@@ -198,13 +287,16 @@ function receivePlayerHit() {
 function updateTimers(dt) {
   feedbackTime = Math.max(0, feedbackTime - dt);
   protectionTime = Math.max(0, protectionTime - dt);
-  remainingTime = Math.max(0, remainingTime - dt);
+  levelTime += dt;
+  if (difficulty.timed) remainingTime = Math.max(0, remainingTime - dt);
   if (remainingTime < 1e-9) remainingTime = 0;
 }
 function updateBow(dt) {
   const direction = (keys.has('ArrowDown') ? 1 : 0) - (keys.has('ArrowUp') ? 1 : 0);
-  moveBowTo(bow.y + direction * BOW_SPEED * dt);
+  // At the player's pace, like the mouse and the finger, however slow the level runs.
+  moveBowTo(bow.y + direction * BOW_SPEED * dt / gameSpeed);
   if (bow.animationTime !== null) bow.animationTime = Math.min(BOW_DRAW_TIME, bow.animationTime + dt);
+  if (difficulty.autoReload && bow.empty && arrowsLeft > 0 && bow.animationTime >= BOW_RELEASE_TIME) reloadBow();
 }
 function updateTargets(dt) {
   for (const t of targets) {
@@ -262,6 +354,10 @@ function resolveEnemyContact() {
   }
 }
 function update(dt) {
+  if (menuDelay > 0) {
+    menuDelay = Math.max(0, menuDelay - dt);
+    if (menuDelay < 1e-9) focusMenu();
+  }
   if (state === 'cutscene') return updateCutscene(dt);
   if (state === 'lost') return updateGameOver(dt);
   if (state === 'countdown') {
