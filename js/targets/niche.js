@@ -12,6 +12,7 @@ TARGET_TYPES.niche = {
   blocks: (arrow, target) => Boolean(arrow.flight) && nicheStops(arrow.flight, target),
   collides: (arrow, target) => Boolean(arrow.flight?.dy) && inNiche(arrow.flight, target),
   onArrowHit(arrow, target) { if (target.brother) score += 50; },
+  light: target => (target.hit ? null : { x: target.x + target.w / 2, y: target.y + target.h / 2, r: target.brother ? 86 : 56, cold: !target.brother }),
   draw(target) {
     drawSprite('niche', target, target.hit ? 1 : 0);
     if (target.brother && !target.hit) drawGlow(target.x + target.w / 2, target.y + target.h / 2);

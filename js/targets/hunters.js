@@ -57,6 +57,7 @@ TARGET_TYPES.knight = {
     target.x = WIDTH + 40 + Math.random() * 160;
     target.y = currLevel.lanes[Math.floor(Math.random() * currLevel.lanes.length)] - target.h;
   },
+  light: target => (target.hit ? null : { x: target.x + target.w / 2, y: target.y + 16, r: 72 }),
   draw(target) {
     drawTarget(target, this.popDuration);
     const { x, y } = shieldPlace(target);

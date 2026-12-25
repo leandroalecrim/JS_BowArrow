@@ -38,6 +38,7 @@ TARGET_TYPES.servant = {
   sprite: target => (target.friendly ? 'villager' : 'servant'),
   collides: (arrow, target) => target.window !== null && visitShown(target) > 0.6 &&
     tipTouches(arrow, SILHOUETTES[targetSprite(target)][targetFrame(target)], target),
+  light: target => (target.hit || !target.window || target.friendly ? null : { x: target.x + target.w / 2, y: target.y + 8, r: 64, strength: visitShown(target) }),
   draw(target) {
     if (!target.window) return;
     ctx.save();

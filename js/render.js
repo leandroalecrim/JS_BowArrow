@@ -35,10 +35,10 @@ function loadBackgrounds() {
   }
 }
 // Before the first level, its scene is already behind the menu.
-function drawBackground({ scene, background } = currLevel ?? LEVELS[0]) {
-  const img = backgrounds.get(scene);
-  if (img) return ctx.drawImage(img, 0, 0, WIDTH, HEIGHT);
-  ctx.fillStyle = background;
+function drawBackground(level = currLevel ?? LEVELS[0]) {
+  const img = backgrounds.get(level.scene);
+  if (img) return drawSceneByNight(level, img);
+  ctx.fillStyle = level.background;
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
 }
 function drawSprite(name, { x, y }, frame = 0, alpha = 1) {

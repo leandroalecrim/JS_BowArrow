@@ -38,6 +38,7 @@ TARGET_TYPES.statue = {
       registerTargetHit(other);
     }
   },
+  light: target => (target.hit || !target.awake ? null : { x: target.x + target.w / 2, y: target.y + 8, r: 72 }),
   draw(target) {
     drawTarget(target, this.popDuration);
     if (target.source && target.popTime < SPLASH_TIME) {

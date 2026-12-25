@@ -4,6 +4,7 @@
 //   draw(target)           rendering, including the hit animation
 //   popDuration            seconds the hit animation stays on screen
 // and optionally:
+//   light(target)          { x, y, r } of the light it gives to the scene now, if any (js/night.js)
 //   drawFront(target)      a second drawing, in front of arrows and clouds
 //   collides(arrow, target)  arrow collision; the default compares the visible pixels of the arrow's
 //                          tip and of the target, using the entry of SILHOUETTES named after the target type

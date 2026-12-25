@@ -30,6 +30,7 @@ TARGET_TYPES.vat = {
   sprite: target => (target.hit || hatchOpen(target) ? 'vat_open' : 'vat'),
   blocks: (arrow, target) => tipTouches(arrow, SILHOUETTES.vat[0], target) && (target.hit || !hatchOpen(target) || !atHatch(arrow, target)),
   collides: (arrow, target) => hatchOpen(target) && atHatch(arrow, target) && tipTouches(arrow, SILHOUETTES.vat[0], target),
+  light: target => (target.hit ? null : { x: target.x + 8, y: target.y + 36, r: 80, strength: hatchOpen(target) ? 1 : 0.4 }),
   draw(target) {
     if (target.hit) return drawSprite('vat_open_pop', target, onceFrame('vat_open_pop', target.popTime, SNUFF_TIME));
     if (hatchOpen(target)) drawGlow(target.x + 8, target.y + 36);

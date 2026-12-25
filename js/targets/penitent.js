@@ -21,6 +21,7 @@ TARGET_TYPES.penitent = {
     if (target.speed) target.steps += dt;
   },
   collides: (arrow, target) => tipTouches(arrow, SILHOUETTES.penitent[penitentFrame(target)], target),
+  light: target => (target.hit ? null : { x: target.x + 6, y: target.y + 28, r: 48 }),
   draw(target) {
     if (target.hit) drawTarget(target, this.popDuration);
     else drawSprite('penitent', target, penitentFrame(target));
@@ -62,6 +63,7 @@ TARGET_TYPES.ringer = {
   onArrowHit() {
     for (const other of targets) if (!other.hit) Object.assign(other, { hit: true, popTime: 0 });
   },
+  light: target => (target.hit ? null : { x: target.x + target.w / 2, y: target.y - 8, r: 86 }),
   draw(target) {
     if (target.hit) return drawTarget(target, this.popDuration);
     drawSprite('ringer', target, ringerFrame(), target.hurt < 0.6 && (reducedMotion() || Math.floor(target.hurt * 12) % 2) ? 0.4 : 1);
