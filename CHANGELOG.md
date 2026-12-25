@@ -16,6 +16,7 @@
 - Enter works at once when the game is paused, and a second after a level ends, without pressing Tab first. Screen readers are told that the game was paused or a level completed.
 - Level 6: the eyes of the wolves are larger and brighter in the dark.
 - The story now says why only Edran can put out the candles: neither breath nor water can, a soul answers only to its name, and he cuts one into each arrow. Two new shots in the opening show it, and five lines before levels 11 and 12 and in the ending follow from it, in the three languages.
+- The Tallow King is now a skeleton under the tallow of his candles, in level 12, in the scene before it and in the ending, where the tallow runs off and leaves his bones in the pool. The fight is as hard as before.
 
 ## 2.1.1
 
