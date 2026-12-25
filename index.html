@@ -67,6 +67,10 @@
                         <h2 data-text="options">Options</h2>
                         <button id="languageButton" type="button">Language: English</button>
                         <button id="soundButton" type="button" aria-pressed="true">Sound: On</button>
+                        <button id="difficultyButton" type="button" aria-describedby="difficultyHint">Difficulty: Normal</button>
+                        <button id="speedButton" type="button">Game speed: 100%</button>
+                        <p id="difficultyHint">Normal: with a time limit, and you reload the bow.</p>
+                        <button id="garbButton" type="button" hidden>Cloak: Ashen</button>
                         <button id="handButton" type="button" aria-pressed="false">Controls: Right</button>
                         <button id="sensitivityButton" type="button">Drag: Normal</button>
                         <p id="wakeStatus" role="status">Screen awake: inactive</p>
@@ -102,6 +106,8 @@
                             <summary id="levelsSummary" data-text="levels">Levels</summary>
                             <p id="levelsHint" data-text="levelsHint">Pick a level to play again. Your saved progress stays as it is.</p>
                             <div id="levelList"></div>
+                            <p id="namesCount"></p>
+                            <button id="namesButton" data-text="namesScene" type="button" hidden>The Twelve Names</button>
                             <button id="closeLevelsButton" class="back" type="button" data-text="back">Back</button>
                         </details>
                         <button id="titleButton" data-text="toTitle" type="button" hidden>Main Menu</button>
@@ -114,6 +120,7 @@
                                 <li data-text="helpTouch">Touch: drag to move the archer, press Shoot/Reload to fire.</li>
                                 <li data-text="helpHits">Each target returns one arrow. Every 10 hits in a level give 100 points and a crow feather, which absorbs one enemy hit. You can carry three.</li>
                                 <li data-text="helpCarry">Up to 10 unused arrows and all feathers carry to the next level. Progress is saved between levels.</li>
+                                <li data-text="helpEase">Too hard? In Options, the Easy difficulty has no time limit and reloads the bow for you, and the game speed can be lower.</li>
                                 <li data-text="helpStory">Story: click, tap or press Space for the next picture. Skip or Escape ends the scene.</li>
                             </ul>
                             <button id="closeHelpButton" class="back" type="button" data-text="back">Back</button>
@@ -124,6 +131,7 @@
                 </div>
             </div>
         </div>
+        <p id="announcer" class="visually-hidden" role="status"></p>
         <div class="footer">
             <button id="shootButton" type="button" disabled>Shoot</button>
         </div>
