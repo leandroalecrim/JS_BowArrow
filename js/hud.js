@@ -8,7 +8,7 @@ const TARGET_ICONS = { drowned: 'candle', statue: 'statue_awake', crown: 'crown_
 let hudLevel = null;
 
 function bowStatusText() {
-  if (state === 'lost') return tr('lost_' + defeatReason) + ' ' + tr(checkpoint ? 'retryHint' : 'restartHint');
+  if (state === 'lost') return tr('lost_' + defeatReason) + ' ' + tr(replaying ? 'replayHint' : checkpoint ? 'retryHint' : 'restartHint');
   if (protectionTime > 0) return tr('featherUsed');
   if (feedbackTime > 0 && feedbackAction === 'reload') return tr('reloaded');
   return '';

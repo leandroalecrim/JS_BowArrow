@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Level 5: the openings between the bones are 40 pixels taller in every column: 184, 144 and 120 pixels.
+- New page in the menu, Levels: play again any level already completed. A replay changes neither the saved progress nor the high score. Levels completed in earlier versions are recognized by the saved progress.
 
 ## 2.1.1
 

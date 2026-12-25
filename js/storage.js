@@ -2,6 +2,8 @@
 // Progress and high score saved before 2.0.0 belong to other levels, so the game does not read them.
 const CHECKPOINT_KEY = 'tallowKing.checkpoint';
 const HIGH_SCORE_KEY = 'tallowKing.highScore';
+// How many levels, from the first, were ever completed. Unlike the checkpoint, a new game or the ending does not erase it.
+const COMPLETED_KEY = 'tallowKing.completed';
 // Preferences keep their first names, so choices made in earlier versions still count.
 const SOUND_KEY = 'bowArrow.sound';
 const LEFT_HANDED_KEY = 'bowArrow.leftHanded';
@@ -20,6 +22,12 @@ function removeStored(key) {
 function readHighScore() {
   const value = Number(readStored(HIGH_SCORE_KEY));
   return Number.isSafeInteger(value) && value >= 0 ? value : 0;
+}
+// Versions before this key only have the checkpoint, which stands at the first level not completed.
+function readCompleted(saved) {
+  const value = Number(readStored(COMPLETED_KEY));
+  const known = Number.isInteger(value) && value >= 0 && value <= LEVELS.length ? value : 0;
+  return Math.max(known, saved?.levelIndex ?? 0);
 }
 function readDragPreset() {
   const saved = readStored(DRAG_PRESET_KEY);

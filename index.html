@@ -96,7 +96,15 @@
                         <button id="continueButton" class="primary" type="button" hidden disabled>Continue</button>
                         <button id="nextLevelButton" data-text="nextLevel" class="primary" type="button" hidden disabled>Next Level</button>
                         <button id="resumeButton" data-text="resume" class="primary" type="button" hidden>Resume</button>
+                        <button id="replayButton" data-text="playAgain" class="primary" type="button" hidden>Play Again</button>
                         <button id="startButton" type="button" disabled>Start</button>
+                        <details id="levelsMenu" hidden>
+                            <summary id="levelsSummary" data-text="levels">Levels</summary>
+                            <p id="levelsHint" data-text="levelsHint">Pick a level to play again. Your saved progress stays as it is.</p>
+                            <div id="levelList"></div>
+                            <button id="closeLevelsButton" class="back" type="button" data-text="back">Back</button>
+                        </details>
+                        <button id="titleButton" data-text="toTitle" type="button" hidden>Main Menu</button>
                         <button id="optionsButton" data-text="options" type="button">Options</button>
                         <details id="helpMenu">
                             <summary id="helpSummary" data-text="help">How to play</summary>

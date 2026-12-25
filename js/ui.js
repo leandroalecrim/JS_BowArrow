@@ -1,6 +1,6 @@
 // Page elements: the menu shown over the canvas and buttons. Reads the game state, never changes it.
 const cnv = document.querySelector('#game-area');
-const ui = Object.fromEntries(['score', 'highScore', 'level', 'levelName', 'arrowLeft', 'magicFeathers', 'timeLeft', 'targetsLeft', 'bowStatus', 'pauseButton', 'startButton', 'shootButton', 'soundButton', 'nextLevelButton', 'continueButton', 'fullscreenButton', 'handButton', 'stageIntro', 'stageBrief', 'beginButton', 'sensitivityButton', 'settingsMenu', 'settingsSummary', 'wakeStatus', 'overlay', 'overlayTitle', 'overlayText', 'overlayStory', 'resumeButton', 'optionsButton', 'closeOptionsButton', 'helpMenu', 'helpSummary', 'closeHelpButton', 'hud', 'stats', 'targetIcon', 'arrowStat', 'featherStat', 'timeStat', 'timeBar', 'cutscene', 'cutsceneText', 'skipButton', 'languageButton'].map(id => [id, document.getElementById(id)]));
+const ui = Object.fromEntries(['score', 'highScore', 'level', 'levelName', 'arrowLeft', 'magicFeathers', 'timeLeft', 'targetsLeft', 'bowStatus', 'pauseButton', 'startButton', 'shootButton', 'soundButton', 'nextLevelButton', 'continueButton', 'fullscreenButton', 'handButton', 'stageIntro', 'stageBrief', 'beginButton', 'sensitivityButton', 'settingsMenu', 'settingsSummary', 'wakeStatus', 'overlay', 'overlayTitle', 'overlayText', 'overlayStory', 'resumeButton', 'optionsButton', 'closeOptionsButton', 'helpMenu', 'helpSummary', 'closeHelpButton', 'hud', 'stats', 'targetIcon', 'arrowStat', 'featherStat', 'timeStat', 'timeBar', 'cutscene', 'cutsceneText', 'skipButton', 'languageButton', 'levelsMenu', 'levelsSummary', 'levelList', 'closeLevelsButton', 'replayButton', 'titleButton'].map(id => [id, document.getElementById(id)]));
 
 // Title and text of the menu over the canvas. Null while playing: nothing covers the game.
 function overlayContent() {
@@ -12,7 +12,8 @@ function overlayContent() {
     case 'ready': return { title: tr('levelTitle', { level: currLevel.id }) };
     case 'paused': return { title: tr('paused'), text: levelText(currLevel).goal };
     case 'countdown': return { title: String(Math.max(1, Math.ceil(resumeCountdown))) };
-    case 'transition': return { title: tr('levelComplete', { level: currLevel.id }), text: tr('nextGoal', { goal: levelText(LEVELS[levelIndex + 1]).goal }) };
+    case 'transition': if (replaying) return { title: tr('levelComplete', { level: currLevel.id }), text: tr('replayDone', { score }) };
+      return { title: tr('levelComplete', { level: currLevel.id }), text: tr('nextGoal', { goal: levelText(LEVELS[levelIndex + 1]).goal }) };
     case 'lost': return { title: tr('lost'), story: tr('lostStory'), text: tr('lost_' + defeatReason) };
     case 'won': return { title: tr('won'), text: tr('wonText', { score }) };
     default: return { title: 'The Tallow King', text: tr('titleText') };
@@ -21,7 +22,7 @@ function overlayContent() {
 function updateOverlay() {
   const content = overlayContent();
   ui.overlay.hidden = !content;
-  if (!content) { ui.helpMenu.open = false; return; }
+  if (!content) { ui.helpMenu.open = ui.levelsMenu.open = false; return; }
   ui.overlay.setAttribute('data-state', state);
   ui.overlayTitle.textContent = content.title;
   ui.overlayText.textContent = content.text ?? '';
@@ -38,6 +39,27 @@ function setOption(button, text) {
   value.textContent = text.slice(at);
   button.replaceChildren(name, value);
 }
+// Whether the menu on screen offers the levels already completed.
+function canReplay() {
+  return completed > 0 && (['idle', 'lost', 'won'].includes(state) || (replaying && ['paused', 'transition'].includes(state)));
+}
+// A picture for each level. Those not completed keep their name and place in the dark.
+function updateLevelList() {
+  ui.levelList.replaceChildren?.(...LEVELS.map((level, index) => {
+    const [button, number, name] = ['button', 'strong', 'span'].map(tag => document.createElement(tag));
+    const open = index < completed;
+    button.type = 'button';
+    button.className = 'level-card';
+    button.disabled = !open;
+    number.textContent = level.id;
+    name.textContent = open ? levelText(level).name : '';
+    button.setAttribute('aria-label', open ? tr('levelTitle', { level: level.id }) + ': ' + levelText(level).name : tr('levelLocked', { level: level.id }));
+    if (open) button.style.backgroundImage = `url("images/backgrounds/${level.scene}.png")`;
+    button.addEventListener('click', () => replayLevel(index));
+    button.append(number, name);
+    return button;
+  }));
+}
 function updateInfo() {
   setOption(ui.soundButton, tr(soundEnabled ? 'soundOn' : 'soundOff'));
   ui.soundButton.setAttribute('aria-pressed', String(soundEnabled));
@@ -50,16 +72,22 @@ function updateInfo() {
   ui.stageBrief.textContent = levelText(LEVELS[levelIndex]).goal;
   ui.beginButton.disabled = state !== 'ready';
   ui.shootButton.setAttribute('data-feedback', state === 'playing' && feedbackTime > 0 ? feedbackAction : '');
-  ui.startButton.hidden = ['loading', 'error', 'ready', 'countdown', 'cutscene'].includes(state);
+  const noChoices = ['loading', 'error', 'ready', 'countdown', 'cutscene'].includes(state);
+  // Restart begins a new journey, so a replay offers its own level again instead.
+  ui.startButton.hidden = noChoices || replaying;
   // The first level started or continued turns Start into Restart.
   ui.startButton.textContent = tr(currLevel ? 'restart' : 'start');
   ui.startButton.disabled = state === 'loading' || state === 'error';
-  ui.continueButton.hidden = !checkpoint || !['idle', 'lost'].includes(state);
+  ui.continueButton.hidden = !checkpoint || replaying || !['idle', 'lost'].includes(state);
   ui.continueButton.disabled = ui.continueButton.hidden;
   ui.continueButton.textContent = checkpoint ? tr('continueLevel', { level: LEVELS[checkpoint.levelIndex].id }) : tr('continue');
-  ui.nextLevelButton.hidden = state !== 'transition';
-  ui.nextLevelButton.disabled = state !== 'transition';
+  ui.nextLevelButton.hidden = state !== 'transition' || replaying;
+  ui.nextLevelButton.disabled = ui.nextLevelButton.hidden;
+  ui.levelsMenu.hidden = !canReplay();
+  ui.replayButton.hidden = !replaying || !['lost', 'transition'].includes(state);
+  ui.titleButton.hidden = !replaying || noChoices;
   ui.resumeButton.hidden = state !== 'paused';
+  // In a replay its place goes to the way back; the button above the game still opens them.
   ui.optionsButton.hidden = ui.startButton.hidden;
   ui.pauseButton.hidden = !['playing', 'countdown'].includes(state);
   ui.pauseButton.textContent = tr(state === 'paused' ? 'resume' : 'pause');
@@ -84,6 +112,7 @@ function updateLanguage() {
   updateHandPreference();
   updateSensitivity();
   updateWakeStatus();
+  updateLevelList();
   updateInfo();
 }
 function focusGame() {

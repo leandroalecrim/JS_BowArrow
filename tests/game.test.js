@@ -26,6 +26,9 @@ async function game({ blockedStorage = false, failImage = false, failScenes = fa
   function element(id) {
     return elements[id] ||= { textContent: '', handlers: {}, addEventListener(type, fn) { this.handlers[type] = fn; }, setAttribute(name, value) { this[name] = value; }, getContext() { return context; }, focus() {}, setPointerCapture() {}, getBoundingClientRect() { return { top: 100, height: 300 }; } };
   }
+  // The list of levels is built by the game.
+  element('levelList').replaceChildren = function (...cards) { this.children = cards; };
+  const createElement = () => ({ style: {}, handlers: {}, addEventListener(type, fn) { this.handlers[type] = fn; }, setAttribute(name, value) { this[name] = value; }, append(...children) { this.children = children; } });
   // The elements with fixed words, as the page has them.
   const fixed = [...page.matchAll(/<(\w+)([^>]*\sdata-(?:text|title|label)=[^>]*)>([^<]*)/g)].map(([, tag, attributes, textContent]) => ({
     tag, textContent, ...Object.fromEntries([...attributes.matchAll(/([\w-]+)="([^"]*)"/g)].map(([, name, value]) => [name, value])),
@@ -33,7 +36,7 @@ async function game({ blockedStorage = false, failImage = false, failScenes = fa
     setAttribute(name, value) { this[name] = value; },
   }));
   const sandbox = {
-    document: { querySelectorAll: selector => fixed.filter(({ dataset }) => selector.slice(6, -1) in dataset), querySelector: () => element('game-area'), getElementById: element, handlers: {}, addEventListener(type, fn) { this.handlers[type] = fn; } },
+    document: { createElement, querySelectorAll: selector => fixed.filter(({ dataset }) => selector.slice(6, -1) in dataset), querySelector: () => element('game-area'), getElementById: element, handlers: {}, addEventListener(type, fn) { this.handlers[type] = fn; } },
     window: { requestAnimationFrame() {}, addEventListener() {}, navigator: languages && { languages, language: languages[0] } },
     localStorage: { getItem(key) { if (blockedStorage) throw Error('blocked'); return store.get(key) ?? null; }, removeItem(key) { if (blockedStorage) throw Error('blocked'); store.delete(key); }, setItem(key, value) { if (blockedStorage) throw Error('blocked'); store.set(key, value); } },
     Image: class { set src(value) { this.path = value; queueMicrotask(() => failImage || (failScenes && value.includes('backgrounds/')) ? this.onerror() : this.onload()); } },
@@ -739,6 +742,85 @@ test('progress saved before 2.0.0 is not continued, but preferences are kept', a
   assert.equal(g.run('dragPreset'),2);
 });
 
+const journey = levelIndex => JSON.stringify({ version: 1, levelIndex, score: 900, arrowsLeft: 4, magicFeathers: 1 });
+const openLevels = g => g.elements.levelList.children.filter(card => !card.disabled).length;
+test('completed levels are recognized in the progress of earlier versions and outlive a new game', async () => {
+  const fresh = await game();
+  assert.deepEqual([fresh.elements.levelsMenu.hidden, fresh.run('completed'), openLevels(fresh)], [true, 0, 0]);
+  const g = await game({ savedCheckpoint: journey(6) });
+  assert.deepEqual([g.elements.levelsMenu.hidden, openLevels(g), g.elements.levelList.children.length], [false, 6, 12]);
+  // A new game replaces the checkpoint, but not the levels already completed.
+  g.run('start(); targets=[]; checkGameOver()');
+  assert.equal(JSON.parse(g.store.get('tallowKing.checkpoint')).levelIndex, 1);
+  assert.equal(g.store.get('tallowKing.completed'), '6');
+  const reloaded = await game({ saved: Object.fromEntries(g.store) });
+  assert.equal(openLevels(reloaded), 6);
+  // The ending removes the checkpoint and leaves every level open.
+  reloaded.run('startLevel(11); targets=[]; checkGameOver(); endCutscene()');
+  assert.deepEqual([reloaded.run('state'), reloaded.elements.levelsMenu.hidden, openLevels(reloaded)], ['won', false, 12]);
+  assert.deepEqual([reloaded.store.get('tallowKing.completed'), reloaded.store.has('tallowKing.checkpoint')], ['12', false]);
+  for (const value of ['x', '-1', '99', '2.5', '']) assert.equal(openLevels(await game({ saved: { 'tallowKing.completed': value } })), 0, value);
+  const blocked = await game({ blockedStorage: true });
+  blocked.run('start(); targets=[]; checkGameOver()');
+  assert.equal(openLevels(blocked), 1);
+});
+test('replaying a level, won or lost, leaves the saved progress and the high score alone', async () => {
+  const g = await game({ savedCheckpoint: journey(6), saved: { 'tallowKing.highScore': '5' } });
+  const before = JSON.stringify([...g.store]);
+  const { levelList, levelsMenu, replayButton, titleButton, startButton, continueButton, nextLevelButton, overlayText } = g.elements;
+  levelsMenu.open = true;
+  levelList.children[3].handlers.click();
+  // No scene before it, and the feathers of who got there unharmed.
+  assert.deepEqual([g.run('state'), g.run('currLevel.id'), g.run('score'), g.run('arrowsLeft'), g.run('magicFeathers'), levelsMenu.open], ['playing', 4, 0, 20, 3, false]);
+  g.run('pauseOrResume()');
+  assert.deepEqual([titleButton.hidden, levelsMenu.hidden, startButton.hidden, replayButton.hidden], [false, false, true, true]);
+  g.run('pauseOrResume(); score=9000; targets=[]; checkGameOver()');
+  assert.deepEqual([g.run('state'), replayButton.hidden, nextLevelButton.hidden, continueButton.hidden, startButton.hidden], ['transition', false, true, true, true]);
+  assert.ok(overlayText.textContent.includes(g.run('String(score)')));
+  g.run('nextLevel()');
+  assert.equal(g.run('state'), 'transition');
+  replayButton.handlers.click();
+  assert.deepEqual([g.run('state'), g.run('currLevel.id'), g.run('score'), g.run('arrowsLeft')], ['playing', 4, 0, 20]);
+  g.run('score=9000; magicFeathers=0; receivePlayerHit()');
+  assert.deepEqual([g.run('state'), replayButton.hidden, continueButton.hidden], ['lost', false, true]);
+  assert.ok(g.elements.bowStatus.textContent.includes('Play Again'));
+  g.run('bow.empty=true');
+  titleButton.handlers.click();
+  assert.deepEqual([g.run('state'), g.run('currLevel'), continueButton.hidden, startButton.textContent, titleButton.hidden], ['idle', null, false, 'Start', true]);
+  g.run('render()');
+  assert.equal(JSON.stringify([...g.store]), before);
+  continueButton.handlers.click();
+  assert.deepEqual([g.run('currLevel.id'), g.run('score'), g.run('replaying')], [7, 900, false]);
+});
+test('only completed levels can be replayed, never over a level being played, and the last one has no ending', async () => {
+  const g = await game({ savedCheckpoint: journey(2) });
+  g.run('replayLevel(2); replayLevel(-1)');
+  assert.equal(g.run('state'), 'idle');
+  g.run('continueCheckpoint(); replayLevel(0)');
+  assert.equal(g.run('currLevel.id'), 3);
+  g.run('pauseOrResume(); replayLevel(0); leaveReplay()');
+  assert.deepEqual([g.run('state'), g.run('currLevel.id'), g.elements.levelsMenu.hidden], ['paused', 3, true]);
+  const last = await game({ saved: { 'tallowKing.completed': '12' } });
+  last.run('replayLevel(11); targets=[]; checkGameOver()');
+  assert.equal(last.run('state'), 'transition');
+  // Escape and Back leave the page of levels.
+  last.elements.levelsMenu.open = true;
+  last.elements.levelsMenu.handlers.keydown({ code: 'Escape', preventDefault() {} });
+  assert.equal(last.elements.levelsMenu.open, false);
+  last.elements.levelsMenu.open = true;
+  last.elements.closeLevelsButton.handlers.click();
+  assert.equal(last.elements.levelsMenu.open, false);
+  last.run('leaveReplay(); beginStory()');
+  assert.equal(last.run('cutscene.name'), 'opening');
+});
+test('the list of levels names them in the language of the game', async () => {
+  const g = await game({ savedCheckpoint: journey(1), languages: ['pt-BR'] });
+  const [first, second] = g.elements.levelList.children;
+  assert.equal(first['aria-label'], 'Fase 1: A vigília');
+  assert.ok(second['aria-label'].startsWith('Fase 2') && !second['aria-label'].includes('Ninguém'));
+  g.elements.languageButton.handlers.click();
+  assert.equal(g.elements.levelList.children[0]['aria-label'], 'Nivel 1: La vigilia');
+});
 test('invalid checkpoints are ignored and unavailable storage keeps an in-memory retry', async () => {
   for (const value of ['invalid', '{}', '{"version":1,"levelIndex":99,"score":0,"arrowsLeft":0,"magicFeathers":0}', '{"version":1,"levelIndex":1,"score":-1,"arrowsLeft":0,"magicFeathers":0}']) {
     const g=await game({savedCheckpoint:value});

@@ -164,6 +164,19 @@ ui.helpMenu.addEventListener('keydown', event => {
   closeHelp();
 });
 ui.closeHelpButton.addEventListener('click', closeHelp);
+// The levels already completed, the same way.
+function closeLevels() {
+  ui.levelsMenu.open = false;
+  ui.levelsSummary.focus({ preventScroll: true });
+}
+ui.levelsMenu.addEventListener('keydown', event => {
+  if (event.code !== 'Escape' || !ui.levelsMenu.open) return;
+  event.preventDefault();
+  closeLevels();
+});
+ui.closeLevelsButton.addEventListener('click', closeLevels);
+ui.replayButton.addEventListener('click', () => replayLevel(levelIndex));
+ui.titleButton.addEventListener('click', leaveReplay);
 ui.languageButton.addEventListener('click', nextLanguage);
 ui.soundButton.addEventListener('click', toggleSound);
 ui.handButton.addEventListener('click', () => {
