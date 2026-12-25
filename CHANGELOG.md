@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Edran has a new look in the levels, the story and the Game Over screen: smaller head and a sharper face under a deep hood, a heavier torn cloak, a cape of crow feathers, and the lead tags of his graves on the belt. The Cloak of the Names now has a hood too. The bow, the string and the arrow are where they were, so nothing changes in how he aims or is hit.
 - Level 5: the openings between the bones are 40 pixels taller in every column: 184, 144 and 120 pixels.
 - New page in the menu, Levels: play again any level already completed. A replay changes neither the saved progress nor the high score. Levels completed in earlier versions are recognized by the saved progress.
 - New cutscenes before levels 2, 3, 5, 6, 7, 8, 10 and 11, in the three languages: 17 shots with their own pictures, characters and animations. Every level now has a scene before it.
