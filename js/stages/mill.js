@@ -1,10 +1,8 @@
 // Level 5: columns of bones that the mill drags up and down between the archer and the chained souls.
-// From the top of a bone to the top of the next: 76 px of bone and 94 px to shoot through.
-const BONE_SPACING = 170;
 STAGES.mill = {
-  create: level => ({ columns: level.mill.map(([x, speed], i) => ({ x, speed, offset: i * 55 })) }),
+  create: level => ({ columns: level.mill.map(([x, speed, opening], i) => ({ x, speed, spacing: SPRITES.bone.h + opening, offset: i * 55 })) }),
   update(dt) {
-    for (const column of stage.columns) column.offset = (column.offset + column.speed * dt + BONE_SPACING) % BONE_SPACING;
+    for (const column of stage.columns) column.offset = (column.offset + column.speed * dt + column.spacing) % column.spacing;
   },
   blocks: arrow => millBones().some(bone => tipTouches(arrow, SILHOUETTES.bone[0], bone)),
   draw() {
@@ -15,5 +13,5 @@ STAGES.mill = {
   },
 };
 function millBones() {
-  return stage.columns.flatMap(({ x, offset }) => Array.from({ length: Math.ceil(HEIGHT / BONE_SPACING) + 1 }, (_, i) => ({ x, y: offset + (i - 1) * BONE_SPACING })));
+  return stage.columns.flatMap(({ x, spacing, offset }) => Array.from({ length: Math.ceil(HEIGHT / spacing) + 1 }, (_, i) => ({ x, y: offset + (i - 1) * spacing })));
 }
