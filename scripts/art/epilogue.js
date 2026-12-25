@@ -2,7 +2,7 @@
 // Each belongs to one shot only. drawings.js lends its brushes, and story.js its helpers.
 module.exports = ({
   INK, white, SKIN, LOCKS, BONE, GOLD, WAX, SPIRIT, STONE, MOSS, HEMP, LEATHER, STRAP, SOOTY, ASH, CROW, AMBER, TIMBER, STEEL, WOOD,
-  n, TAU, wave, mix, path, ellipse, line, polygon, rect, oval, shaded, sleeve, plume, lanternArt, hoodBack, edranHead, edranBody, edranCollar, edranArm, BOOT,
+  n, TAU, wave, mix, path, ellipse, line, polygon, rect, oval, shaded, sleeve, plume, lanternArt, hoodBack, edranHead, edranBody, edranArm, edranLimb, edranFist, edranTop, NEAR, FAR, edranCollar, BOOT,
   step, move, turn,
 }) => {
   // He pulls a sledge with the blank stones up the hill, leaning into the rope.
@@ -25,14 +25,15 @@ module.exports = ({
       line([[4, 112], [84, 112], [94, 108], [98, 99]], INK, 5) + line([[4, 112], [84, 112], [94, 108], [98, 99]], TIMBER[2], 2.6));
     return line([[96, 101], [126, 74], [148, 54]], INK, 3.4) + line([[96, 101], [126, 74], [148, 54]], HEMP[1], 1.8) + sledge +
       leg(0.5, [SOOTY[0], SOOTY[0], SOOTY[1]]) +
+      move(pull * 0.4, pull, edranArm([151, 63], [165, 78])) +
       move(82 + pull * 0.4, 14 + pull, turn(20, 58, 66,
         shaded(`M 48 38 Q 34 46 31 62 Q 27 76 ${n(16 + wind)} 86 L ${n(24 + wind)} 86 L ${n(24 + wind)} 93 L ${n(33 + wind)} 87 L 42 92 L 56 62 L 60 42 Z`, ASH[1], [[`M 48 42 Q 45 66 ${n(34 + wind * 0.5)} 96 L 60 96 L 62 40 Z`, ASH[0]], [`M 38 48 Q 33 58 32 70 Q 26 80 ${n(19 + wind)} 86 L ${n(24 + wind)} 86 Q 35 74 37 60 Z`, ASH[2]]]) +
         shaded('M 42 40 Q 52 37 66 42 L 66 62 L 66 74 L 44 74 Z', SOOTY[1], [['M 40 40 L 49 42 L 50 78 L 40 78 Z', SOOTY[0]], ['M 62 42 L 66 44 L 66 72 L 63 72 Z', SOOTY[2]]]) + polygon([[42, 60], [67, 60], [67, 64.6], [42, 64.6]], STRAP) + rect(57, 61, 5, 3, BONE[0]) +
-        edranCollar(t) + edranHead())) +
+        edranTop(t, edranLimb(NEAR, [76, 53]), edranHead()))) +
       leg(0, SOOTY) +
       // The rope goes over the shoulder, and both hands hold its end.
-      move(pull * 0.4, pull,line([[132, 66], [146, 52], [160, 66], [168, 78]], INK, 4.4) + line([[132, 66], [146, 52], [160, 66], [168, 78]], HEMP[2], 2.4) +
-      sleeve([[150, 62], [156, 80], [166, 76]], SOOTY, 7) + sleeve([[158, 80], [166, 76]], LEATHER, 5.6) + ellipse(168, 75, 3.6, 3.4, SKIN[1], INK));
+      move(pull * 0.4, pull,line([[132, 66], [144, 53], [154, 64], [165, 78]], INK, 4.4) + line([[132, 66], [144, 53], [154, 64], [165, 78]], HEMP[2], 2.4) +
+      edranFist([161.4, 74]) + edranFist([165, 78]));
   }
   // His hands, close: the chisel stands on the stone and the mallet falls on it. The tip is at 40, 22.
   function edranChisels(t) {
@@ -107,25 +108,25 @@ module.exports = ({
     const leave = step(t, 0.62, 0.86);
     const wind = 1.8 * wave(t * 3);
     const bow = 9 * give * (1 - 0.35 * leave);
-    const held = mix([101, 66], [116, 47], give);
-    const hand = mix([held[0] - 13, held[1] - 1], [84, 75], leave);
+    const held = mix([101, 64], [109, 47], give);
+    const hand = mix([held[0] - 13, held[1] - 1], [84, 72], leave);
     const low = 10 * (1 - give) + 4 * give;
     // The shoulders go down and ahead with the back that bows, and the arms start from there.
     const lean = bow / 360 * TAU;
     const shoulder = (x, y) => [54 + (x - 54) * Math.cos(lean) - (y - 60) * Math.sin(lean), 70 + (x - 54) * Math.sin(lean) + (y - 60) * Math.cos(lean)];
-    // He stands 11 to the right, by the stone, so that he reaches it with his elbows bent.
-    const stand = art => move(11, 10, art);
+    // He stands close, in front of the edge of the stone, so that he reaches its top.
+    const stand = art => move(18, 10, art);
     const arm = (x, y, dx, dy, sag) => {
       const [sx, sy] = shoulder(x, y);
-      const from = [sx + 11, sy];
+      const from = [sx + 18, sy];
       const to = [hand[0] + dx, hand[1] + low + dy];
-      return edranArm(from, to, sag === undefined ? {} : { elbow: [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2 + sag] });
+      return edranLimb(from, to, sag === undefined ? {} : { elbow: [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2 + sag] });
     };
-    return stand(edranBody(wind, wave(t * 3, 0.3)) + lanternArt(40, 70)) + 
-      // The far arm bends less, so that it shows above the near one
-      arm(68, 42, 8, -5, 2 + 9 * (1 - give) + 9 * leave) +
+    const far = arm(...FAR, 10, -1, 3 + 5 * (1 - give) + 5 * leave);
+    const near = arm(...NEAR, 0, 0);
+    return stand(edranBody(wind, wave(t * 3, 0.3)) + lanternArt(40, 70)) + far.upper + far.fore + 
       crown(held[0], held[1], -8 + 14 * give) +
-      stand(turn(bow, 54, 60, edranCollar(t * 3) + edranHead())) + arm(60, 47, 0, 0);
+      near.upper + stand(turn(bow, 54, 60, edranCollar(t * 3) + edranHead())) + near.fore;
   }
   const once = draw => (t, frame, frames) => draw(frame / (frames - 1));
   return {

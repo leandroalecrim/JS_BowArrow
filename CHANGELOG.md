@@ -4,7 +4,7 @@
 
 - Cutscenes move smoothly. The characters whose movement lasts a whole shot had only 2 to 5 drawings a second and now have 12, the slow loops have twice as many, and the camera and whoever walks no longer jump two or more pixels at a time. No frame was being lost: it only looked like it.
 - Edran's head no longer looks loose from his body. The cloth of his hood now falls over his shoulders and closes under the chin, in every scene, in the levels and in the Cloak of the Names. The bow, the string, the arrow and where he is hit are the same.
-- Edran's arms keep one length in every pose, with the leather bracer on both. He no longer stretches to carve the name, to hold the lantern up or to lay down the crown; his fingers show around the lantern, and the arrow stays in his hand on its way from the quiver to the string.
+- Edran's arms are now in proportion to his body, in every scene and in the levels: they were 30 to 50% too long, and thicker than they should be. They have one length in every pose, start at the shoulder, under the feathers, and have the leather bracer on both. His fingers show around the lantern, both hands hold the crown, and the arrow stays in his hand on its way from the quiver to the string.
 
 ## 2.2.0
 
