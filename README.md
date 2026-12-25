@@ -98,7 +98,7 @@ The story is told in short scenes of drawn pictures, with one line of text each:
 
 ## Rules
 
-A target scores 10 points and returns one arrow, unless its level says otherwise. A knight scores 20, a candle of the crown 30, the ringer 50, and the soul that glows in the crypt 50 more. A villager costs 10 points and 5 seconds. A candle that was lit again returns the arrow but gives no more points. Clearing a level adds 10 points per remaining second (rounded up) and per unused arrow. The last hit in the simulation step when time reaches zero wins; otherwise time expiry ends the level immediately. Running out of ammunition ends the game once all fired arrows have left the screen. Each level supplies 20 arrows (25 in levels 10 and 11, 30 in level 12), and up to 10 unused ones carry on. Every ten hits within a level award 100 points and one crow feather, up to three at a time. A feather absorbs an enemy hit and gives one second of protection. High scores persist in browser storage when available. Progress and high scores saved before 2.0.0 are not used, because they belong to other levels; sound, control side and drag sensitivity are.
+A target scores 10 points and returns one arrow, unless its level says otherwise. A knight scores 20, a candle of the crown 30, the ringer 50, and the soul that glows in the crypt 50 more. A villager costs 10 points and 5 seconds. A candle that was lit again returns the arrow but gives no more points. Clearing a level adds 10 points per remaining second (rounded up) and per unused arrow. The last hit in the simulation step when time reaches zero wins; otherwise time expiry ends the level immediately. Running out of ammunition ends the game once all fired arrows have left the screen. Each level supplies 20 arrows (25 in levels 10 and 11, 30 in level 12), and up to 10 unused ones carry on. Every ten hits within a level award 100 points and one crow feather, up to three at a time, and each completed level gives back all three. A feather absorbs an enemy hit and gives one second of protection. High scores persist in browser storage when available. Progress and high scores saved before 2.0.0 are not used, because they belong to other levels; sound, control side and drag sensitivity are.
 
 The game preloads sprites and uses a fixed simulation step for consistent movement across display refresh rates. Pausing freezes the clock and animations. Clearing a level displays a completion screen and waits for Next Level. This preserves the score and remaining resources on screen until you continue; Restart explicitly begins a new game.
 
@@ -120,7 +120,7 @@ A level won against the clock from start to end, in the journey or in a replay, 
 
 ## Replaying levels
 
-Levels, in the menu, shows the twelve levels and opens those already completed; it appears once there is one. A replay is apart from the journey (`replaying` in `js/state.js`): it starts with no points, the level's own arrows and the feathers of who got there unharmed (one per earlier level, up to three), skips the scenes, and touches neither the checkpoint nor the high score. Main Menu goes back to the title, where Continue has the journey as it was.
+Levels, in the menu, shows the twelve levels and opens those already completed; it appears once there is one. A replay is apart from the journey (`replaying` in `js/state.js`): it starts with no points, the level's own arrows and the feathers of who gets there (three, or none in the first level), skips the scenes, and touches neither the checkpoint nor the high score. Main Menu goes back to the title, where Continue has the journey as it was.
 
 `tallowKing.completed` holds how many levels were ever completed; a new game or the ending does not erase it. Saves from before it count the levels behind the checkpoint. Whoever had already finished the game then has no checkpoint left, so their levels cannot be recognized and open again as they are completed.
 
@@ -194,7 +194,7 @@ Fourteen candles burn on the graves of a hillside cemetery. A flame that is shot
 | 6 Eyes in the Pines | Wax wolves run in the dark | Only the eyes show, until the lantern flares or the wolf is close. Wolves may be dodged |
 | 7 The Hollow Joust | Empty armors charge in six tracks | The first arrow takes the shield, the second the flame. Those that ride past come back |
 | 8 Crow Road | Giant moths fly around the archer | Each moth splits in two when hit; the small ones do not |
-| 9 The Rendering Pits | Furnaces throw boiling tallow in arcs | The fire can only be hit while the hatch is open. Tallow cannot be shot |
+| 9 The Rendering Pits | Furnaces throw boiling tallow in arcs | The fire can only be hit while the hatch is open, which lasts the flight of an arrow to it plus 3 seconds. Tallow cannot be shot |
 | 10 The Penitents | A procession walks to the sound of a bell | It moves only while the bell rings. Three arrows silence the ringer and end the level |
 | 11 Crypt of Names | Souls are kept in niches, behind slabs | Slabs stop straight arrows. Wedges and walls turn them; dots show the first turns |
 | 12 The Tallow King | Oswin rises and sinks in his own wax, throwing tallow | Put out the seven candles of his crown. He lights one again every seven and a half seconds |

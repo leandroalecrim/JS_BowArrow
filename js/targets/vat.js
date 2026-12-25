@@ -1,10 +1,11 @@
 // Level 9: vats of tallow on iron furnaces. Each opens its hatch when it spits; only then its fire can be put out.
 // step sets the furnaces to spit in three volleys, with a pause to shoot between them.
-const VAT = { period: 9, open: 4.6, flight: 4.4, gravity: 77, step: 2.97 };
+// aim: seconds to see a hatch open, aim and shoot. The hatch also waits for the flight of the arrow, longer to the far furnaces.
+const VAT = { period: 9, aim: 3, flight: 4.4, gravity: 77, step: 2.97 };
 const HATCH = { top: 26, bottom: 46 };
 
 const vatClock = target => (target.motionTime + target.phase) % VAT.period;
-const hatchOpen = target => vatClock(target) < VAT.open;
+const hatchOpen = target => vatClock(target) < target.open;
 function atHatch(arrow, target) {
   const middle = arrow.y + arrow.h / 2 - target.y;
   return middle >= HATCH.top && middle < HATCH.bottom;
@@ -19,7 +20,8 @@ TARGET_TYPES.vat = {
     const [x, ground] = level.vats[index];
     const { w, h } = SPRITES.vat;
     const phase = (index * VAT.step + 2.6) % VAT.period;
-    return baseTarget('vat', { x, y: ground - h, w, h, speed: 0, phase, spits: 0 });
+    const open = VAT.aim + (x + 8 - ARROW_START) / ARROW_SPEED;
+    return baseTarget('vat', { x, y: ground - h, w, h, speed: 0, phase, open, spits: 0 });
   },
   move(target) {
     const spits = Math.floor((target.motionTime + target.phase) / VAT.period);

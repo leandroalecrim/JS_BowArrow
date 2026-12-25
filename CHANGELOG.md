@@ -3,7 +3,8 @@
 ## Unreleased
 
 - Level 8: the moths are easier to hit. The big ones are about 14% larger and the small ones about 33%, with new drawings at that size, and an arrow hits what is drawn. They go up and down 20% slower, and the small ones fly 17% slower. On touch screens the small ones also forgive a near miss.
-- Level 9: the boiling tallow takes 4.4 seconds to reach the archer instead of 3, along the same arc. Each furnace keeps its hatch open for 4.6 seconds instead of 2.4 and spits every 9 seconds instead of 5.2. They spit in three volleys, with a pause between them.
+- Level 9: the boiling tallow takes 4.4 seconds to reach the archer instead of 3, along the same arc. Each furnace keeps its hatch open for 3 seconds plus the flight of an arrow to it, from 4.7 seconds in the nearest to 6.4 in the farthest, instead of 2.4 in all of them, and spits every 9 seconds instead of 5.2. They spit in three volleys, with a pause between them.
+- Every completed level gives back all three crow feathers. Progress saved by earlier versions also continues with three. Hard still has none.
 
 ## 2.3.0
 

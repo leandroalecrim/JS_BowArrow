@@ -3,6 +3,8 @@ const WIDTH = 800;
 const HEIGHT = 600;
 const STEP = 1 / 120;
 const ARROW_SPEED = 180;
+// Where the tip of an arrow leaves the bow.
+const ARROW_START = 130;
 const BOW_SPEED = 300;
 // Crow feathers the archer can carry at once.
 const MAX_FEATHERS = 3;
