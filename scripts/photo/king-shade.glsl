@@ -1,5 +1,5 @@
 void main(){
- vec2 at=(gl_FragCoord.xy+vec2(0.,uOffset))/uScale;vec3 ro=vec3(at.x-75.,125.-(uHeight-at.y),150.),rd=vec3(0,0,-1);
+ vec2 at=(gl_FragCoord.xy+vec2(0.,0.))/uScale;vec3 ro=vec3(at.x-75.,125.-(uHeight-at.y),150.),rd=vec3(0,0,-1);
  float t=20.;vec2 m;bool hit=false;for(int i=0;i<170;i++){m=map(ro+rd*t);if(m.x<.06){hit=true;break;}t+=m.x*.75;if(t>290.)break;}
  if(!hit){outColor=vec4(0);return;}
  vec3 p=ro+rd*t,n=normal(p);int id=int(m.y+.5);
