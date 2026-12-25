@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 2.1.0
+
+The game speaks three languages and has a new look for its HUD, menus and defeat. Saved progress, high score and preferences from 2.0.0 still work.
 
 - The game is now in English, Brazilian Portuguese and Spanish, with menus, messages, level names and story. It opens in the language of the browser, and Options has a button to change it.
 - The hint to reload the bow is gone from the HUD.
