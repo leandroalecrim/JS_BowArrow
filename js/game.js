@@ -44,6 +44,8 @@ function continueCheckpoint() {
   score = checkpoint.score;
   arrowsLeft = checkpoint.arrowsLeft;
   magicFeathers = checkpoint.magicFeathers;
+  // Progress saved by earlier versions may have fewer.
+  restoreFeathers();
   // The saved stock excludes the next level's supply; startLevel adds it once.
   // Who lost has just seen the scene.
   if (retry) startLevel(checkpoint.levelIndex);
@@ -105,14 +107,14 @@ function start() {
   startLevel(0);
   focusGame();
 }
-// A completed level by itself, with its own arrows and the feathers of who got there unharmed.
+// A completed level by itself, with its own arrows and the feathers of who gets there.
 function replayLevel(index) {
   if (!canReplay() || !(index >= 0 && index < completed)) return;
   unlockAudio();
   replaying = true;
   score = 0;
   arrowsLeft = 0;
-  magicFeathers = Math.min(MAX_FEATHERS, index);
+  magicFeathers = index > 0 ? MAX_FEATHERS : 0;
   startLevel(index);
   focusGame();
 }
@@ -149,9 +151,14 @@ function pauseOrResume() {
   }
   focusGame();
 }
+// Every level starts with all the feathers, except the first of a new game. Hard does not use them.
+function restoreFeathers() {
+  magicFeathers = Math.max(MAX_FEATHERS, magicFeathers);
+}
 function finishLevel() {
   score += (untimed ? 0 : Math.ceil(remainingTime) * 10) + arrowsLeft * 10;
   updateHighScore();
+  restoreFeathers();
   saveName();
   // The last name missing brings the last scene, whichever level it came from.
   const tell = then => () => (recovered?.all ? playCutscene('names', then) : then());

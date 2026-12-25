@@ -98,7 +98,7 @@ TEXTS.pt = {
     helpStory: 'História: clique, toque ou aperte Espaço para ver a próxima imagem. Pular ou Esc encerra a cena.',
     helpTouch: 'Toque: arraste para mover o arqueiro e aperte Atirar/Recarregar para disparar.',
     helpHits: 'Cada alvo devolve uma flecha. A cada 10 acertos em uma fase, você ganha 100 pontos e uma pena de corvo, que absorve um golpe inimigo. Dá para levar três.',
-    helpCarry: 'Até 10 flechas não usadas e todas as penas passam para a próxima fase. O progresso é salvo entre as fases.',
+    helpCarry: 'Até 10 flechas não usadas passam para a próxima fase, e cada fase completada devolve as três penas. O progresso é salvo entre as fases.',
     helpEase: 'Difícil demais? Em Opções, a dificuldade Fácil tira o limite de tempo e recarrega o arco por você, e a velocidade do jogo pode ser menor. A linha de mira tracejada também se liga e desliga ali.',
     canvasLabel: 'Jogo The Tallow King',
     canvasMissing: 'Seu navegador precisa de suporte a canvas para jogar.',
