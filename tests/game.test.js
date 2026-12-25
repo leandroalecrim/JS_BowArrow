@@ -158,10 +158,27 @@ test('every level has a ride that follows the archer and changes nothing in the 
     }
     assert.equal(new Set(ys).size, 1, 'level ' + (level + 1) + ' leaves the archer behind');
   }
-  for (const name of ['lift_timber', 'lift_cloth', 'lift_iron', 'chain', 'rope', 'vine', 'perch_vine', 'raft', 'pine_stand', 'crows']) assert.ok(seen.has(name), name);
+  for (const name of ['lift_timber', 'lift_cloth', 'lift_iron', 'chain', 'rope', 'vine', 'perch_vine', 'raft', 'edran_steps', 'crows']) assert.ok(seen.has(name), name);
   // Before the first level the menu already shows the archer in the first scene.
   g.run('currLevel=null');
   assert.equal(g.run('currentRide() === RIDES.grave_hoist'), true);
+});
+test('in the pines the archer walks as far as he moves, and stands when he stops', async () => {
+  const g = await game();
+  g.run('startLevel(5); state="playing"; targets=[]; bow.y=300');
+  const walk = (speed, seconds) => JSON.parse(g.run(`var seen=[]; for (let i=0;i<${seconds * 60};i++) { bow.y+=${speed}/60; currentStage().update(1/60); seen.push(stage.step); } JSON.stringify(seen)`));
+  assert.deepEqual([...new Set(walk(0, 0.5))], [0]);
+  // Fast steps are long and slow ones short; going back plays them the other way round.
+  const away = walk(-200, 1).slice(30);
+  assert.ok(away.every(step => step > 40 && step <= 60) && new Set(away).size > 8, away.join());
+  assert.equal(walk(0, 1).pop(), 0);
+  const slow = walk(30, 1).slice(30);
+  assert.ok(slow.every(step => step > 0 && step <= 20), slow.join());
+  const turns = walk(40, 1).slice(30).filter((step, i, all) => i && step !== all[i - 1]);
+  assert.ok(turns.filter((step, i) => i && step < turns[i - 1]).length > turns.length / 2, turns.join());
+  // A wolf never leaves the ground.
+  assert.ok(g.run('WOLF_FIRST_LANE + SPRITES.wolf.h') > 62);
+  assert.ok(g.run('LEVELS.every(({ ride }) => !RIDES[ride].walks || ["draw", "release", "empty"].every(name => ["", "_named"].every(garb => SPRITES["archer_" + name + garb + "_walk"])))'));
 });
 test('the archer releases the string after a shot and draws it on reload', async () => {
   const g = await game();

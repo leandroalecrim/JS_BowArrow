@@ -1,6 +1,6 @@
 // What carries the archer up and down in each level, so nobody floats in front of a scene.
 // It follows the bow and is only drawn: it never moves the archer, blocks an arrow or takes a hit.
-// The posts and walls that hold the lifts, the branches that hold the vines and the pine of level 6 are part of the scenes.
+// The posts and walls that hold the lifts, and the branches that hold the vines, are part of the scenes.
 const FLOOR = 90; // from the top of the archer's box to the soles
 const HOIST = { x: 54, weightX: 26, wheelX: 40, wheelY: 20, radius: 14 };
 
@@ -14,7 +14,7 @@ const RIDES = {
   crypt_lift: { draw: drawLift, floor: 'lift_iron', rope: 'chain', pulley: 'pulley_iron', weight: 'weight_iron' },
   vine: { draw: drawPerch, rope: 'vine', perch: 'perch_vine' },
   raft: { draw: drawRaft },
-  pine_stand: { draw: drawPineStand },
+  trail: { draw: drawSteps, walks: true },
   crows: { draw: drawCrows },
 };
 function currentRide() {
@@ -44,12 +44,21 @@ function drawPerch({ rope, perch }) {
   drawRope(rope, 47, bow.y + FLOOR + 6);
   drawSprite(perch, { x: 12, y: bow.y + FLOOR }, rideFrame(perch));
 }
-// A woodcutter's stand that climbs the trunk of the pine. Its hooks follow the height, not the clock: the one that
-// bites stays on the same spot of the bark while the log slides on its bar, and the other reaches for the next.
-function drawPineStand() {
-  const y = Math.round(bow.y);
-  const { frames } = SPRITES.pine_stand;
-  drawSprite('pine_stand', { x: 2, y: y + FLOOR - 28 }, (frames - y % frames) % frames);
+// On the ground of the pines up is away too, and he goes there on his own feet. The level keeps the step (js/stages/pines.js).
+function drawSteps() {
+  drawShadow(46, bow.y + FLOOR + 3, 66, 0.4);
+  drawSprite('edran_steps', { x: 0, y: bow.y + 52 }, stage.step);
+}
+// What stands on the ground darkens it: a flat oval, in whole pixels, by its middle.
+function drawShadow(x, y, width, alpha) {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = '#0c0f1c';
+  for (let row = -4; row <= 4; row++) {
+    const half = Math.round(width / 2 * Math.sqrt(1 - (row / 5) ** 2));
+    ctx.fillRect(Math.round(x) - half, Math.round(y) + row, half * 2, 1);
+  }
+  ctx.restore();
 }
 // On the lake up is away and down is closer: he drifts over the water, and nothing hangs.
 function drawRaft() {

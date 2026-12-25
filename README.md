@@ -32,7 +32,7 @@ The game uses plain scripts, loaded in order by `index.html`, so it still opens 
 | `js/ui.js` | Menu over the canvas and buttons |
 | `js/render.js` | Canvas drawing and sprite loading |
 | `js/night.js` | The dark over each scene and the lights that open it |
-| `js/rides.js` | What carries the archer up and down: lifts, vines, the stand on the pine and the crows |
+| `js/rides.js` | What carries the archer up and down: lifts, vines and the crows |
 | `js/screen.js` | Full screen, orientation and wake lock |
 | `js/cutscenes.js` | The story: text, timing and drawing of each scene |
 | `js/gameover.js` | The Game Over screen: timing and drawing of its scene |
@@ -138,7 +138,7 @@ In each level something carries the archer up and down, chosen to fit the scene 
 | 5 | The mill's sack hoist | It takes the grain up in real mills |
 | 9, 11, 12 | Iron lift on chains | The furnaces, the crypt and the king's hall have iron of their own |
 | 3 | A log tied to a vine | The trees of the garden hold it |
-| 6 | A woodcutter's stand that climbs a great pine on two iron hooks | The wood is all pines. The hooks follow the height, so the one that holds stays on its spot of the bark |
+| 6 | Nothing: he walks along a trail | The wood is open ground seen from a little above, so up is away for him and for the wolves. His steps follow how far he moves (`js/stages/pines.js`), and his legs are a sprite of their own |
 | 4 | A raft | The lake is seen from above, so up is away and down is closer |
 | 8, 10 | A flock of crows with a net | Open sky and open ground, with nothing to hang from |
 
